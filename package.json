@@ -3,7 +3,7 @@
   "productName": "CppLearner",
   "version": "0.2.0",
   "description": "Локальное десктоп-приложение для изучения современного C++ (C++20/23): идеальная компиляция через локальный компилятор, встроенная IDE, уроки по LearnCpp.",
-  "author": "CppLearner",
+  "author": "maksimzvrkv-a11y <maksimzvrkv@gmail.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
