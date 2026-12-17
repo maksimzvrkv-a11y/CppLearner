@@ -1,0 +1,180 @@
+{
+  "id": "m2-l10",
+  "moduleId": "m2",
+  "order": 10,
+  "title": "Файловый ввод-вывод: std::ifstream и std::ofstream",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Заголовок `<fstream>` даёт потоки для работы с файлами: **std::ofstream** записывает данные в файл, **std::ifstream** читает их, а **std::fstream** умеет и то и другое. Файл открывается при создании объекта и автоматически закрывается в его деструкторе — это ещё один пример RAII. После открытия обязательно проверяйте успех: `if (!file) { ... }`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-write-read",
+      "title": "Запись и чтение файла",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <fstream>\n#include <string>\n\nint main()\n{\n    {\n        std::ofstream out(\"demo_file.txt\");\n        if (!out) {\n            std::cout << \"Не удалось открыть файл для записи\\n\";\n            return 1;\n        }\n        out << \"alpha\" << '\\n';\n        out << \"beta\" << '\\n';\n    }\n    std::ifstream in(\"demo_file.txt\");\n    std::string line;\n    while (std::getline(in, line)) {\n        std::cout << line << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "alpha\nbeta\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Чтение строк удобно выполнять в цикле `while (std::getline(in, line))`: цикл завершится, когда поток дойдёт до конца файла или произойдёт ошибка. Запись выполняется оператором `<<`, как в `std::cout`. Если файл не открылся (нет прав, неверный путь), поток становится ложным в условии `if (!in)` — программу не нужно запускать дальше."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-missing",
+      "title": "Проверка неудачного открытия",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <fstream>\n\nint main()\n{\n    std::ifstream in(\"missing_demo_file_cpp_learner.txt\");\n    if (!in) {\n        std::cout << \"Файл не найден\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Файл не найден\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Не вызывайте `close()` вручную без необходимости: деструктор std::ofstream/std::ifstream закроет файл даже при раннем `return`. Главное — проверять открытие и не работать с потоком, который не открылся.",
+      "title": "Файлы закрываются автоматически"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 28.6 — Basic file I/O",
+          "url": "https://www.learncpp.com/cpp-tutorial/basic-file-io/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::basic_ifstream",
+          "url": "https://en.cppreference.com/w/cpp/io/basic_ifstream"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::basic_ofstream",
+          "url": "https://en.cppreference.com/w/cpp/io/basic_ofstream"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::basic_fstream",
+          "url": "https://en.cppreference.com/w/cpp/io/basic_fstream"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.1: Manage resources automatically using RAII",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какой класс из `<fstream>` использовать для записи в файл?",
+      "options": [
+        "`std::ifstream`",
+        "`std::ofstream`",
+        "`std::stringstream`"
+      ],
+      "correct": 1,
+      "explanation": "ofstream — поток вывода в файл (output file stream)."
+    },
+    {
+      "id": "q2",
+      "question": "Как проверить, что файл успешно открыт?",
+      "options": [
+        "`if (!file)`",
+        "`file == nullptr`",
+        "Проверять не нужно — ошибка невозможна"
+      ],
+      "correct": 0,
+      "explanation": "Поток явно преобразуется в bool: ложное значение означает ошибку открытия."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l10-t1",
+      "title": "Записать и прочитать числа",
+      "statement": "Прочитайте n, запишите числа от 1 до n (каждое с новой строки) в файл `numbers.txt`, затем откройте его через `std::ifstream`, прочитайте все числа и выведите их сумму.",
+      "outputFormat": "Одна строка — сумма чисел от 1 до n.",
+      "hints": [
+        "Запись сделайте в отдельном блоке `{ std::ofstream out(\"numbers.txt\"); ... }`, чтобы файл закрылся до чтения.",
+        "Читайте числа через `in >> value` в цикле `while (in >> value)`."
+      ],
+      "starter": "#include <iostream>\n#include <fstream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    (void)n;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <fstream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    {\n        std::ofstream out(\"numbers.txt\");\n        if (!out) {\n            return 1;\n        }\n        for (int i { 1 }; i <= n; ++i) {\n            out << i << '\\n';\n        }\n    }\n    std::ifstream in(\"numbers.txt\");\n    if (!in) {\n        return 1;\n    }\n    int sum { 0 };\n    int value { 0 };\n    while (in >> value) {\n        sum = sum + value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "15\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10\n",
+          "expectedStdout": "55\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l10-t2",
+      "title": "Фильтр непустых строк",
+      "statement": "Читайте строки из стандартного ввода через `std::getline`, пока не встретится строка `END`. Запишите все непустые строки в файл `filtered.txt`, затем прочитайте его и выведите сохранённые строки в стандартный вывод.",
+      "outputFormat": "Сохранённые непустые строки по одной на строку.",
+      "hints": [
+        "Проверяйте `if (line == \"END\") { break; }`.",
+        "После записи закройте файл (выйдите из блока) и откройте его на чтение через `std::ifstream`."
+      ],
+      "starter": "#include <iostream>\n#include <fstream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    while (std::getline(std::cin, line)) {\n        if (line == \"END\") {\n            break;\n        }\n        (void)line;\n    }\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <fstream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    {\n        std::ofstream out(\"filtered.txt\");\n        if (!out) {\n            return 1;\n        }\n        while (std::getline(std::cin, line)) {\n            if (line == \"END\") {\n                break;\n            }\n            if (!line.empty()) {\n                out << line << '\\n';\n            }\n        }\n    }\n    std::ifstream in(\"filtered.txt\");\n    if (!in) {\n        return 1;\n    }\n    while (std::getline(in, line)) {\n        std::cout << line << '\\n';\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "one\n\ntwo\nEND\n",
+          "expectedStdout": "one\ntwo\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "a\nb\nc\nEND\n",
+          "expectedStdout": "a\nb\nc\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "\nEND\n",
+          "expectedStdout": "",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:fstream"
+    ],
+    "requiredConcepts": [
+      "header:string",
+      "syntax:std-string",
+      "syntax:std-getline",
+      "syntax:while"
+    ],
+    "forbiddenTokens": []
+  }
+}

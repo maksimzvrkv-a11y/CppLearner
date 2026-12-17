@@ -1,0 +1,213 @@
+{
+  "id": "m2-l04",
+  "moduleId": "m2",
+  "order": 4,
+  "title": "Строки std::string",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Для работы с текстом в C++ есть тип **std::string** из заголовка `<string>`. Строка сама владеет буфером в куче, знает свой размер и освобождает память в деструкторе. Строки можно складывать оператором `+`, сравнивать через `==`, узнавать длину методом `size()` и проверять пустоту через `empty()`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-basic",
+      "title": "Создание и конкатенация строк",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string name { \"C++\" };\n    name = name + \"23\";\n    std::cout << name << ' ' << name.size() << ' ' << name.empty() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "C++23 5 0\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ввод строки зависит от оператора: `std::cin >> word` читает одно слово до пробела, а `std::getline(std::cin, line)` — целую строку до перевода строки. У строки есть поиск `find()` и вырезание части `substr()`; если подстрока не найдена, `find()` возвращает специальное значение `std::string::npos`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-getline",
+      "title": "Чтение строки целиком и поиск разделителя",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    std::string::size_type separator = line.find(':');\n    if (separator != std::string::npos) {\n        std::cout << line.substr(0, separator) << '|' << line.substr(separator + 1) << '\\n';\n    } else {\n        std::cout << line << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "name:Ada\n",
+      "expectedStdout": "name|Ada\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "После чтения числа через `std::cin >> number` в потоке остаётся символ перевода строки. Следующий вызов `std::getline` сразу прочитает пустую строку. В таких задачах либо читайте всё через `getline`, либо аккуратно очищайте буфер потока.",
+      "title": "Не смешивайте `>>` и `std::getline` без подготовки"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 5.7 — Introduction to std::string",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-stdstring/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::basic_string",
+          "url": "https://en.cppreference.com/w/cpp/string/basic_string"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::getline",
+          "url": "https://en.cppreference.com/w/cpp/string/basic_string/getline"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.str.1: Use std::string to own character sequences",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rstr-string"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какой заголовок нужен для std::string?",
+      "options": [
+        "`<vector>`",
+        "`<string>`",
+        "`<iostream>`"
+      ],
+      "correct": 1,
+      "explanation": "Тип std::string объявлен в заголовке <string>."
+    },
+    {
+      "id": "q2",
+      "question": "Чем `std::getline(std::cin, line)` отличается от `std::cin >> line`?",
+      "options": [
+        "getline читает строку целиком до перевода строки, включая пробелы",
+        "Они полностью одинаковы",
+        "getline читает только одно слово"
+      ],
+      "correct": 0,
+      "explanation": "Оператор >> останавливается на пробеле, а getline читает всю строку до \\n."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l04-t1",
+      "title": "Обратный порядок символов",
+      "statement": "Прочитайте строку целиком через `std::getline` и выведите её символы в обратном порядке. Пустая строка должна дать пустую строку.",
+      "outputFormat": "Одна строка — перевёрнутая исходная строка.",
+      "hints": [
+        "Узнайте длину: `int length = static_cast<int>(line.size());`.",
+        "Пройдите циклом от `length - 1` до `0` с шагом `-1` и выводите `line[i]` без разделителей."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    std::cout << line << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    for (int i { static_cast<int>(line.size()) - 1 }; i >= 0; --i) {\n        std::cout << line[i];\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "abc\n",
+          "expectedStdout": "cba\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "hello\n",
+          "expectedStdout": "olleh\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "ab\n",
+          "expectedStdout": "ba\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l04-t2",
+      "title": "Количество слов",
+      "statement": "Прочитайте строку целиком и посчитайте количество слов, разделённых одним или несколькими пробелами. Выведите только число.",
+      "outputFormat": "Одна строка — количество слов.",
+      "hints": [
+        "Идите по символам строки и отслеживайте флаг `inWord`.",
+        "Новое слово начинается, когда текущий символ не пробел, а предыдущий был пробелом или началом строки."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    (void)line;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    int words { 0 };\n    bool inWord { false };\n    for (int i { 0 }; i < static_cast<int>(line.size()); ++i) {\n        if (line[i] == ' ') {\n            inWord = false;\n        } else if (!inWord) {\n            inWord = true;\n            words = words + 1;\n        }\n    }\n    std::cout << words << '\\n';\n    return 0;\n}\n",
+"tests": [
+          {
+              "id": "t1",
+              "stdin": "hello world\n",
+              "expectedStdout": "2\n",
+              "visible": true
+          },
+          {
+              "id": "t2",
+              "stdin": "  one   two  three \n",
+              "expectedStdout": "3\n",
+              "visible": false
+          },
+          {
+              "id": "t3",
+              "stdin": "\n",
+              "expectedStdout": "0\n",
+              "visible": false
+          }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l04-t3",
+      "kind": "bug-hunt",
+      "title": "Охота на баги: пропуск последнего символа",
+      "statement": "Программа должна посчитать сумму цифр в строке, но делает это неверно: теряет последний символ. Найдите и исправьте ошибку. Используйте отладчик или подумайте о границах цикла.",
+      "outputFormat": "Одна строка — сумма цифр строки.",
+      "bugCategory": "logic",
+      "bugHint": "Ошибка в условии цикла: последний символ строки никогда не обрабатывается.",
+      "hints": [
+        "Напишите на бумаге строку «a1b2» и протащите вручную, какие индексы посещает цикл.",
+        "Строка длины n имеет индексы от 0 до n - 1 — сравните с условием цикла."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    int sum { 0 };\n    for (int i { 0 }; i < static_cast<int>(line.size()) - 1; ++i) {\n        if (line[i] >= '0' && line[i] <= '9') {\n            sum = sum + (line[i] - '0');\n        }\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string line;\n    std::getline(std::cin, line);\n    int sum { 0 };\n    for (int i { 0 }; i < static_cast<int>(line.size()); ++i) {\n        if (line[i] >= '0' && line[i] <= '9') {\n            sum = sum + (line[i] - '0');\n        }\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "a1b2c3\n",
+          "expectedStdout": "6\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "42\n",
+          "expectedStdout": "6\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "9\n",
+          "expectedStdout": "9\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:string",
+      "syntax:std-string",
+      "syntax:std-getline",
+      "syntax:brackets"
+    ],
+    "requiredConcepts": [
+      "syntax:reference",
+      "syntax:while",
+      "syntax:if"
+    ],
+    "forbiddenTokens": []
+  }
+}

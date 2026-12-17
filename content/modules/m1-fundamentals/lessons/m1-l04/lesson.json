@@ -1,0 +1,234 @@
+{
+  "id": "m1-l04",
+  "moduleId": "m1",
+  "order": 4,
+  "title": "Ввод и вывод: std::cout, std::cin и std::endl",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "До сих пор программа только выводила текст. Настоящие программы читают данные и обрабатывают их. В C++ стандартный ввод и вывод устроены как **потоки**: `std::cout` — поток вывода на экран, `std::cin` — поток ввода с клавиатуры. Оператор `<<` («вставка») отправляет значение в поток вывода, а оператор `>>` («извлечение») читает значение из потока ввода и записывает его в переменную."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-cout-chain",
+      "title": "Цепочка вывода",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int a { 3 };\n    int b { 4 };\n    std::cout << \"a = \" << a << \", b = \" << b << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "a = 3, b = 4\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Операторы `<<` и `>>` можно объединять в цепочку: `std::cout << \"Ответ: \" << x << '\\n';` выведет текст, число и перевод строки подряд. Аналогично `std::cin >> a >> b;` прочитает два целых числа, разделённых пробелом или переводом строки, — порядок значений важен."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-cin",
+      "title": "Чтение двух чисел",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << \"Вы ввели: \" << a << \" и \" << b << '\\n';\n    return 0;\n}\n",
+      "stdin": "12 34\n",
+      "expectedStdout": "Вы ввели: 12 и 34\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Манипулятор `std::endl` выводит символ перевода строки **и** сбрасывает буфер вывода, заставляя программу немедленно показать текст. Символ `'\\n'` тоже переводит строку, но буфер не сбрасывает — это быстрее. В учебных задачах используйте `'\\n'`, а `std::endl` применяйте, когда вывод нужно показать немедленно (например, приглашение ко вводу)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-endl",
+      "title": "std::endl сбрасывает буфер",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int number { 0 };\n    std::cin >> number;\n    std::cout << \"Число: \" << number << std::endl;\n    return 0;\n}\n",
+      "stdin": "7\n",
+      "expectedStdout": "Число: 7\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Не перепутайте операторы",
+      "markdown": "`std::cout << x;` — вывод (стрелки влево, «к потоку»), `std::cin >> x;` — ввод (стрелки вправо, «из потока в переменную»). Перепутанный оператор компилятор не примет — проверьте сами."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-wrong-operator",
+      "title": "Перепутанные операторы",
+      "expect": "compile-fail",
+      "compileFailNote": "Для std::cin нужен оператор извлечения >>. С оператором << компилятор не находит подходящую перегрузку.",
+      "expectError": "no match for",
+      "code": "#include <iostream>\n\nint main()\n{\n    int number { 0 };\n    std::cin << number;\n    return 0;\n}\n"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.5 — Introduction to iostream: cout, cin, and endl",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-iostream-cout-cin-and-endl/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Standard library header <iostream>",
+          "url": "https://en.cppreference.com/w/cpp/header/iostream"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::cin",
+          "url": "https://en.cppreference.com/w/cpp/io/cin"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::cout",
+          "url": "https://en.cppreference.com/w/cpp/io/cout"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::endl",
+          "url": "https://en.cppreference.com/w/cpp/io/manip/endl"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.io.50: Avoid endl",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#slio50-avoid-endl"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какой оператор используется для чтения значения из `std::cin`?",
+      "options": [
+        "<<",
+        ">>",
+        "=="
+      ],
+      "correct": 1,
+      "explanation": "std::cin >> x; — оператор извлечения читает значение из потока ввода в переменную x."
+    },
+    {
+      "id": "q2",
+      "question": "Чем `std::endl` отличается от `'\\n'`?",
+      "options": [
+        "std::endl выводит перевод строки и сбрасывает буфер вывода, а '\\n' — только перевод строки",
+        "Они абсолютно одинаковы",
+        "std::endl не переводит строку"
+      ],
+      "correct": 0,
+      "explanation": "std::endl вызывает сброс буфера (flush), поэтому вывод появляется немедленно. '\\n' быстрее, но буфер не сбрасывает."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l04-t1",
+      "title": "Эхо",
+      "statement": "Прочитайте одно целое число из стандартного ввода и выведите его обратно в стандартный вывод, завершив переводом строки.",
+      "outputFormat": "Одна строка — введённое число.",
+      "hints": [
+        "Объявите `int value { 0 };`, затем `std::cin >> value;`.",
+        "Вывод: `std::cout << value << '\\n';`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте число из cin и выведите его в cout\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    std::cout << value << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "42\n",
+          "expectedStdout": "42\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-7\n",
+          "expectedStdout": "-7\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l04-t2",
+      "title": "В обратном порядке",
+      "statement": "Прочитайте два целых числа `a` и `b`. Выведите сначала `b`, затем `a` — каждое на отдельной строке.",
+      "outputFormat": "Две строки: сначала второе число, затем первое.",
+      "hints": [
+        "`std::cin >> a >> b;` читает два числа подряд.",
+        "Порядок вывода задаётся порядком операторов `std::cout`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте два числа и выведите их в обратном порядке\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << b << '\\n';\n    std::cout << a << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4\n",
+          "expectedStdout": "4\n3\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "10 -5\n",
+          "expectedStdout": "-5\n10\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "100 200\n",
+          "expectedStdout": "200\n100\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l04-t3",
+      "title": "Год рождения",
+      "statement": "Прочитайте целое число — год рождения. Выведите строку в точности такого вида: `Вы родились в <год> году.` (после точки — перевод строки).",
+      "outputFormat": "Одна строка, например: Вы родились в 1990 году.",
+      "hints": [
+        "Соберите строку цепочкой: `std::cout << \"Вы родились в \" << year << \" году.\" << '\\n';`.",
+        "Число должно выводиться из переменной, а не быть частью текста."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте год и выведите фразу с числом\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int year { 0 };\n    std::cin >> year;\n    std::cout << \"Вы родились в \" << year << \" году.\" << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1990\n",
+          "expectedStdout": "Вы родились в 1990 году.\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "2005\n",
+          "expectedStdout": "Вы родились в 2005 году.\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "2026\n",
+          "expectedStdout": "Вы родились в 2026 году.\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:cin",
+      "syntax:endl"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:assignment"
+    ],
+    "forbiddenTokens": []
+  }
+}

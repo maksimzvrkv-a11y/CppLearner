@@ -1,0 +1,228 @@
+{
+  "id": "m1-l10",
+  "moduleId": "m1",
+  "order": 10,
+  "title": "Функции: определение, вызов и возврат значения",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "До сих пор вся программа жила в одной функции main. Это удобно для маленьких примеров, но как только логики становится больше, код превращается в длинный нечитаемый список инструкций. **Функция** — это именованный блок кода, который можно вызывать многократно. Функции — главный инструмент борьбы со сложностью: каждая функция делает одну понятную вещь, и по её имени сразу видно, что происходит (глава 2 LearnCpp)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-define",
+      "title": "Функция «удвоить число»",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint twice(int value)\n{\n    return value * 2;\n}\n\nint main()\n{\n    int result { twice(21) };\n    std::cout << result << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "42\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Разберём объявление функции по частям. **int** перед именем — тип возвращаемого значения. **twice** — имя функции. **value** — параметр: локальная переменная, в которую попадает аргумент при вызове. Тело функции заключено в фигурные скобки, а оператор **return** возвращает результат в место вызова и немедленно завершает функцию. В строке int result { twice(21) }; число 21 — аргумент, а всё выражение twice(21) после вызова превращается в 42."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-call",
+      "title": "Несколько вызовов одной функции",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint square(int value)\n{\n    return value * value;\n}\n\nint main()\n{\n    std::cout << square(3) << '\\n';\n    std::cout << square(5) << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "9\n25\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Одна и та же функция вызывается с разными аргументами, и каждый раз выполняется её тело с новым значением параметра. Возвращаемое значение можно сразу использовать в выражении, передать в std::cout или сохранить в переменную."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-expr",
+      "title": "Результат функции в выражении",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint doubleValue(int value)\n{\n    return value * 2;\n}\n\nint main()\n{\n    int base { 10 };\n    int total { doubleValue(base) + 5 };\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "25\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Три правила функций",
+      "markdown": "1. Функция, возвращающая значение, обязана вернуть его на всех путях выполнения — иначе компилятор предупредит об этом. 2. Тип в return должен соответствовать типу возвращаемого значения. 3. Имя функции должно говорить о том, что она делает: twice, square, doubleValue, а не f1."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Зачем это нужно",
+      "markdown": "Функции делают программу короче за счёт повторного использования, скрывают детали реализации за понятными именами и позволяют тестировать куски по отдельности. В следующих уроках мы научимся передавать в функции несколько параметров и разберём, где живут их переменные."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.1 — Introduction to functions",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-functions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.2 — Function return values",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-return-values/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Functions",
+          "url": "https://en.cppreference.com/w/cpp/language/functions"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — F.3: Keep functions short and simple",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#f3-keep-functions-short-and-simple"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что вернёт функция square(4), если её тело return value * value;?",
+      "options": [
+        "8",
+        "16",
+        "4"
+      ],
+      "correct": 1,
+      "explanation": "4 * 4 = 16: параметр value получает значение аргумента 4."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает оператор return внутри функции?",
+      "options": [
+        "Печатает значение на экран",
+        "Возвращает значение в место вызова и завершает функцию",
+        "Создаёт новую переменную"
+      ],
+      "correct": 1,
+      "explanation": "return передаёт результат вызывающему коду и сразу выходит из функции."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l10-t1",
+      "title": "Квадрат числа",
+      "statement": "Напишите функцию int square(int value), которая возвращает квадрат числа. В main прочитайте целое число n и выведите результат square(n).",
+      "outputFormat": "Для n = 7:\n49",
+      "hints": [
+        "Квадрат — это value * value.",
+        "Не забудьте вернуть результат из функции через return."
+      ],
+      "starter": "#include <iostream>\n\nint square(int value)\n{\n    (void)value;\n    return 0;\n}\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << square(n) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint square(int value)\n{\n    return value * value;\n}\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << square(n) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "7\n",
+          "expectedStdout": "49\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-4\n",
+          "expectedStdout": "16\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "12\n",
+          "expectedStdout": "144\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l10-t2",
+      "title": "Минуты в секунды",
+      "statement": "Напишите функцию int toSeconds(int minutes), возвращающую количество секунд в указанном числе минут. Прочитайте целое число минут и выведите результат.",
+      "outputFormat": "Для 5:\n300",
+      "hints": [
+        "В одной минуте 60 секунд."
+      ],
+      "starter": "#include <iostream>\n\nint toSeconds(int minutes)\n{\n    (void)minutes;\n    return 0;\n}\n\nint main()\n{\n    int minutes { 0 };\n    std::cin >> minutes;\n    std::cout << toSeconds(minutes) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint toSeconds(int minutes)\n{\n    return minutes * 60;\n}\n\nint main()\n{\n    int minutes { 0 };\n    std::cin >> minutes;\n    std::cout << toSeconds(minutes) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "300\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1\n",
+          "expectedStdout": "60\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "90\n",
+          "expectedStdout": "5400\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l10-t3",
+      "title": "Последняя цифра",
+      "statement": "Напишите функцию int lastDigit(int value), которая возвращает последнюю цифру неотрицательного целого числа. Прочитайте число и выведите результат функции.",
+      "outputFormat": "Для 1234:\n4",
+      "hints": [
+        "Последняя цифра — это остаток от деления на 10."
+      ],
+      "starter": "#include <iostream>\n\nint lastDigit(int value)\n{\n    (void)value;\n    return 0;\n}\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    std::cout << lastDigit(value) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint lastDigit(int value)\n{\n    return value % 10;\n}\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    std::cout << lastDigit(value) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1234\n",
+          "expectedStdout": "4\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "7\n",
+          "expectedStdout": "7\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "2050\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin"
+    ],
+    "forbiddenTokens": []
+  }
+}

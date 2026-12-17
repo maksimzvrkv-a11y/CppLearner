@@ -1,0 +1,156 @@
+{
+  "id": "m1-l01",
+  "moduleId": "m1",
+  "order": 1,
+  "title": "Первая программа: структура, компиляция и линковка",
+  "estMinutes": 25,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Программа на C++ — это обычный текст в файле с расширением `.cpp`. Чтобы компьютер её выполнил, текст проходит три этапа: **препроцессор** подставляет содержимое заголовочных файлов, **компилятор** переводит код в машинные инструкции, а **линкер** собирает их в готовый исполняемый файл. В приложении этот путь выполняет настоящий локальный компилятор g++ с флагами `-std=c++23 -Wall -Wextra -Wpedantic`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-hello",
+      "title": "Первая программа",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << \"Hello, World!\" << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Hello, World!\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Разберём каждую строку. `#include <iostream>` — директива препроцессора: она подключает заголовок стандартной библиотеки, в котором объявлены потоки ввода-вывода. `int main()` — **точка входа**: выполнение программы всегда начинается с функции `main`. Фигурные скобки `{ }` открывают и закрывают её тело. `std::cout << \"Hello, World!\" << '\\n';` выводит строку в стандартный поток вывода: `std::cout` — это поток, `<<` — оператор вставки, а `'\\n'` — символьный литерал перевода строки. Наконец, `return 0;` сообщает операционной системе, что программа завершилась успешно."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Оператор и точка с запятой",
+      "markdown": "Каждый оператор в C++ заканчивается точкой с запятой `;`. Забытая `;` — самая частая ошибка у новичков, и компилятор сообщает о ней примерно так: `expected ';' before ...`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-missing-include",
+      "title": "Забыт заголовок <iostream>",
+      "expect": "compile-fail",
+      "compileFailNote": "Без #include <iostream> компилятор не знает, что такое std::cout: имя не найдено в пространстве имён std.",
+      "expectError": "cout",
+      "code": "int main()\n{\n    std::cout << \"Hello!\" << '\\n';\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Между элементами программы можно ставить пробелы и переносы строк — компилятор их игнорирует (кроме мест внутри имён и строк). Но форматирование важно для человека: принято писать одну инструкцию на строке и выравнивать вложенные блоки. Стандарт языка, который мы используем, — **C++23**: он задаёт все правила компиляции, и именно поэтому флаг `-std=c++23` обязателен."
+    },
+    {
+      "type": "callout",
+      "variant": "success",
+      "title": "Проверьте себя",
+      "markdown": "Откройте вкладку «Практика» этого урока, напишите программу и нажмите «Проверить решение» — настоящий компилятор соберёт ваш код и прогонит тесты."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 0.2 — Introduction to C++ development",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-cpp-development/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 0.3 — Introduction to the compiler, linker, and libraries",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-the-compiler-linker-and-libraries/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 0.7 — Compiling your first program",
+          "url": "https://www.learncpp.com/cpp-tutorial/compiling-your-first-program/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.1 — Statements and the structure of a program",
+          "url": "https://www.learncpp.com/cpp-tutorial/statements-and-the-structure-of-a-program/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Main function",
+          "url": "https://en.cppreference.com/w/cpp/language/main_function"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Standard library header <iostream>",
+          "url": "https://en.cppreference.com/w/cpp/header/iostream"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — P.1: Express ideas directly in code",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#p1-express-ideas-directly-in-code"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.1: Use a .cpp suffix for code files",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf1-use-a-cpp-suffix-for-code-files-and-h-for-interface-files"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает строка `#include <iostream>`?",
+      "options": [
+        "Подключает заголовок стандартной библиотеки для ввода-вывода",
+        "Объявляет переменную с именем iostream",
+        "Запускает компилятор"
+      ],
+      "correct": 0,
+      "explanation": "Директива #include подключает содержимое заголовочного файла. <iostream> объявляет потоки std::cout, std::cin и другие."
+    },
+    {
+      "id": "q2",
+      "question": "С какой функции начинается выполнение программы?",
+      "options": [
+        "С первой функции в файле",
+        "С функции main",
+        "Со строки #include"
+      ],
+      "correct": 1,
+      "explanation": "Точка входа программы на C++ — функция int main(). Без неё линкер не соберёт исполняемый файл."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l01-t1",
+      "title": "Hello, World!",
+      "statement": "Напишите программу, которая выводит в стандартный поток вывода строку `Hello, World!` и завершает её переводом строки (`'\\n'`).",
+      "outputFormat": "Ровно одна строка: Hello, World!",
+      "hints": [
+        "Используйте `std::cout << \"...\" << '\\n';`.",
+        "Проверьте, что после `#include <iostream>` внутри `main` есть оператор вывода и `return 0;`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Напишите свой код здесь\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    std::cout << \"Hello, World!\" << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "Hello, World!\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "Hello, World!\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:iostream"
+    ],
+    "requiredConcepts": [],
+    "forbiddenTokens": []
+  }
+}

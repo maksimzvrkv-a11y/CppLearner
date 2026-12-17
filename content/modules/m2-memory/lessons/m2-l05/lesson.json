@@ -1,0 +1,160 @@
+{
+  "id": "m2-l05",
+  "moduleId": "m2",
+  "order": 5,
+  "title": "Динамическая память: new, delete и RAII",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Оператор **new** выделяет объект в куче и возвращает указатель на него: `int* p = new int{42};`. Память остаётся занятой, пока её не освободят оператором **delete**: `delete p;`. В отличие от стека, куча не очищается автоматически при выходе из функции."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-new-delete",
+      "title": "Выделение и освобождение памяти",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int* p = new int{42};\n    std::cout << *p << '\\n';\n    delete p;\n    p = nullptr;\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "42\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ручное управление памятью полно ловушек. Если потерять указатель, не вызвав delete, получится **утечка памяти (leak)**. Если вызвать delete, но оставить старый адрес в указателе и разыменовать его, получится **висячий указатель (dangling)** и неопределённое поведение. Кроме того, двойной delete одного и того же блока тоже приводит к UB."
+    },
+    {
+      "type": "visualizer",
+      "scenarioId": "dangling-pointer",
+      "title": "Висячий указатель после delete"
+    },
+    {
+      "type": "visualizer",
+      "scenarioId": "heap-leak",
+      "title": "Утечка памяти: new без delete"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Правило C++ Core Guidelines R.11: не вызывайте new и delete явно. Используйте контейнеры (std::vector, std::string), которые уже делают это внутри, а в Модуле 3 вы познакомитесь с умными указателями std::unique_ptr и std::shared_ptr.",
+      "title": "Современный C++ избегает ручных new и delete"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 19.1 — Dynamic memory allocation with new and delete",
+          "url": "https://www.learncpp.com/cpp-tutorial/dynamic-memory-allocation-with-new-and-delete/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 15.4 — Introduction to destructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-destructors/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — new expression",
+          "url": "https://en.cppreference.com/w/cpp/language/new"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — delete expression",
+          "url": "https://en.cppreference.com/w/cpp/language/delete"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.11: Avoid calling new and delete explicitly",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-newdelete"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.1: Manage resources automatically using RAII",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что произойдёт, если выделить память через new и потерять указатель без delete?",
+      "options": [
+        "Утечка памяти: блок останется занятым до конца процесса",
+        "Компилятор автоматически вызовет delete",
+        "Ничего: память освободится при выходе из функции"
+      ],
+      "correct": 0,
+      "explanation": "Куча не привязана к области видимости: без delete и без владеющего RAII-объекта память утекает."
+    },
+    {
+      "id": "q2",
+      "question": "Что нужно сделать с указателем сразу после `delete p;`?",
+      "options": [
+        "Продолжать использовать его для чтения значения",
+        "Присвоить ему `nullptr`",
+        "Вызвать delete ещё раз"
+      ],
+      "correct": 1,
+      "explanation": "После delete указатель становится висячим; присваивание nullptr предотвращает случайное повторное использование и двойное удаление."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l05-t1",
+      "title": "Удвоить значение в куче",
+      "statement": "Прочитайте целое число, выделите для него память через `new`, выведите удвоенное значение из этой памяти, затем освободите память через `delete` и обнулите указатель.",
+      "outputFormat": "Одна строка — удвоенное значение.",
+      "hints": [
+        "Создайте указатель: `int* p = new int{value};`.",
+        "Не забудьте `delete p; p = nullptr;` после вывода."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    (void)value;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    int* p = new int{value};\n    std::cout << *p * 2 << '\\n';\n    delete p;\n    p = nullptr;\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "7\n",
+          "expectedStdout": "14\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-4\n",
+          "expectedStdout": "-8\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l05-t2",
+      "kind": "code-reading",
+      "title": "Два указателя на один блок",
+      "statement": "Определите, что выведет программа. Оба указателя хранят один адрес, но delete вызывается только один раз.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int* p = new int{5};\n    int* q = p;\n    *q = *q + 3;\n    std::cout << *p << '\\n';\n    delete p;\n    p = nullptr;\n    q = nullptr;\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "8"
+      ],
+      "explanation": "p и q указывают на один и тот же блок в куче. Изменение *q меняет его значение на 8, поэтому *p тоже равно 8. delete p освобождает блок один раз."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:new",
+      "syntax:delete"
+    ],
+    "requiredConcepts": [
+      "syntax:pointer-decl",
+      "syntax:nullptr",
+      "syntax:if"
+    ],
+    "forbiddenTokens": []
+  }
+}

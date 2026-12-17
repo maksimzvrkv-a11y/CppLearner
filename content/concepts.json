@@ -1,0 +1,739 @@
+{
+  "concepts": [
+    {
+      "id": "header:iostream",
+      "title": "Заголовок <iostream>",
+      "kind": "header",
+      "pattern": "iostream",
+      "introducedIn": "m1-l01"
+    },
+    {
+      "id": "syntax:assignment",
+      "title": "Присваивание и copy-инициализация (=)",
+      "kind": "regex",
+      "pattern": "(?<![=!<>])=(?!=)",
+      "introducedIn": "m1-l03"
+    },
+    {
+      "id": "syntax:cin",
+      "title": "Поток ввода std::cin",
+      "kind": "regex",
+      "pattern": "\\bstd::cin\\b",
+      "introducedIn": "m1-l04"
+    },
+    {
+      "id": "syntax:endl",
+      "title": "Манипулятор std::endl",
+      "kind": "regex",
+      "pattern": "\\bstd::endl\\b",
+      "introducedIn": "m1-l04"
+    },
+    {
+      "id": "syntax:plus",
+      "title": "Оператор сложения +",
+      "kind": "regex",
+      "pattern": "\\+",
+      "introducedIn": "m1-l07"
+    },
+    {
+      "id": "syntax:minus",
+      "title": "Оператор вычитания -",
+      "kind": "regex",
+      "pattern": "-(?!-)",
+      "introducedIn": "m1-l07"
+    },
+    {
+      "id": "syntax:star",
+      "title": "Оператор умножения *",
+      "kind": "regex",
+      "pattern": "\\*",
+      "introducedIn": "m1-l07"
+    },
+    {
+      "id": "syntax:slash",
+      "title": "Оператор деления /",
+      "kind": "regex",
+      "pattern": "/",
+      "introducedIn": "m1-l07"
+    },
+    {
+      "id": "syntax:percent",
+      "title": "Оператор остатка %",
+      "kind": "regex",
+      "pattern": "%",
+      "introducedIn": "m1-l07"
+    },
+    {
+      "id": "header:vector",
+      "title": "Заголовок <vector>",
+      "kind": "header",
+      "pattern": "vector",
+      "introducedIn": "m2-l06"
+    },
+    {
+      "id": "header:algorithm",
+      "title": "Заголовок <algorithm>",
+      "kind": "header",
+      "pattern": "algorithm",
+      "introducedIn": "m2-l07"
+    },
+    {
+      "id": "header:string",
+      "title": "Заголовок <string>",
+      "kind": "header",
+      "pattern": "string",
+      "introducedIn": "m2-l04"
+    },
+    {
+      "id": "header:fstream",
+      "title": "Заголовок <fstream>",
+      "kind": "header",
+      "pattern": "fstream",
+      "introducedIn": "m2-l10"
+    },
+    {
+      "id": "header:memory",
+      "title": "Заголовок <memory>",
+      "kind": "header",
+      "pattern": "memory",
+      "introducedIn": "m3-l08"
+    },
+    {
+      "id": "header:thread",
+      "title": "Заголовок <thread>",
+      "kind": "header",
+      "pattern": "thread",
+      "introducedIn": "m5-l01"
+    },
+    {
+      "id": "syntax:class",
+      "title": "Ключевое слово class",
+      "kind": "regex",
+      "pattern": "\\bclass\\b",
+      "introducedIn": "m3-l01"
+    },
+    {
+      "id": "syntax:struct",
+      "title": "Ключевое слово struct",
+      "kind": "regex",
+      "pattern": "\\bstruct\\b",
+      "introducedIn": "m2-l08"
+    },
+    {
+      "id": "syntax:new",
+      "title": "Оператор new",
+      "kind": "regex",
+      "pattern": "\\bnew\\b",
+      "introducedIn": "m2-l05"
+    },
+    {
+      "id": "syntax:delete",
+      "title": "Оператор delete",
+      "kind": "regex",
+      "pattern": "\\bdelete\\b",
+      "introducedIn": "m2-l05"
+    },
+    {
+      "id": "syntax:if",
+      "title": "Ветвление if",
+      "kind": "regex",
+      "pattern": "\\bif\\b",
+      "introducedIn": "m1-l18"
+    },
+    {
+      "id": "syntax:else",
+      "title": "Ветвление else",
+      "kind": "regex",
+      "pattern": "\\belse\\b",
+      "introducedIn": "m1-l18"
+    },
+    {
+      "id": "syntax:while",
+      "title": "Цикл while",
+      "kind": "regex",
+      "pattern": "\\bwhile\\b",
+      "introducedIn": "m1-l19"
+    },
+    {
+      "id": "syntax:for",
+      "title": "Цикл for",
+      "kind": "regex",
+      "pattern": "\\bfor\\b",
+      "introducedIn": "m1-l19"
+    },
+    {
+      "id": "syntax:switch",
+      "title": "Оператор switch",
+      "kind": "regex",
+      "pattern": "\\bswitch\\b",
+      "introducedIn": "m1-l18"
+    },
+    {
+      "id": "syntax:do",
+      "title": "Цикл do",
+      "kind": "regex",
+      "pattern": "\\bdo\\b",
+      "introducedIn": "m1-l19"
+    },
+    {
+      "id": "syntax:using-namespace",
+      "title": "using namespace",
+      "kind": "regex",
+      "pattern": "\\busing\\s+namespace\\b",
+      "introducedIn": null
+    },
+    {
+      "id": "syntax:auto",
+      "title": "Вывод типа auto",
+      "kind": "regex",
+      "pattern": "\\bauto\\b",
+      "introducedIn": "m2-l06"
+    },
+    {
+      "id": "syntax:std-move",
+      "title": "std::move",
+      "kind": "regex",
+      "pattern": "\\bstd::move\\b",
+      "introducedIn": "m4-l08"
+    },
+    {
+      "id": "syntax:std-vector",
+      "title": "std::vector",
+      "kind": "regex",
+      "pattern": "\\bstd::vector\\b",
+      "introducedIn": "m2-l06"
+    },
+    {
+      "id": "syntax:std-string",
+      "title": "std::string",
+      "kind": "regex",
+      "pattern": "\\bstd::string\\b",
+      "introducedIn": "m2-l04"
+    },
+    {
+      "id": "syntax:std-getline",
+      "title": "Функция std::getline",
+      "kind": "regex",
+      "pattern": "\\bstd::getline\\b",
+      "introducedIn": "m2-l04"
+    },
+    {
+      "id": "syntax:const",
+      "title": "Ключевое слово const",
+      "kind": "regex",
+      "pattern": "\\bconst\\b",
+      "introducedIn": "m1-l17"
+    },
+    {
+      "id": "syntax:constexpr",
+      "title": "Константные выражения constexpr",
+      "kind": "regex",
+      "pattern": "\\bconstexpr\\b",
+      "introducedIn": "m1-l17"
+    },
+    {
+      "id": "syntax:brackets",
+      "title": "Квадратные скобки (массивы, лямбды)",
+      "kind": "regex",
+      "pattern": "\\[",
+      "introducedIn": "m2-l04"
+    },
+    {
+      "id": "syntax:ternary",
+      "title": "Тернарный оператор ?:",
+      "kind": "regex",
+      "pattern": "\\?",
+      "introducedIn": "m4-l01"
+    },
+    {
+      "id": "syntax:reference",
+      "title": "Ссылки (&)",
+      "kind": "regex",
+      "pattern": "&",
+      "introducedIn": "m2-l02"
+    },
+    {
+      "id": "syntax:double",
+      "title": "Тип double",
+      "kind": "regex",
+      "pattern": "\\bdouble\\b",
+      "introducedIn": "m1-l15"
+    },
+    {
+      "id": "syntax:bool",
+      "title": "Тип bool / true / false",
+      "kind": "regex",
+      "pattern": "\\bbool\\b|\\btrue\\b|\\bfalse\\b",
+      "introducedIn": "m1-l16"
+    },
+    {
+      "id": "syntax:char-type",
+      "title": "Тип char",
+      "kind": "regex",
+      "pattern": "\\bchar\\b",
+      "introducedIn": "m1-l16"
+    },
+    {
+      "id": "syntax:integer-width",
+      "title": "Модификаторы long / short / unsigned / signed",
+      "kind": "regex",
+      "pattern": "\\b(long|short|unsigned|signed)\\b",
+      "introducedIn": "m1-l14"
+    },
+    {
+      "id": "syntax:static",
+      "title": "Ключевое слово static",
+      "kind": "regex",
+      "pattern": "\\bstatic\\b",
+      "introducedIn": null
+    },
+    {
+      "id": "syntax:sizeof",
+      "title": "Оператор sizeof",
+      "kind": "regex",
+      "pattern": "\\bsizeof\\b",
+      "introducedIn": "m1-l14"
+    },
+    {
+      "id": "syntax:nullptr",
+      "title": "nullptr и стрелка ->",
+      "kind": "regex",
+      "pattern": "\\bnullptr\\b|->",
+      "introducedIn": "m2-l03"
+    },
+    {
+      "id": "syntax:preprocessor-directive",
+      "title": "Директивы препроцессора #define/#if/#pragma",
+      "kind": "regex",
+      "pattern": "^\\s*#\\s*(define|if|ifdef|ifndef|pragma)\\b",
+      "introducedIn": "m2-l09"
+    },
+    {
+      "id": "syntax:c-io",
+      "title": "Функции printf / scanf",
+      "kind": "regex",
+      "pattern": "\\b(printf|scanf)\\b",
+      "introducedIn": null
+    },
+    {
+      "id": "syntax:pointer-decl",
+      "title": "Объявление указателя (Type* name)",
+      "kind": "regex",
+      "pattern": "\\b(?:int|double|char|bool|float|long|short|unsigned|signed|void|size_t|std::[A-Za-z_]\\w*(?:<[^>;]*>)?|[A-Z]\\w*)\\s*\\*\\s*(?:const\\s+)?[A-Za-z_]\\w*",
+      "introducedIn": "m2-l03"
+    },
+    {
+      "id": "syntax:range-for",
+      "title": "Цикл for по диапазону (range-based for)",
+      "kind": "regex",
+      "pattern": "\\bfor\\s*\\([^;:()]*:[^:][^;()]*\\)",
+      "introducedIn": "m2-l06"
+    },
+    {
+      "id": "header:array",
+      "title": "Заголовок <array>",
+      "kind": "header",
+      "pattern": "array",
+      "introducedIn": "m2-l07"
+    },
+    {
+      "id": "syntax:std-array",
+      "title": "Контейнер std::array",
+      "kind": "regex",
+      "pattern": "\\bstd::array\\b",
+      "introducedIn": "m2-l07"
+    },
+    {
+      "id": "syntax:enum-class",
+      "title": "Перечисление enum class",
+      "kind": "regex",
+      "pattern": "\\benum\\s+class\\b",
+      "introducedIn": "m2-l08"
+    },
+    {
+      "id": "syntax:destructor",
+      "title": "Деструктор (~Class)",
+      "kind": "regex",
+      "pattern": "~\\s*[A-Za-z_]\\w*\\s*\\(",
+      "introducedIn": "m3-l03"
+    },
+    {
+      "id": "syntax:operator-overload",
+      "title": "Перегрузка операторов (operator)",
+      "kind": "regex",
+      "pattern": "\\boperator\\s*(?:[+\\-*/%<>=!&|^~\\[\\]()]+|[A-Za-z_]\\w*)\\s*\\(",
+      "introducedIn": "m3-l04"
+    },
+    {
+      "id": "syntax:inheritance",
+      "title": "Наследование классов (class Derived : public Base)",
+      "kind": "regex",
+      "pattern": "\\b(?:class|struct)\\s+[A-Za-z_]\\w*\\s*:\\s*(?:public|protected|private)\\s+[A-Za-z_]\\w*",
+      "introducedIn": "m3-l06"
+    },
+    {
+      "id": "syntax:virtual",
+      "title": "Виртуальные функции (virtual/override/final)",
+      "kind": "regex",
+      "pattern": "\\b(?:virtual|override|final)\\b",
+      "introducedIn": "m3-l07"
+    },
+    {
+      "id": "syntax:smart-ptr-unique",
+      "title": "std::unique_ptr и std::make_unique",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:unique_ptr|make_unique)\\b",
+      "introducedIn": "m3-l08"
+    },
+    {
+      "id": "syntax:smart-ptr-shared",
+      "title": "std::shared_ptr, std::make_shared и use_count",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:shared_ptr|make_shared)\\b|\\buse_count\\s*\\(",
+      "introducedIn": "m3-l09"
+    },
+    {
+      "id": "syntax:template",
+      "title": "Шаблон функции/класса (template)",
+      "kind": "regex",
+      "pattern": "\\btemplate\\b",
+      "introducedIn": "m4-l01"
+    },
+    {
+      "id": "syntax:typename",
+      "title": "Ключевое слово typename",
+      "kind": "regex",
+      "pattern": "\\btypename\\b",
+      "introducedIn": "m4-l01"
+    },
+    {
+      "id": "syntax:template-specialization",
+      "title": "Явная специализация шаблона (template <>)",
+      "kind": "regex",
+      "pattern": "\\btemplate\\s*<>",
+      "introducedIn": "m4-l02"
+    },
+    {
+      "id": "syntax:concept",
+      "title": "Концепт C++20 (concept)",
+      "kind": "regex",
+      "pattern": "\\bconcept\\b",
+      "introducedIn": "m4-l03"
+    },
+    {
+      "id": "syntax:requires",
+      "title": "Ограничение requires",
+      "kind": "regex",
+      "pattern": "\\brequires\\b",
+      "introducedIn": "m4-l03"
+    },
+    {
+      "id": "header:concepts",
+      "title": "Заголовок <concepts>",
+      "kind": "header",
+      "pattern": "concepts",
+      "introducedIn": "m4-l03"
+    },
+    {
+      "id": "syntax:std-map",
+      "title": "Контейнер std::map",
+      "kind": "regex",
+      "pattern": "\\bstd::map\\b",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "syntax:std-set",
+      "title": "Контейнер std::set",
+      "kind": "regex",
+      "pattern": "\\bstd::set\\b",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "syntax:std-deque",
+      "title": "Контейнер std::deque",
+      "kind": "regex",
+      "pattern": "\\bstd::deque\\b",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "syntax:std-list",
+      "title": "Контейнер std::list",
+      "kind": "regex",
+      "pattern": "\\bstd::list\\b",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "header:map",
+      "title": "Заголовок <map>",
+      "kind": "header",
+      "pattern": "map",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "header:set",
+      "title": "Заголовок <set>",
+      "kind": "header",
+      "pattern": "set",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "header:deque",
+      "title": "Заголовок <deque>",
+      "kind": "header",
+      "pattern": "deque",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "header:list",
+      "title": "Заголовок <list>",
+      "kind": "header",
+      "pattern": "list",
+      "introducedIn": "m4-l04"
+    },
+    {
+      "id": "syntax:std-sort",
+      "title": "Алгоритм сортировки std::sort / std::ranges::sort",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:ranges::)?sort\\b",
+      "introducedIn": "m2-l07"
+    },
+    {
+      "id": "syntax:std-find",
+      "title": "Алгоритм поиска std::find",
+      "kind": "regex",
+      "pattern": "\\bstd::find\\b",
+      "introducedIn": "m2-l07"
+    },
+    {
+      "id": "syntax:std-accumulate",
+      "title": "Алгоритм std::accumulate",
+      "kind": "regex",
+      "pattern": "\\bstd::accumulate\\b",
+      "introducedIn": "m4-l05"
+    },
+    {
+      "id": "syntax:std-transform",
+      "title": "Алгоритм std::transform",
+      "kind": "regex",
+      "pattern": "\\bstd::transform\\b",
+      "introducedIn": "m4-l05"
+    },
+    {
+      "id": "header:numeric",
+      "title": "Заголовок <numeric>",
+      "kind": "header",
+      "pattern": "numeric",
+      "introducedIn": "m4-l05"
+    },
+    {
+      "id": "header:iterator",
+      "title": "Заголовок <iterator>",
+      "kind": "header",
+      "pattern": "iterator",
+      "introducedIn": "m4-l05"
+    },
+    {
+      "id": "syntax:lambda",
+      "title": "Лямбда-выражение [...] (...) { ... }",
+      "kind": "regex",
+      "pattern": "\\[[^\\]]*\\]\\s*\\([^)]*\\)\\s*(?:->\\s*[\\w:<>]+\\s*)?\\{",
+      "introducedIn": "m4-l05"
+    },
+    {
+      "id": "syntax:std-ranges",
+      "title": "Ranges (std::ranges / std::views)",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:ranges|views)\\b",
+      "introducedIn": "m4-l06"
+    },
+    {
+      "id": "header:ranges",
+      "title": "Заголовок <ranges>",
+      "kind": "header",
+      "pattern": "ranges",
+      "introducedIn": "m4-l06"
+    },
+    {
+      "id": "header:functional",
+      "title": "Заголовок <functional>",
+      "kind": "header",
+      "pattern": "functional",
+      "introducedIn": "m4-l07"
+    },
+    {
+      "id": "syntax:std-function",
+      "title": "Обёртка std::function",
+      "kind": "regex",
+      "pattern": "\\bstd::function\\b",
+      "introducedIn": "m4-l07"
+    },
+    {
+      "id": "syntax:noexcept",
+      "title": "Спецификатор noexcept",
+      "kind": "regex",
+      "pattern": "\\bnoexcept\\b",
+      "introducedIn": "m4-l08"
+    },
+    {
+      "id": "header:utility",
+      "title": "Заголовок <utility>",
+      "kind": "header",
+      "pattern": "utility",
+      "introducedIn": "m4-l08"
+    },
+    {
+      "id": "syntax:throw",
+      "title": "Бросок исключения throw",
+      "kind": "regex",
+      "pattern": "\\bthrow\\b",
+      "introducedIn": "m4-l09"
+    },
+    {
+      "id": "syntax:try-catch",
+      "title": "Обработка исключений try/catch",
+      "kind": "regex",
+      "pattern": "\\b(?:try|catch)\\b",
+      "introducedIn": "m4-l09"
+    },
+    {
+      "id": "header:stdexcept",
+      "title": "Заголовок <stdexcept>",
+      "kind": "header",
+      "pattern": "stdexcept",
+      "introducedIn": "m4-l09"
+    },
+    {
+      "id": "syntax:std-exception",
+      "title": "Стандартные исключения std::exception/runtime_error/invalid_argument/out_of_range",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:exception|runtime_error|invalid_argument|out_of_range|logic_error)\\b",
+      "introducedIn": "m4-l09"
+    },
+    {
+      "id": "syntax:module",
+      "title": "Объявление модуля (export module)",
+      "kind": "regex",
+      "pattern": "\\bexport\\s+module\\b",
+      "introducedIn": "m4-l10"
+    },
+    {
+      "id": "syntax:export",
+      "title": "Экспорт из модуля (export)",
+      "kind": "regex",
+      "pattern": "\\bexport\\b",
+      "introducedIn": "m4-l10"
+    },
+    {
+      "id": "syntax:import",
+      "title": "Импорт модуля (import имя)",
+      "kind": "regex",
+      "pattern": "\\bimport\\s+[A-Za-z_]",
+      "introducedIn": "m4-l10"
+    },
+    {
+      "id": "build:cmake",
+      "title": "CMakeLists.txt (add_executable/add_library/project)",
+      "kind": "regex",
+      "pattern": "\\b(?:add_executable|add_library|target_sources|target_link_libraries|project)\\s*\\(",
+      "introducedIn": "m4-l11"
+    },
+    {
+      "id": "syntax:std-thread",
+      "title": "Поток std::thread",
+      "kind": "regex",
+      "pattern": "\\bstd::thread\\b",
+      "introducedIn": "m5-l01"
+    },
+    {
+      "id": "header:mutex",
+      "title": "Заголовок <mutex>",
+      "kind": "header",
+      "pattern": "mutex",
+      "introducedIn": "m5-l02"
+    },
+    {
+      "id": "syntax:std-mutex",
+      "title": "Мьютекс и RAII-блокировки (std::mutex, lock_guard, scoped_lock, unique_lock)",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:mutex|lock_guard|unique_lock|scoped_lock)\\b",
+      "introducedIn": "m5-l02"
+    },
+    {
+      "id": "header:atomic",
+      "title": "Заголовок <atomic>",
+      "kind": "header",
+      "pattern": "atomic",
+      "introducedIn": "m5-l03"
+    },
+    {
+      "id": "syntax:std-atomic",
+      "title": "Атомарные операции std::atomic",
+      "kind": "regex",
+      "pattern": "\\bstd::atomic\\b",
+      "introducedIn": "m5-l03"
+    },
+    {
+      "id": "syntax:memory-order",
+      "title": "Порядок памяти (std::memory_order)",
+      "kind": "regex",
+      "pattern": "\\bstd::memory_order_\\w+",
+      "introducedIn": "m5-l03"
+    },
+    {
+      "id": "header:condition_variable",
+      "title": "Заголовок <condition_variable>",
+      "kind": "header",
+      "pattern": "condition_variable",
+      "introducedIn": "m5-l04"
+    },
+    {
+      "id": "header:queue",
+      "title": "Заголовок <queue>",
+      "kind": "header",
+      "pattern": "queue",
+      "introducedIn": "m5-l04"
+    },
+    {
+      "id": "syntax:std-condition-variable",
+      "title": "Условная переменная std::condition_variable",
+      "kind": "regex",
+      "pattern": "\\bstd::condition_variable\\b",
+      "introducedIn": "m5-l04"
+    },
+    {
+      "id": "syntax:std-queue",
+      "title": "Контейнер std::queue",
+      "kind": "regex",
+      "pattern": "\\bstd::queue\\b",
+      "introducedIn": "m5-l04"
+    },
+    {
+      "id": "header:future",
+      "title": "Заголовок <future>",
+      "kind": "header",
+      "pattern": "future",
+      "introducedIn": "m5-l05"
+    },
+    {
+      "id": "syntax:std-async",
+      "title": "Асинхронные задачи (std::async, std::future, std::promise)",
+      "kind": "regex",
+      "pattern": "\\bstd::(?:async|future|promise)\\b",
+      "introducedIn": "m5-l05"
+    },
+    {
+      "id": "header:chrono",
+      "title": "Заголовок <chrono>",
+      "kind": "header",
+      "pattern": "chrono",
+      "introducedIn": "m5-l07"
+    },
+    {
+      "id": "syntax:std-chrono",
+      "title": "Измерение времени std::chrono",
+      "kind": "regex",
+      "pattern": "\\bstd::chrono\\b",
+      "introducedIn": "m5-l07"
+    }
+  ]
+}

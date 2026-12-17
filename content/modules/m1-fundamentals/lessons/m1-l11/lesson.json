@@ -1,0 +1,232 @@
+{
+  "id": "m1-l11",
+  "moduleId": "m1",
+  "order": 11,
+  "title": "Параметры, аргументы и локальная область видимости",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Функции могут принимать несколько параметров — так они становятся по-настоящему полезными. **Параметр** — это переменная в объявлении функции, **аргумент** — значение, которое передаётся при вызове. При вызове аргументы **копируются** в параметры: функция работает со своими копиями и не может незаметно изменить переменные из main (глава 2 LearnCpp)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-params",
+      "title": "Функция с двумя параметрами",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint add(int a, int b)\n{\n    return a + b;\n}\n\nint main()\n{\n    int x { 2 };\n    int y { 3 };\n    std::cout << add(x, y) << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Аргументы передаются по значению: в примере ниже функция bumped получает копию x, меняет её и возвращает новое значение. Исходная переменная x в main остаётся прежней — это важное свойство передачи по значению."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-copy",
+      "title": "Передача по значению: копия не меняет оригинал",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint bumped(int value)\n{\n    value = value + 10;\n    return value;\n}\n\nint main()\n{\n    int x { 5 };\n    int y { bumped(x) };\n    std::cout << x << ' ' << y << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "5 15\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "У каждой переменной есть **область видимости (scope)**: часть программы, в которой имя доступно. Переменная, объявленная внутри функции, называется локальной: она существует только во время выполнения функции и не видна снаружи. Фигурные скобки создают вложенные блоки, и переменные внутреннего блока недоступны за его пределами."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-scope",
+      "title": "Вложенный блок и локальные переменные",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int outer { 1 };\n    {\n        int inner { 2 };\n        std::cout << outer << ' ' << inner << '\\n';\n    }\n    std::cout << outer << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "1 2\n1\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Затенение имён",
+      "markdown": "Если во внутреннем блоке объявить переменную с тем же именем, что и снаружи, она **затенит** внешнюю. Компилятор не обязан предупреждать об этом, поэтому избегайте одинаковых имён во вложенных областях — это частый источник путаницы (LearnCpp 2.5)."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Где живут параметры",
+      "markdown": "Параметры функции — такие же локальные переменные: они создаются при вызове, находятся в области видимости тела функции и уничтожаются при возврате. Именно поэтому имена параметров не конфликтуют с именами переменных в main."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.4 — Introduction to function parameters and arguments",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-function-parameters-and-arguments/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.5 — Introduction to local scope",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-local-scope/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Scope",
+          "url": "https://en.cppreference.com/w/cpp/language/scope"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.5: Keep scopes small",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es5-keep-scopes-small"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что напечатает программа из примера «Передача по значению», если в main объявить int x { 5 }; и вызвать y = bumped(x);?",
+      "options": [
+        "5 15",
+        "15 15",
+        "5 5"
+      ],
+      "correct": 0,
+      "explanation": "Функция получила копию x, поэтому исходный x остался равен 5, а y стал 15."
+    },
+    {
+      "id": "q2",
+      "question": "Где доступна переменная inner, объявленная во вложенном блоке { int inner { 2 }; }?",
+      "options": [
+        "Во всей программе",
+        "Только внутри этого блока после объявления",
+        "В main и во всех функциях"
+      ],
+      "correct": 1,
+      "explanation": "Область видимости локальной переменной ограничена блоком, в котором она объявлена."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l11-t1",
+      "title": "Сумма и разность",
+      "statement": "Напишите функции int sum(int a, int b) и int diff(int a, int b). Прочитайте два целых числа и выведите их сумму и разность (первое минус второе), каждую с новой строки.",
+      "outputFormat": "Для 7 4:\n11\n3",
+      "hints": [
+        "Каждая функция получает два параметра.",
+        "Разность — это a - b."
+      ],
+      "starter": "#include <iostream>\n\nint sum(int a, int b)\n{\n    (void)a;\n    (void)b;\n    return 0;\n}\n\nint diff(int a, int b)\n{\n    (void)a;\n    (void)b;\n    return 0;\n}\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    std::cin >> x >> y;\n    std::cout << sum(x, y) << '\\n';\n    std::cout << diff(x, y) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint sum(int a, int b)\n{\n    return a + b;\n}\n\nint diff(int a, int b)\n{\n    return a - b;\n}\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    std::cin >> x >> y;\n    std::cout << sum(x, y) << '\\n';\n    std::cout << diff(x, y) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "7 4\n",
+          "expectedStdout": "11\n3\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-5 5\n",
+          "expectedStdout": "0\n-10\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 0\n",
+          "expectedStdout": "0\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "100 25\n",
+          "expectedStdout": "125\n75\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l11-t2",
+      "title": "Прямоугольник: площадь и периметр",
+      "statement": "Напишите функции int area(int width, int height) и int perimeter(int width, int height). Прочитайте ширину и высоту прямоугольника и выведите площадь, затем периметр — каждое значение на новой строке.",
+      "outputFormat": "Для 3 4:\n12\n14",
+      "hints": [
+        "Площадь — произведение сторон, периметр — удвоенная сумма сторон."
+      ],
+      "starter": "#include <iostream>\n\nint area(int width, int height)\n{\n    (void)width;\n    (void)height;\n    return 0;\n}\n\nint perimeter(int width, int height)\n{\n    (void)width;\n    (void)height;\n    return 0;\n}\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    std::cin >> width >> height;\n    std::cout << area(width, height) << '\\n';\n    std::cout << perimeter(width, height) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint area(int width, int height)\n{\n    return width * height;\n}\n\nint perimeter(int width, int height)\n{\n    return 2 * (width + height);\n}\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    std::cin >> width >> height;\n    std::cout << area(width, height) << '\\n';\n    std::cout << perimeter(width, height) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4\n",
+          "expectedStdout": "12\n14\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1 1\n",
+          "expectedStdout": "1\n4\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 7\n",
+          "expectedStdout": "70\n34\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0 5\n",
+          "expectedStdout": "0\n10\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l11-t3",
+      "title": "Три параметра: среднее целых",
+      "statement": "Напишите функцию int average3(int a, int b, int c), возвращающую целую часть среднего арифметического трёх чисел (сумма делится на 3 нацело). Прочитайте три целых числа и выведите результат.",
+      "outputFormat": "Для 4 5 6:\n5",
+      "hints": [
+        "Сначала сложите три параметра, затем разделите сумму на 3."
+      ],
+      "starter": "#include <iostream>\n\nint average3(int a, int b, int c)\n{\n    (void)a;\n    (void)b;\n    (void)c;\n    return 0;\n}\n\nint main()\n{\n    int first { 0 };\n    int second { 0 };\n    int third { 0 };\n    std::cin >> first >> second >> third;\n    std::cout << average3(first, second, third) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint average3(int a, int b, int c)\n{\n    int sum { a + b + c };\n    return sum / 3;\n}\n\nint main()\n{\n    int first { 0 };\n    int second { 0 };\n    int third { 0 };\n    std::cin >> first >> second >> third;\n    std::cout << average3(first, second, third) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4 5 6\n",
+          "expectedStdout": "5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "3 4 4\n",
+          "expectedStdout": "3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 0 0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "10 9 8\n",
+          "expectedStdout": "9\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:plus",
+      "syntax:minus",
+      "syntax:star",
+      "syntax:slash"
+    ],
+    "forbiddenTokens": []
+  }
+}

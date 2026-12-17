@@ -1,0 +1,163 @@
+{
+  "id": "m2-l02",
+  "moduleId": "m2",
+  "order": 2,
+  "title": "Ссылки: lvalue-ссылки и const-ссылки",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Ссылка** — это второе имя для уже существующего объекта. Запись `int& ref = value;` создаёт ссылку `ref`, связанную с переменной `value`. Ссылку нельзя «перепривязать» к другому объекту и нельзя оставить без инициализации. Любое присваивание через ссылку меняет исходный объект."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-basic",
+      "title": "Ссылка как второе имя",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int value { 10 };\n    int& ref = value;\n    ref = 25;\n    std::cout << value << ' ' << ref << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "25 25\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ссылку удобно использовать для параметров функций: `void bump(int& x)` изменяет аргумент вызывающего кода без копирования. Если функция только читает объект, параметр объявляют как **const-ссылку**: `int twice(const int& x)`. Такая ссылка не позволяет изменять объект и принимает даже константы и временные значения."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-functions",
+      "title": "Ссылка и const-ссылка в параметрах",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nvoid bump(int& value)\n{\n    value = value + 1;\n}\n\nint doubled(const int& value)\n{\n    return value * 2;\n}\n\nint main()\n{\n    int number { 6 };\n    bump(number);\n    std::cout << number << ' ' << doubled(number) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "7 14\n"
+    },
+    {
+      "type": "callout",
+      "variant": "danger",
+      "markdown": "Локальная переменная уничтожается при выходе из функции, и ссылка на неё становится **висячей** (dangling). Обращение к такой ссылке — неопределённое поведение. Возвращайте значение по значению или ссылку на объект, который живёт дольше функции.",
+      "title": "Не возвращайте ссылку на локальную переменную"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.3 — Lvalue references",
+          "url": "https://www.learncpp.com/cpp-tutorial/lvalue-references/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.4 — Lvalue references to const",
+          "url": "https://www.learncpp.com/cpp-tutorial/lvalue-references-to-const/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.5 — Pass by lvalue reference",
+          "url": "https://www.learncpp.com/cpp-tutorial/pass-by-lvalue-reference/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.6 — Pass by const lvalue reference",
+          "url": "https://www.learncpp.com/cpp-tutorial/pass-by-const-lvalue-reference/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Reference declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/reference"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.65: Don't dereference an invalid pointer",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-deref"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что обязательно нужно сделать при объявлении ссылки?",
+      "options": [
+        "Инициализировать её существующим объектом",
+        "Присвоить ей nullptr",
+        "Выделить для неё память через new"
+      ],
+      "correct": 0,
+      "explanation": "Ссылка сразу связывается с объектом при инициализации; перепривязать её позже нельзя."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем параметр функции объявляют как `const std::string&`?",
+      "options": [
+        "Чтобы передать копию строки",
+        "Чтобы читать объект без копирования и без права изменять его",
+        "Чтобы разрешить изменение исходной строки"
+      ],
+      "correct": 1,
+      "explanation": "const-ссылка избегает копирования, но запрещает изменение аргумента внутри функции."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l02-t1",
+      "title": "Обмен значений",
+      "statement": "Напишите функцию `void swapValues(int& a, int& b)`, которая меняет значения двух аргументов местами. Прочитайте два числа в main, вызовите функцию и выведите результат через пробел.",
+      "outputFormat": "Два числа в одной строке через пробел.",
+      "hints": [
+        "Сохраните `a` во временную переменную, затем `a = b; b = temp;`.",
+        "Параметры должны быть ссылками `int&`, иначе изменится только копия."
+      ],
+      "starter": "#include <iostream>\n\nvoid swapValues(int& a, int& b)\n{\n    (void)a;\n    (void)b;\n}\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    std::cin >> x >> y;\n    swapValues(x, y);\n    std::cout << x << ' ' << y << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nvoid swapValues(int& a, int& b)\n{\n    int temp = a;\n    a = b;\n    b = temp;\n}\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    std::cin >> x >> y;\n    swapValues(x, y);\n    std::cout << x << ' ' << y << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4\n",
+          "expectedStdout": "4 3\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-1 10\n",
+          "expectedStdout": "10 -1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "7 7\n",
+          "expectedStdout": "7 7\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l02-t2",
+      "kind": "code-reading",
+      "title": "Ссылка и копия",
+      "statement": "Определите, что выведет программа. Обратите внимание: одно изменение идёт через ссылку, а другое — через обычную копию.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int x { 3 };\n    int& ref = x;\n    ref = ref + 4;\n    int copy = x;\n    copy = copy + 1;\n    std::cout << x << ' ' << copy << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "7 8"
+      ],
+      "explanation": "ref связана с x, поэтому ref = ref + 4 меняет x на 7. Переменная copy — независимая копия: copy = 7 + 1 = 8, а x остаётся равным 7."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:reference"
+    ],
+    "requiredConcepts": [
+      "syntax:assignment",
+      "syntax:plus",
+      "header:iostream"
+    ],
+    "forbiddenTokens": []
+  }
+}

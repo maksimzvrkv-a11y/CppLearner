@@ -1,0 +1,191 @@
+{
+  "id": "m3-l10",
+  "moduleId": "m3",
+  "order": 10,
+  "title": "Итоговый проект Модуля 3: 2D-движок симуляции частиц",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Итоговый проект объединяет ООП и идиомы Модуля 3: абстрактный базовый класс `Particle` с виртуальным `step()`, два вида частиц — `DriftParticle` (равномерно движется) и `BounceParticle` (отскакивает от границ), контейнер `std::vector<std::unique_ptr<Particle>>` и менеджер `Simulation`. Благодаря виртуальным функциям и unique_ptr симуляция работает с разными частицами единообразно и не течёт."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-poly",
+      "title": "Полиморфный шаг симуляции через unique_ptr",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <memory>\n#include <vector>\n\nclass Particle\n{\npublic:\n    Particle(int x, int vx) : x_{x}, vx_{vx} {}\n    virtual ~Particle() = default;\n    virtual void step() = 0;\n    int x() const { return x_; }\nprotected:\n    void setX(int x) { x_ = x; }\n    int vx() const { return vx_; }\nprivate:\n    int x_ { 0 };\n    int vx_ { 0 };\n};\n\nclass DriftParticle : public Particle\n{\npublic:\n    DriftParticle(int x, int vx) : Particle{x, vx} {}\n    void step() override { setX(x() + vx()); }\n};\n\nint main()\n{\n    std::vector<std::unique_ptr<Particle>> particles;\n    particles.push_back(std::make_unique<DriftParticle>(0, 2));\n    particles.push_back(std::make_unique<DriftParticle>(10, -3));\n    for (const auto& particle : particles) {\n        particle->step();\n    }\n    for (const auto& particle : particles) {\n        std::cout << particle->x() << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2\n7\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "В проекте `particles.hpp` объявляет базовый класс `Particle` (id, позиция x, скорость vx, чисто виртуальный `step()`), производные `DriftParticle` и `BounceParticle`, а также класс `Simulation` с методами `addDrift`, `addBounce`, `stepAll`, `printAll`. Реализация находится в `particles.cpp`, а `main.cpp` читает команды: `add drift <id> <x> <vx>`, `add bounce <id> <x> <vx> <minX> <maxX>`, `step`, `print`, `quit`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-single-poly",
+      "title": "Полиморфизм через unique_ptr<Base>",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <memory>\n\nclass Particle\n{\npublic:\n    Particle(int x, int vx) : x_{x}, vx_{vx} {}\n    virtual ~Particle() = default;\n    virtual void step() = 0;\n    int x() const { return x_; }\nprotected:\n    void setX(int x) { x_ = x; }\n    int vx() const { return vx_; }\nprivate:\n    int x_ { 0 };\n    int vx_ { 0 };\n};\n\nclass DriftParticle : public Particle\n{\npublic:\n    DriftParticle(int x, int vx) : Particle{x, vx} {}\n    void step() override { setX(x() + vx()); }\n};\n\nint main()\n{\n    std::unique_ptr<Particle> particle = std::make_unique<DriftParticle>(5, 4);\n    particle->step();\n    particle->step();\n    std::cout << particle->x() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "13\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`BounceParticle` хранит границы `minX_` и `maxX_`. За один шаг он вычисляет `nextX = x + vx`; если `nextX` выходит за границу, позиция прижимается к границе, а скорость меняет знак. `Simulation::printAll()` выводит частицы в порядке добавления строками `<id> <x> <vx>`."
+    },
+    {
+      "type": "callout",
+      "variant": "success",
+      "markdown": "Абстрактный базовый класс с виртуальным деструктором · override в производных классах · unique_ptr и make_unique для владения · vector<unique_ptr<Particle>> для полиморфной коллекции · разделение на `particles.hpp`, `particles.cpp`, `main.cpp` · отсутствие ручных new/delete в main.",
+      "title": "Чек-лист проекта"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.2 — Virtual functions and polymorphism",
+          "url": "https://www.learncpp.com/cpp-tutorial/virtual-functions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.7 — Pure virtual functions and abstract base classes",
+          "url": "https://www.learncpp.com/cpp-tutorial/pure-virtual-functions-abstract-base-classes-and-interface-classes/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.5 — std::unique_ptr",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdunique_ptr/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::unique_ptr",
+          "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.20: Use unique_ptr or shared_ptr to represent ownership",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-owner"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.23: Use make_unique() to make unique_ptrs",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-make_unique"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-dtor-virtual"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Почему в проекте используется `std::vector<std::unique_ptr<Particle>>`, а не `std::vector<Particle>`?",
+      "options": [
+        "Чтобы хранить разные производные типы полиморфно и избежать срезки объектов",
+        "Потому что vector не умеет хранить объекты по значению",
+        "Чтобы ускорить сортировку частиц"
+      ],
+      "correct": 0,
+      "explanation": "Вектор значений Particle разрезал бы производные объекты до базового типа. unique_ptr сохраняет динамический тип и полиморфизм."
+    },
+    {
+      "id": "q2",
+      "question": "Как Simulation вызывает шаг у каждой частицы?",
+      "options": [
+        "Циклом по `particles_` и вызовом `particle->step()`",
+        "Только для DriftParticle вручную",
+        "Через ручной delete каждой частицы"
+      ],
+      "correct": 0,
+      "explanation": "Указатель на базовый класс вызывает виртуальный step() реального производного объекта."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l10-t1",
+      "kind": "code",
+      "title": "Итоговый проект: 2D-движок частиц",
+      "statement": "Реализуйте `particles.cpp`: методы базового класса `Particle`, шаг `DriftParticle` и `BounceParticle`, а также методы `Simulation` (`addDrift`, `addBounce`, `stepAll`, `printAll`). Заголовок `particles.hpp` и CLI в `main.cpp` готовы. Команды: `add drift <id> <x> <vx>`, `add bounce <id> <x> <vx> <minX> <maxX>`, `step`, `print`, `quit`. `print` выводит строки `<id> <x> <vx>` в порядке добавления.",
+      "outputFormat": "Для каждой частицы строка `<id> <x> <vx>` по команде print.",
+      "hints": [
+        "`Particle::step` — чисто виртуальный, в базовом классе реализуйте конструктор и геттеры.",
+        "`DriftParticle::step` вызывает `setX(x() + vx())`.",
+        "`BounceParticle::step`: вычислите nextX = x() + vx(); если nextX > maxX_, прижмите к maxX_ и поменяйте знак скорости; аналогично для minX_.",
+        "`Simulation` хранит `std::vector<std::unique_ptr<Particle>>`; добавляйте частицы через `std::make_unique<...>(...)` и `push_back`."
+      ],
+      "files": [
+        {
+          "name": "particles.hpp",
+          "starter": "#pragma once\n\n#include <memory>\n#include <vector>\n\nclass Particle\n{\npublic:\n    Particle(int id, int x, int vx);\n    virtual ~Particle() = default;\n    int id() const;\n    int x() const;\n    int vx() const;\n    virtual void step() = 0;\nprotected:\n    void setX(int x);\n    void setVx(int vx);\nprivate:\n    int id_ { 0 };\n    int x_ { 0 };\n    int vx_ { 0 };\n};\n\nclass DriftParticle : public Particle\n{\npublic:\n    DriftParticle(int id, int x, int vx);\n    void step() override;\n};\n\nclass BounceParticle : public Particle\n{\npublic:\n    BounceParticle(int id, int x, int vx, int minX, int maxX);\n    void step() override;\nprivate:\n    int minX_ { 0 };\n    int maxX_ { 0 };\n};\n\nclass Simulation\n{\npublic:\n    void addDrift(int id, int x, int vx);\n    void addBounce(int id, int x, int vx, int minX, int maxX);\n    void stepAll();\n    void printAll() const;\nprivate:\n    std::vector<std::unique_ptr<Particle>> particles_;\n};\n",
+          "solution": "#pragma once\n\n#include <memory>\n#include <vector>\n\nclass Particle\n{\npublic:\n    Particle(int id, int x, int vx);\n    virtual ~Particle() = default;\n    int id() const;\n    int x() const;\n    int vx() const;\n    virtual void step() = 0;\nprotected:\n    void setX(int x);\n    void setVx(int vx);\nprivate:\n    int id_ { 0 };\n    int x_ { 0 };\n    int vx_ { 0 };\n};\n\nclass DriftParticle : public Particle\n{\npublic:\n    DriftParticle(int id, int x, int vx);\n    void step() override;\n};\n\nclass BounceParticle : public Particle\n{\npublic:\n    BounceParticle(int id, int x, int vx, int minX, int maxX);\n    void step() override;\nprivate:\n    int minX_ { 0 };\n    int maxX_ { 0 };\n};\n\nclass Simulation\n{\npublic:\n    void addDrift(int id, int x, int vx);\n    void addBounce(int id, int x, int vx, int minX, int maxX);\n    void stepAll();\n    void printAll() const;\nprivate:\n    std::vector<std::unique_ptr<Particle>> particles_;\n};\n"
+        },
+        {
+          "name": "particles.cpp",
+          "starter": "#include \"particles.hpp\"\n\nParticle::Particle(int id, int x, int vx)\n{\n    (void)id;\n    (void)x;\n    (void)vx;\n}\n\nint Particle::id() const\n{\n    return id_ * 0;\n}\n\nint Particle::x() const\n{\n    return x_ * 0;\n}\n\nint Particle::vx() const\n{\n    return vx_ * 0;\n}\n\nvoid Particle::setX(int x)\n{\n    (void)x;\n}\n\nvoid Particle::setVx(int vx)\n{\n    (void)vx;\n}\n\nDriftParticle::DriftParticle(int id, int x, int vx) : Particle{id, x, vx}\n{\n}\n\nvoid DriftParticle::step()\n{\n}\n\nBounceParticle::BounceParticle(int id, int x, int vx, int minX, int maxX)\n    : Particle{id, x, vx}\n{\n    (void)minX;\n    (void)maxX;\n}\n\nvoid BounceParticle::step()\n{\n    (void)minX_;\n    (void)maxX_;\n}\n\nvoid Simulation::addDrift(int id, int x, int vx)\n{\n    (void)particles_;\n    (void)id;\n    (void)x;\n    (void)vx;\n}\n\nvoid Simulation::addBounce(int id, int x, int vx, int minX, int maxX)\n{\n    (void)id;\n    (void)x;\n    (void)vx;\n    (void)minX;\n    (void)maxX;\n}\n\nvoid Simulation::stepAll()\n{\n}\n\nvoid Simulation::printAll() const\n{\n}\n",
+          "solution": "#include \"particles.hpp\"\n\n#include <iostream>\n\nParticle::Particle(int id, int x, int vx) : id_{id}, x_{x}, vx_{vx} {}\n\nint Particle::id() const\n{\n    return id_;\n}\n\nint Particle::x() const\n{\n    return x_;\n}\n\nint Particle::vx() const\n{\n    return vx_;\n}\n\nvoid Particle::setX(int x)\n{\n    x_ = x;\n}\n\nvoid Particle::setVx(int vx)\n{\n    vx_ = vx;\n}\n\nDriftParticle::DriftParticle(int id, int x, int vx) : Particle{id, x, vx} {}\n\nvoid DriftParticle::step()\n{\n    setX(x() + vx());\n}\n\nBounceParticle::BounceParticle(int id, int x, int vx, int minX, int maxX)\n    : Particle{id, x, vx}, minX_{minX}, maxX_{maxX}\n{\n}\n\nvoid BounceParticle::step()\n{\n    int nextX = x() + vx();\n    int nextVx = vx();\n    if (nextX > maxX_) {\n        nextX = maxX_;\n        nextVx = -nextVx;\n    } else if (nextX < minX_) {\n        nextX = minX_;\n        nextVx = -nextVx;\n    }\n    setX(nextX);\n    setVx(nextVx);\n}\n\nvoid Simulation::addDrift(int id, int x, int vx)\n{\n    particles_.push_back(std::make_unique<DriftParticle>(id, x, vx));\n}\n\nvoid Simulation::addBounce(int id, int x, int vx, int minX, int maxX)\n{\n    particles_.push_back(std::make_unique<BounceParticle>(id, x, vx, minX, maxX));\n}\n\nvoid Simulation::stepAll()\n{\n    for (const auto& particle : particles_) {\n        particle->step();\n    }\n}\n\nvoid Simulation::printAll() const\n{\n    for (const auto& particle : particles_) {\n        std::cout << particle->id() << ' ' << particle->x() << ' ' << particle->vx() << '\\n';\n    }\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include \"particles.hpp\"\n\n#include <iostream>\n#include <string>\n\nint main()\n{\n    Simulation simulation;\n    std::string command;\n    while (std::cin >> command) {\n        if (command == \"add\") {\n            std::string type;\n            int id { 0 };\n            int x { 0 };\n            int vx { 0 };\n            std::cin >> type >> id >> x >> vx;\n            if (type == \"drift\") {\n                simulation.addDrift(id, x, vx);\n            } else if (type == \"bounce\") {\n                int minX { 0 };\n                int maxX { 0 };\n                std::cin >> minX >> maxX;\n                simulation.addBounce(id, x, vx, minX, maxX);\n            }\n        } else if (command == \"step\") {\n            simulation.stepAll();\n        } else if (command == \"print\") {\n            simulation.printAll();\n        } else if (command == \"quit\") {\n            break;\n        }\n    }\n    return 0;\n}\n",
+          "solution": "#include \"particles.hpp\"\n\n#include <iostream>\n#include <string>\n\nint main()\n{\n    Simulation simulation;\n    std::string command;\n    while (std::cin >> command) {\n        if (command == \"add\") {\n            std::string type;\n            int id { 0 };\n            int x { 0 };\n            int vx { 0 };\n            std::cin >> type >> id >> x >> vx;\n            if (type == \"drift\") {\n                simulation.addDrift(id, x, vx);\n            } else if (type == \"bounce\") {\n                int minX { 0 };\n                int maxX { 0 };\n                std::cin >> minX >> maxX;\n                simulation.addBounce(id, x, vx, minX, maxX);\n            }\n        } else if (command == \"step\") {\n            simulation.stepAll();\n        } else if (command == \"print\") {\n            simulation.printAll();\n        } else if (command == \"quit\") {\n            break;\n        }\n    }\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "add drift 1 0 3\nadd bounce 2 5 2 0 6\nstep\nprint\nstep\nprint\nquit\n",
+          "expectedStdout": "1 3 3\n2 6 -2\n1 6 3\n2 4 -2\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "add bounce 1 1 -3 0 5\nstep\nprint\nquit\n",
+          "expectedStdout": "1 0 3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "add drift 5 10 -4\nadd drift 6 -2 5\nstep\nprint\nquit\n",
+          "expectedStdout": "5 6 -4\n6 3 5\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l10-t2",
+      "kind": "code-reading",
+      "title": "Виртуальный шаг частицы",
+      "statement": "Определите, что выведет программа с полиморфным вызовом step() и value().",
+      "code": "#include <iostream>\n\nclass Base\n{\npublic:\n    virtual ~Base() = default;\n    virtual int value() const { return 1; }\n    virtual void step() {}\n};\n\nclass Counter : public Base\n{\npublic:\n    int value() const override { return baseValue + 2; }\n    void step() override { baseValue = baseValue + 1; }\nprivate:\n    int baseValue { 0 };\n};\n\nint main()\n{\n    Counter counter;\n    Base& base = counter;\n    base.step();\n    base.step();\n    std::cout << base.value() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "4"
+      ],
+      "explanation": "Вызовы base.step() виртуальны и дважды увеличивают baseValue до 2. Затем base.value() возвращает baseValue + 2 = 4."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "syntax:class",
+      "syntax:virtual",
+      "syntax:smart-ptr-unique",
+      "header:memory",
+      "header:vector",
+      "syntax:preprocessor-directive"
+    ],
+    "forbiddenTokens": []
+  }
+}

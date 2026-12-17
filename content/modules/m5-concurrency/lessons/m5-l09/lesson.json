@@ -1,0 +1,178 @@
+{
+  "id": "m5-l09",
+  "moduleId": "m5",
+  "order": 9,
+  "title": "CMake глубже: библиотеки, цели и флаги",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "В многофайловом проекте CMake-цели можно связывать: вспомогательный код выносят в **библиотеку** (`add_library(stats stats.cpp)`), а исполняемую цель подключают к ней через `target_link_libraries(main PRIVATE stats)`. Тогда `stats.hpp` виден только тем, кто подключил библиотеку, а сборка строится инкрементально: меняется один `.cpp` — пересобирается только он."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-stats",
+      "title": "Код, который уйдёт в библиотеку stats",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint maxValue(int a, int b)\n{\n    return (a > b) ? a : b;\n}\n\nint main()\n{\n    std::cout << maxValue(3, 9) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "9\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Команды CMake, которые стоит знать: `cmake_minimum_required(VERSION 3.28)` — минимальная версия; `project(имя LANGUAGES CXX)` — проект; `add_executable(main ...)` — исполняемая цель; `add_library(имя ...)` — библиотека; `target_link_libraries(main PRIVATE имя)` — зависимость; `target_compile_options(main PRIVATE -Wall -Wextra -Wpedantic)` — флаги предупреждений; `set(CMAKE_CXX_STANDARD 23)` — стандарт."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-flags",
+      "title": "Стандарт C++23 и флаги предупреждений",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 1, 2, 3, 4 };\n    int sum { 0 };\n    for (int value : values | std::views::filter([](int v) { return v % 2 == 0; })) {\n        sum = sum + value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "6\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Библиотека-цель отделяет интерфейс (`stats.hpp`) от реализации (`stats.cpp`). Подключив `target_link_libraries`, исполняемая цель получает и объекты библиотеки, и каталоги заголовков. В больших проектах это ускоряет сборку и не даёт случайно затащить лишние зависимости.",
+      "title": "Зачем target_link_libraries, а не общий список файлов"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 0.8 — A few common C++ problems (build systems)",
+          "url": "https://www.learncpp.com/cpp-tutorial/a-few-common-cpp-problems/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — C++ language",
+          "url": "https://en.cppreference.com/w/cpp/language"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.7: Don’t write using namespace at global scope in a header file",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf-headers"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.2: A .h file must contain only declarations and not definitions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf-interface"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Чем add_library отличается от add_executable?",
+      "options": [
+        "add_library создаёт библиотеку (без main), add_executable — исполняемую программу",
+        "Это одно и то же",
+        "add_library только для шаблонов"
+      ],
+      "correct": 0,
+      "explanation": "Библиотека не запускается сама по себе; исполняемая цель содержит точку входа."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает target_link_libraries(main PRIVATE stats)?",
+      "options": [
+        "Подключает библиотеку stats к цели main",
+        "Запускает программу",
+        "Компилирует main.cpp"
+      ],
+      "correct": 0,
+      "explanation": "Цель main получает доступ к объектам и заголовкам библиотеки stats."
+    },
+    {
+      "id": "q3",
+      "question": "Для чего задают target_compile_options?",
+      "options": [
+        "Чтобы передать компилятору флаги предупреждений и другие опции",
+        "Чтобы создать exe",
+        "Чтобы поменять имя проекта"
+      ],
+      "correct": 0,
+      "explanation": "target_compile_options добавляет флаги компиляции конкретной цели."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l09-t1",
+      "kind": "code",
+      "title": "CMake-библиотека stats",
+      "statement": "Соберите проект: библиотека `stats` (`stats.hpp` + `stats.cpp`) и исполняемая цель `main`, связанная с ней. Реализуйте в `stats.cpp` функцию `int maxValue(int a, int b)`, возвращающую большее из двух чисел. main читает два числа и печатает результат.",
+      "outputFormat": "Одно число — максимум из двух.",
+      "hints": [
+        "В `stats.cpp` верните `(a > b) ? a : b`.",
+        "В `main.cpp` выводите `maxValue(a, b)`."
+      ],
+      "files": [
+        {
+          "name": "CMakeLists.txt",
+          "starter": "cmake_minimum_required(VERSION 3.28)\nproject(stats_demo LANGUAGES CXX)\n\nadd_library(stats stats.cpp)\nadd_executable(main main.cpp)\ntarget_link_libraries(main PRIVATE stats)\n",
+          "solution": "cmake_minimum_required(VERSION 3.28)\nproject(stats_demo LANGUAGES CXX)\n\nadd_library(stats stats.cpp)\nadd_executable(main main.cpp)\ntarget_link_libraries(main PRIVATE stats)\n"
+        },
+        {
+          "name": "stats.hpp",
+          "starter": "#pragma once\n\nint maxValue(int a, int b);\n",
+          "solution": "#pragma once\n\nint maxValue(int a, int b);\n"
+        },
+        {
+          "name": "stats.cpp",
+          "starter": "#include \"stats.hpp\"\n\nint maxValue(int a, int b)\n{\n    (void)a;\n    return b;\n}\n",
+          "solution": "#include \"stats.hpp\"\n\nint maxValue(int a, int b)\n{\n    return (a > b) ? a : b;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include \"stats.hpp\"\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << maxValue(a, b) << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include \"stats.hpp\"\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << maxValue(a, b) << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 9\n",
+          "expectedStdout": "9\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "7 7\n",
+          "expectedStdout": "7\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-4 -10\n",
+          "expectedStdout": "-4\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l09-t2",
+      "kind": "code-reading",
+      "title": "Цели и зависимости",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n\nint maxValue(int a, int b)\n{\n    return (a > b) ? a : b;\n}\n\nint main()\n{\n    int a = maxValue(2, 5);\n    int b = maxValue(9, 1);\n    std::cout << a << ' ' << b << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "5 9"
+      ],
+      "explanation": "maxValue(2, 5) = 5, maxValue(9, 1) = 9."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "build:cmake",
+      "syntax:template",
+      "header:ranges"
+    ],
+    "forbiddenTokens": []
+  }
+}

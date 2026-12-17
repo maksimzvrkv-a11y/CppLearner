@@ -1,0 +1,169 @@
+{
+  "id": "m3-l06",
+  "moduleId": "m3",
+  "order": 6,
+  "title": "Наследование",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Наследование** позволяет создать класс на основе другого класса и переиспользовать его данные и поведение. Базовый класс указывается после двоеточия: `class Dog : public Animal`. Открытое наследование (`public`) выражает отношение **is-a**: собака является животным. Производный класс получает доступ к public- и protected-членам базового."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-basic",
+      "title": "Производный класс Dog",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nclass Animal\n{\npublic:\n    Animal(const std::string& name) : name_{name} {}\n    const std::string& name() const { return name_; }\nprivate:\n    std::string name_;\n};\n\nclass Dog : public Animal\n{\npublic:\n    Dog(const std::string& name, int tricks) : Animal{name}, tricks_{tricks} {}\n    int tricks() const { return tricks_; }\nprivate:\n    int tricks_ { 0 };\n};\n\nint main()\n{\n    Dog dog{ \"Rex\", 3 };\n    std::cout << dog.name() << ' ' << dog.tricks() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Rex 3\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "При создании производного объекта сначала вызывается конструктор базового класса, затем конструктор производного. При уничтожении порядок обратный: сначала разрушается производная часть, затем базовая. Если метод производного класса объявлен с той же сигнатурой, что и метод базового, он **скрывает** базовый при вызове через объект производного типа — но при вызове через ссылку на базовый класс без `virtual` вызовется метод базового класса."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-hiding",
+      "title": "Метод производного класса и ссылка на базовый",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Shape\n{\npublic:\n    int sides() const { return 0; }\n};\n\nclass Square : public Shape\n{\npublic:\n    int sides() const { return 4; }\n};\n\nint main()\n{\n    Square square;\n    Shape& shape = square;\n    std::cout << square.sides() << ' ' << shape.sides() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "4 0\n",
+      "outputNote": "Через Square вызывается Square::sides() → 4, а через Shape& без virtual вызывается Shape::sides() → 0. В следующем уроке мы исправим это словом virtual."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Не наследуйте ради переиспользования кода, если отношение не is-a: для этого лучше подходит композиция (поле-объект). И помните: деструктор базового класса с полиморфным использованием должен быть виртуальным (следующий урок, Core Guidelines C.35).",
+      "title": "Наследование — это отношение «является»"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 24.1 — Introduction to inheritance",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-inheritance/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 24.2 — Basic inheritance in C++",
+          "url": "https://www.learncpp.com/cpp-tutorial/basic-inheritance-in-c/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 24.3 — Order of construction of derived classes",
+          "url": "https://www.learncpp.com/cpp-tutorial/order-of-construction-of-derived-classes/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 24.4 — Constructors and initialization of derived classes",
+          "url": "https://www.learncpp.com/cpp-tutorial/constructors-and-initialization-of-derived-classes/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 24.5 — Inheritance and access specifiers",
+          "url": "https://www.learncpp.com/cpp-tutorial/inheritance-and-access-specifiers/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Derived classes",
+          "url": "https://en.cppreference.com/w/cpp/language/derived_class"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-dtor-virtual"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "В каком порядке вызываются конструкторы при создании объекта производного класса?",
+      "options": [
+        "Сначала конструктор базового класса, затем производного",
+        "Сначала производного, затем базового",
+        "Только конструктор производного класса"
+      ],
+      "correct": 0,
+      "explanation": "Базовая часть объекта должна быть построена раньше производной, поэтому первым работает конструктор базового класса."
+    },
+    {
+      "id": "q2",
+      "question": "Что означает `class Dog : public Animal`?",
+      "options": [
+        "Dog содержит поле типа Animal",
+        "Dog наследует Animal с открытым наследованием (отношение is-a)",
+        "Dog запрещает использовать методы Animal"
+      ],
+      "correct": 1,
+      "explanation": "public-наследование задаёт отношение «является»: объект Dog содержит базовую часть Animal и имеет доступ к её public/protected членам."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l06-t1",
+      "title": "Employee и Manager",
+      "statement": "Завершите класс `Manager`: его конструктор должен передать имя и оклад в базовый конструктор `Employee`, сохранить премию `bonus_` и вычислять `totalSalary()` как оклад плюс премия. main читает имя, оклад и премию и выводит имя и итоговую сумму.",
+      "outputFormat": "Одна строка: `<имя> <итоговая сумма>`.",
+      "hints": [
+        "В списке инициализации: `: Employee{name, salary}, bonus_{bonus}`.",
+        "`totalSalary()` возвращает `salary() + bonus_`."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nclass Employee\n{\npublic:\n    Employee(const std::string& name, int salary) : name_{name}, salary_{salary} {}\n    const std::string& name() const { return name_; }\n    int salary() const { return salary_; }\nprivate:\n    std::string name_;\n    int salary_ { 0 };\n};\n\nclass Manager : public Employee\n{\npublic:\n    Manager(const std::string& name, int salary, int bonus) : Employee{name, salary}, bonus_{0}\n    {\n        (void)bonus;\n    }\n\n    int totalSalary() const\n    {\n        return salary() + bonus_ * 0;\n    }\nprivate:\n    int bonus_ { 0 };\n};\n\nint main()\n{\n    std::string name;\n    int salary { 0 };\n    int bonus { 0 };\n    std::cin >> name >> salary >> bonus;\n    Manager manager{ name, salary, bonus };\n    std::cout << manager.name() << ' ' << manager.totalSalary() << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nclass Employee\n{\npublic:\n    Employee(const std::string& name, int salary) : name_{name}, salary_{salary} {}\n    const std::string& name() const { return name_; }\n    int salary() const { return salary_; }\nprivate:\n    std::string name_;\n    int salary_ { 0 };\n};\n\nclass Manager : public Employee\n{\npublic:\n    Manager(const std::string& name, int salary, int bonus) : Employee{name, salary}, bonus_{bonus} {}\n\n    int totalSalary() const\n    {\n        return salary() + bonus_;\n    }\nprivate:\n    int bonus_ { 0 };\n};\n\nint main()\n{\n    std::string name;\n    int salary { 0 };\n    int bonus { 0 };\n    std::cin >> name >> salary >> bonus;\n    Manager manager{ name, salary, bonus };\n    std::cout << manager.name() << ' ' << manager.totalSalary() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "Аня 100 20\n",
+          "expectedStdout": "Аня 120\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "Иван 80 0\n",
+          "expectedStdout": "Иван 80\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "Олег 50 70\n",
+          "expectedStdout": "Олег 120\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l06-t2",
+      "kind": "code-reading",
+      "title": "Порядок конструкторов и деструкторов",
+      "statement": "Определите, что выведет программа при создании и уничтожении объекта производного класса.",
+      "code": "#include <iostream>\n\nclass Base\n{\npublic:\n    Base() { std::cout << \"Base\\n\"; }\n    ~Base() { std::cout << \"~Base\\n\"; }\n};\n\nclass Derived : public Base\n{\npublic:\n    Derived() { std::cout << \"Derived\\n\"; }\n    ~Derived() { std::cout << \"~Derived\\n\"; }\n};\n\nint main()\n{\n    {\n        Derived object;\n        (void)object;\n    }\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "Base\nDerived\n~Derived\n~Base"
+      ],
+      "explanation": "Сначала строится базовая часть (Base), затем производная (Derived). Разрушение идёт в обратном порядке: ~Derived, затем ~Base."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:inheritance"
+    ],
+    "requiredConcepts": [
+      "syntax:class",
+      "syntax:reference",
+      "syntax:std-string"
+    ],
+    "forbiddenTokens": []
+  }
+}

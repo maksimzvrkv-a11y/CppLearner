@@ -1,0 +1,171 @@
+{
+  "id": "m2-l09",
+  "moduleId": "m2",
+  "order": 9,
+  "title": "Многофайловый проект: .hpp, .cpp и заголовочные файлы",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Когда программа растёт, её делят на **единицы трансляции**: каждый `.cpp` компилируется отдельно, а линкер соединяет определения. **Заголовочный файл** (`.hpp`) содержит объявления функций и типов, а `.cpp` — их определения. Подключение локального заголовка пишется в кавычках: `#include \"tasks.hpp\"`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-guard",
+      "title": "Заголовочный барьер (#ifndef / #define / #endif)",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n\n#ifndef DEMO_HPP\n#define DEMO_HPP\n\nstruct Grade\n{\n    std::string subject;\n    int score { 0 };\n};\n\nint totalScore(const std::vector<Grade>& grades)\n{\n    int total { 0 };\n    for (const Grade& grade : grades) {\n        total = total + grade.score;\n    }\n    return total;\n}\n\n#endif\n\nint main()\n{\n    std::vector<Grade> grades{ {\"Математика\", 5}, {\"C++\", 4} };\n    std::cout << totalScore(grades) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "9\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Чтобы заголовок не подключался дважды в одной единице трансляции, его защищают **include guard**: `#ifndef ИМЯ_HPP`, `#define ИМЯ_HPP`, `#endif`. Альтернатива — директива `#pragma once` (поддерживается GCC, Clang и MSVC). Заголовок должен содержать объявления, а определения функций — размещаться в `.cpp`, иначе при подключении в несколько `.cpp` линкер получит несколько определений (нарушение ODR)."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Обычная функция с внешним связыванием может быть определена только в одном `.cpp`. В заголовке оставляйте объявление `int add(int a, int b);`, а тело `int add(...) { ... }` переносите в `.cpp`. Исключения — inline-функции, шаблоны и определения внутри класса.",
+      "title": "Правило одного определения (ODR)"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.8 — Programs with multiple code files",
+          "url": "https://www.learncpp.com/cpp-tutorial/programs-with-multiple-code-files/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.11 — Header files",
+          "url": "https://www.learncpp.com/cpp-tutorial/header-files/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.12 — Header guards",
+          "url": "https://www.learncpp.com/cpp-tutorial/header-guards/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Translation unit",
+          "url": "https://en.cppreference.com/w/cpp/language/translation_unit"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Definitions and ODR",
+          "url": "https://en.cppreference.com/w/cpp/language/definition"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.2: A header file must not contain object definitions or non-inline function definitions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rs-inline"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — F.1: Package meaningful operations as carefully named functions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rf-package"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Где должно находиться определение обычной функции, объявленной в заголовке?",
+      "options": [
+        "В одном из .cpp файлов",
+        "В каждом .hpp файле",
+        "В main.cpp внутри main"
+      ],
+      "correct": 0,
+      "explanation": "Определение размещают в .cpp, а в заголовке оставляют объявление, чтобы не нарушить ODR."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем в заголовке пишут `#ifndef` / `#define` или `#pragma once`?",
+      "options": [
+        "Чтобы ускорить выполнение программы",
+        "Чтобы заголовок не подключался повторно в одной единице трансляции",
+        "Чтобы объявить глобальную переменную"
+      ],
+      "correct": 1,
+      "explanation": "Include guard или #pragma once защищают от повторного включения, которое привело бы к дублированию объявлений."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l09-t1",
+      "kind": "code",
+      "title": "Многофайловая статистика оценок",
+      "statement": "Реализуйте в `stats.cpp` функции `sum` и `average` для вектора оценок. Заголовок `stats.hpp` и `main.cpp` уже готовы: main читает количество оценок, сами оценки и выводит сумму и среднее (целочисленное деление).",
+      "outputFormat": "Две строки: сумма, затем среднее.",
+      "hints": [
+        "В `sum` пройдитесь по `values` циклом по диапазону и сложите элементы.",
+        "В `average` верните `sum(values) / static_cast<int>(values.size())` (тесты используют непустой вектор)."
+      ],
+      "files": [
+        {
+          "name": "stats.hpp",
+          "starter": "#pragma once\n\n#include <vector>\n\nint sum(const std::vector<int>& values);\nint average(const std::vector<int>& values);\n",
+          "solution": "#pragma once\n\n#include <vector>\n\nint sum(const std::vector<int>& values);\nint average(const std::vector<int>& values);\n"
+        },
+        {
+          "name": "stats.cpp",
+          "starter": "#include \"stats.hpp\"\n\nint sum(const std::vector<int>& values)\n{\n    (void)values;\n    return 0;\n}\n\nint average(const std::vector<int>& values)\n{\n    (void)values;\n    return 0;\n}\n",
+          "solution": "#include \"stats.hpp\"\n\nint sum(const std::vector<int>& values)\n{\n    int total { 0 };\n    for (const auto& value : values) {\n        total = total + value;\n    }\n    return total;\n}\n\nint average(const std::vector<int>& values)\n{\n    return sum(values) / static_cast<int>(values.size());\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include \"stats.hpp\"\n\n#include <iostream>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<int> values;\n    for (int i { 0 }; i < count; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    std::cout << sum(values) << '\\n';\n    std::cout << average(values) << '\\n';\n    return 0;\n}\n",
+          "solution": "#include \"stats.hpp\"\n\n#include <iostream>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<int> values;\n    for (int i { 0 }; i < count; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    std::cout << sum(values) << '\\n';\n    std::cout << average(values) << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3\n2 4 6\n",
+          "expectedStdout": "12\n4\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "4\n10 20 30 40\n",
+          "expectedStdout": "100\n25\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1\n7\n",
+          "expectedStdout": "7\n7\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l09-t2",
+      "kind": "code-reading",
+      "title": "Ссылка на элемент вектора",
+      "statement": "Определите, что выведет программа. Ссылка `first` создаётся до `push_back`, но используется только до реаллокации? Внимательно проследите порядок операций.",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 1, 2, 3 };\n    int& first = values[0];\n    first = 10;\n    values.push_back(4);\n    std::cout << values[0] << ' ' << values.size() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "10 4"
+      ],
+      "explanation": "Ссылка first связана с элементом values[0]. После first = 10 первый элемент равен 10. Затем push_back(4) увеличивает размер вектора до 4. Вывод: 10 4. После возможной реаллокации ссылка first могла бы стать недействительной, поэтому её больше не используют."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:preprocessor-directive"
+    ],
+    "requiredConcepts": [
+      "header:vector",
+      "syntax:std-vector",
+      "syntax:std-string",
+      "syntax:struct"
+    ],
+    "forbiddenTokens": []
+  }
+}

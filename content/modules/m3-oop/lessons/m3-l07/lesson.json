@@ -1,0 +1,173 @@
+{
+  "id": "m3-l07",
+  "moduleId": "m3",
+  "order": 7,
+  "title": "Полиморфизм, virtual-функции и vtable",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Ссылка или указатель на базовый класс может ссылаться на объект производного класса. Если метод базового класса объявлен **virtual**, вызов через такую ссылку определяется типом реального объекта во время выполнения — это **динамический полиморфизм**. Компилятор реализует его через таблицу виртуальных функций (**vtable**): у каждого полиморфного объекта есть скрытый указатель на таблицу методов своего класса."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-shape",
+      "title": "virtual-метод и override",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Shape\n{\npublic:\n    virtual ~Shape() = default;\n    virtual int area() const { return 0; }\n};\n\nclass Rectangle : public Shape\n{\npublic:\n    Rectangle(int width, int height) : width_{width}, height_{height} {}\n    int area() const override { return width_ * height_; }\nprivate:\n    int width_ { 0 };\n    int height_ { 0 };\n};\n\nvoid printArea(const Shape& shape)\n{\n    std::cout << shape.area() << '\\n';\n}\n\nint main()\n{\n    Rectangle rectangle{ 3, 4 };\n    printArea(rectangle);\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "12\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ключевые слова `override` и `final` помогают компилятору проверить переопределение: `override` сообщает, что метод переопределяет виртуальный метод базового класса (если сигнатура не совпала — ошибка компиляции), а `final` запрещает дальнейшее переопределение. **Чисто виртуальная функция** `virtual int area() const = 0;` не имеет реализации в базовом классе и делает класс **абстрактным**: объект такого класса создать нельзя, а производные обязаны реализовать функцию."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-dispatch",
+      "title": "Вызов через ссылку на базовый класс",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Base\n{\npublic:\n    virtual ~Base() = default;\n    virtual const char* name() const { return \"Base\"; }\n};\n\nclass Derived : public Base\n{\npublic:\n    const char* name() const override { return \"Derived\"; }\n};\n\nint main()\n{\n    Derived object;\n    Base& reference = object;\n    std::cout << reference.name() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Derived\n"
+    },
+    {
+      "type": "callout",
+      "variant": "danger",
+      "markdown": "Если объект производного класса удаляется через указатель на базовый класс, деструктор базового класса должен быть `virtual`, иначе производственный деструктор не вызовется и ресурсы утекут. Правило C++ Core Guidelines C.35: деструктор базового класса — public и virtual либо protected и невиртуальный.",
+      "title": "Виртуальный деструктор базового класса"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.1 — Pointers and references to the base class of derived objects",
+          "url": "https://www.learncpp.com/cpp-tutorial/pointers-and-references-to-the-base-class-of-derived-objects/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.2 — Virtual functions and polymorphism",
+          "url": "https://www.learncpp.com/cpp-tutorial/virtual-functions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.3 — The override and final specifiers",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-override-and-final-specifiers-and-covariant-return-types/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.4 — Virtual destructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/virtual-destructors-virtual-assignment-and-overriding-virtualization/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.6 — The virtual table",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-virtual-table/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 25.7 — Pure virtual functions and abstract base classes",
+          "url": "https://www.learncpp.com/cpp-tutorial/pure-virtual-functions-abstract-base-classes-and-interface-classes/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — virtual function specifier",
+          "url": "https://en.cppreference.com/w/cpp/language/virtual"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-dtor-virtual"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.128: Virtual functions should specify exactly one of virtual, override, or final",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rh-override"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что произойдёт при вызове `shape.area()` через `const Shape&`, если `area` объявлена virtual и ссылка указывает на Rectangle?",
+      "options": [
+        "Вызовется Rectangle::area()",
+        "Вызовется Shape::area()",
+        "Программа не скомпилируется"
+      ],
+      "correct": 0,
+      "explanation": "virtual включает динамическую диспетчеризацию: вызывается переопределённый метод реального объекта."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем базовому классу виртуальный деструктор?",
+      "options": [
+        "Чтобы при удалении через указатель на базовый класс вызвался деструктор производного",
+        "Чтобы ускорить вызов методов",
+        "Чтобы запретить наследование"
+      ],
+      "correct": 0,
+      "explanation": "Без virtual ~Base() удаление Derived через Base* приведёт к неполному разрушению объекта."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l07-t1",
+      "title": "Иерархия Shape: площадь фигур",
+      "statement": "Базовый класс `Shape` уже содержит чисто виртуальный метод `area()`. Реализуйте `area()` в классах `Rectangle` (ширина × высота) и `Square` (сторона²). main читает ширину, высоту и сторону, создаёт фигуры и выводит сумму площадей через `totalArea`.",
+      "outputFormat": "Одна строка — суммарная площадь.",
+      "hints": [
+        "В Rectangle верните `width_ * height_`.",
+        "В Square верните `side_ * side_`."
+      ],
+      "starter": "#include <iostream>\n\nclass Shape\n{\npublic:\n    virtual ~Shape() = default;\n    virtual int area() const = 0;\n};\n\nclass Rectangle : public Shape\n{\npublic:\n    Rectangle(int width, int height) : width_{width}, height_{height} {}\n    int area() const override { return (width_ + height_) * 0; }\nprivate:\n    int width_ { 0 };\n    int height_ { 0 };\n};\n\nclass Square : public Shape\n{\npublic:\n    Square(int side) : side_{side} {}\n    int area() const override { return side_ * 0; }\nprivate:\n    int side_ { 0 };\n};\n\nint totalArea(const Shape& first, const Shape& second)\n{\n    return first.area() + second.area();\n}\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    int side { 0 };\n    std::cin >> width >> height >> side;\n    Rectangle rectangle{ width, height };\n    Square square{ side };\n    std::cout << totalArea(rectangle, square) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nclass Shape\n{\npublic:\n    virtual ~Shape() = default;\n    virtual int area() const = 0;\n};\n\nclass Rectangle : public Shape\n{\npublic:\n    Rectangle(int width, int height) : width_{width}, height_{height} {}\n    int area() const override { return width_ * height_; }\nprivate:\n    int width_ { 0 };\n    int height_ { 0 };\n};\n\nclass Square : public Shape\n{\npublic:\n    Square(int side) : side_{side} {}\n    int area() const override { return side_ * side_; }\nprivate:\n    int side_ { 0 };\n};\n\nint totalArea(const Shape& first, const Shape& second)\n{\n    return first.area() + second.area();\n}\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    int side { 0 };\n    std::cin >> width >> height >> side;\n    Rectangle rectangle{ width, height };\n    Square square{ side };\n    std::cout << totalArea(rectangle, square) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4 5\n",
+          "expectedStdout": "37\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "2 6 3\n",
+          "expectedStdout": "21\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1 1 1\n",
+          "expectedStdout": "2\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l07-t2",
+      "kind": "code-reading",
+      "title": "Виртуальный вызов",
+      "statement": "Определите, что выведет программа при вызове виртуального метода через ссылку на базовый класс.",
+      "code": "#include <iostream>\n\nclass Animal\n{\npublic:\n    virtual ~Animal() = default;\n    virtual const char* sound() const { return \"...\"; }\n};\n\nclass Dog : public Animal\n{\npublic:\n    const char* sound() const override { return \"woof\"; }\n};\n\nint main()\n{\n    Dog dog;\n    Animal& animal = dog;\n    std::cout << animal.sound() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "woof"
+      ],
+      "explanation": "Метод sound объявлен virtual, а animal ссылается на объект Dog. Динамическая диспетчеризация вызывает Dog::sound(), который возвращает woof."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:virtual"
+    ],
+    "requiredConcepts": [
+      "syntax:inheritance",
+      "syntax:destructor",
+      "syntax:reference"
+    ],
+    "forbiddenTokens": []
+  }
+}

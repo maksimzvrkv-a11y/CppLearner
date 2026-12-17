@@ -1,0 +1,149 @@
+{
+  "id": "m5-l06",
+  "moduleId": "m5",
+  "order": 6,
+  "title": "Пул потоков и параллельная обработка данных",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Создавать поток под каждую задачу дорого: у ОС ограничен ресурс, и сотни потоков замедлят программу. **Пул потоков (thread pool)** — это набор заранее созданных рабочих потоков, которые берут задачи из общей очереди. Задачи разбивают данные на части-чанки, каждый поток обрабатывает свою, а итог собирается под мьютексом."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-pool",
+      "title": "Пул из N потоков обрабатывает части массива",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    std::vector<int> data(100, 1);\n    const int threadsCount { 4 };\n    std::vector<std::vector<int>> parts(threadsCount);\n    for (int i { 0 }; i < static_cast<int>(data.size()); ++i) {\n        parts[i % threadsCount].push_back(data[i]);\n    }\n\n    int total { 0 };\n    std::mutex totalMutex;\n    std::vector<std::thread> pool;\n\n    for (int t { 0 }; t < threadsCount; ++t) {\n        pool.emplace_back([&parts, &total, &totalMutex, t]() {\n            int local { 0 };\n            for (int value : parts[t]) {\n                local = local + value;\n            }\n            std::scoped_lock lock(totalMutex);\n            total = total + local;\n        });\n    }\n    for (auto& worker : pool) {\n        worker.join();\n    }\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "100\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Такой «пул» прост: потоки стартуют сразу с заданием и завершаются после join. Более общий пул хранит `std::queue<std::function<void()>>` задач и `condition_variable` для пробуждения: рабочие потоки в цикле ждут задачу, выполняют её и снова ждут; после `stop`-флага они завершаются. Для промышленного применения существуют готовые пулы, но понимание устройства полезно."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Если каждый поток обрабатывает свой участок вектора **по раздельности**, мьютекс для самих данных не нужен — достаточно лишь аккуратно собрать результаты (общая сумма). Если потоки пишут в один и тот же индекс — это гонка, и доступ нужно синхронизировать.",
+      "title": "Гонки при разделении данных"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::thread",
+          "url": "https://en.cppreference.com/w/cpp/thread/thread"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::condition_variable",
+          "url": "https://en.cppreference.com/w/cpp/thread/condition_variable"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.4: Think in terms of tasks, rather than threads",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-pools"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Зачем нужен пул потоков вместо запуска нового потока на каждую задачу?",
+      "options": [
+        "Потоки создаются дорого, пул переиспользует ограниченный набор",
+        "Пул гарантирует, что задачи выполнятся в порядке вызова",
+        "Пул отменяет гонки без мьютексов"
+      ],
+      "correct": 0,
+      "explanation": "Пул переиспользует фиксированное число потоков, снижая накладные расходы на создание."
+    },
+    {
+      "id": "q2",
+      "question": "Что нужно, чтобы потоки-рабочие закончили работу корректно?",
+      "options": [
+        "join() для каждого потока после завершения задач",
+        "detach() для всех",
+        "Ничего"
+      ],
+      "correct": 0,
+      "explanation": "После завершения задач следует дождаться всех рабочих потоков через join."
+    },
+    {
+      "id": "q3",
+      "question": "Нужен ли мьютекс для чтения данных, разбитых на независимые части, если каждый поток пишет только в свой результат?",
+      "options": [
+        "Нет, если нет общих записываемых переменных",
+        "Да, всегда",
+        "Только для вектора"
+      ],
+      "correct": 0,
+      "explanation": "Гонка возникает только при несинхронизированном доступе к общей переменной."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l06-t1",
+      "title": "Пул: сумма по частям",
+      "statement": "Прочитайте N, затем N чисел. Разделите их на 4 части (по индексу i % 4) и обработайте четырьмя потоками: каждый считает сумму своей части, затем результаты складываются под `std::mutex`. Выведите общую сумму.",
+      "outputFormat": "Одно число — сумма всех чисел.",
+      "hints": [
+        "Соберите `parts[4]` как `std::vector<std::vector<int>>`.",
+        "В каждом потоке накапливайте `local`, затем под `scoped_lock` добавляйте к общей `total`."
+      ],
+      "starter": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> data;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        data.push_back(value);\n    }\n    int total { 0 };\n    std::cout << total * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> data;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        data.push_back(value);\n    }\n\n    const int threadsCount { 4 };\n    std::vector<std::vector<int>> parts(threadsCount);\n    for (int i { 0 }; i < n; ++i) {\n        parts[i % threadsCount].push_back(data[i]);\n    }\n\n    int total { 0 };\n    std::mutex totalMutex;\n    std::vector<std::thread> pool;\n    for (int t { 0 }; t < threadsCount; ++t) {\n        pool.emplace_back([&parts, &total, &totalMutex, t]() {\n            int local { 0 };\n            for (int value : parts[t]) {\n                local = local + value;\n            }\n            std::scoped_lock lock(totalMutex);\n            total = total + local;\n        });\n    }\n    for (auto& worker : pool) {\n        worker.join();\n    }\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5 1 2 3 4 5\n",
+          "expectedStdout": "15\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "8 1 1 1 1 1 1 1 1\n",
+          "expectedStdout": "8\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "2 -5 5\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l06-t2",
+      "kind": "code-reading",
+      "title": "Разбиение по потокам",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> data{ 1, 2, 3, 4, 5 };\n    std::vector<int> parts(2, 0);\n    for (int i { 0 }; i < static_cast<int>(data.size()); ++i) {\n        parts[i % 2] += data[i];\n    }\n    std::cout << parts[0] << ' ' << parts[1] << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "9 6"
+      ],
+      "explanation": "Индексы 0,2,4 (1,3,5) идут в parts[0] = 9; индексы 1,3 (2,4) — в parts[1] = 6."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:thread",
+      "syntax:std-thread",
+      "header:mutex",
+      "syntax:lambda"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "m5-l01",
+  "moduleId": "m5",
+  "order": 1,
+  "title": "std::thread: первый поток",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Поток (thread)** — это независимая последовательность выполнения внутри одной программы. По умолчанию код выполняется в главном потоке. Заголовок `<thread>` позволяет запустить дополнительный поток: `std::thread t(функция);` — и он начнёт работать параллельно с `main`. После запуска поток нужно либо дождаться через `t.join()`, либо отвязать через `t.detach()`. Если объект `std::thread` уничтожить без join/detach, программа будет аварийно завершена (std::terminate)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-thread",
+      "title": "Первый поток и join",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <thread>\n\nint main()\n{\n    std::thread worker([]() {\n        std::cout << \"из потока\\n\";\n    });\n    worker.join();\n    std::cout << \"после join\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "из потока\nпосле join\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "В примере `worker` выполняет лямбду в отдельном потоке. `worker.join()` блокирует главный поток до завершения дочернего — поэтому вывод детерминирован. `std::thread` нельзя копировать (он владеет потоком), но можно перемещать. Аргументы в поток можно передавать прямо в конструктор: `std::thread t(func, arg1, arg2)` — они копируются или передаются по ссылке через `std::ref`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-return",
+      "title": "Результат потока через общую переменную",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <thread>\n\nint main()\n{\n    int result { 0 };\n    std::thread worker([&result]() {\n        int sum { 0 };\n        for (int i { 1 }; i <= 10; ++i) {\n            sum = sum + i;\n        }\n        result = sum;\n    });\n    worker.join();\n    std::cout << result << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "55\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "`std::thread` — RAII-владелец ОС-потока. Его деструктор не знает, ждать ли поток, и потому при живом потоке вызывает `std::terminate`. Всегда вызывайте `join()` (дождаться) или `detach()` (отвязать), прежде чем объект `std::thread` будет уничтожен (Core Guidelines CP.25).",
+      "title": "Каждый поток обязан быть join или detach"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp B.4 — Introduction to C++20",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-c++20/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::thread",
+          "url": "https://en.cppreference.com/w/cpp/thread/thread"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::thread::join",
+          "url": "https://en.cppreference.com/w/cpp/thread/thread/join"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — <thread> header",
+          "url": "https://en.cppreference.com/w/cpp/header/thread"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.con: Concurrency",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-concurrency"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что необходимо сделать с объектом std::thread перед его уничтожением?",
+      "options": [
+        "Вызвать join() или detach()",
+        "Вызвать delete",
+        "Ничего, деструктор сам дождётся"
+      ],
+      "correct": 0,
+      "explanation": "Деструктор joinable-потока вызывает std::terminate; поток нужно join или detach."
+    },
+    {
+      "id": "q2",
+      "question": "Чем отличается join() от detach()?",
+      "options": [
+        "join() ждёт завершения потока, detach() разрешает ему работать независимо",
+        "detach() ускоряет поток",
+        "join() только для main"
+      ],
+      "correct": 0,
+      "explanation": "join блокирует вызывающий поток до окончания дочернего; detach отвязывает поток."
+    },
+    {
+      "id": "q3",
+      "question": "Можно ли скопировать std::thread?",
+      "options": [
+        "Нет, но можно переместить",
+        "Да, обычным присваиванием",
+        "Да, если поток завершён"
+      ],
+      "correct": 0,
+      "explanation": "std::thread владеет потоком единолично, поэтому копирование запрещено, перемещение разрешено."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l01-t1",
+      "title": "Сумма в отдельном потоке",
+      "statement": "Прочитайте число N. Запустите `std::thread`, который посчитает сумму чисел от 1 до N и запишет её в общую переменную (захват по ссылке). После `join()` выведите результат.",
+      "outputFormat": "Одно число — сумма 1..N.",
+      "hints": [
+        "Захватите переменную `sum` по ссылке в лямбде потока.",
+        "Обязательно вызовите `worker.join()` до вывода."
+      ],
+      "starter": "#include <iostream>\n#include <thread>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int sum { 0 };\n    std::cout << sum * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <thread>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int sum { 0 };\n    std::thread worker([&sum, n]() {\n        for (int i { 1 }; i <= n; ++i) {\n            sum = sum + i;\n        }\n    });\n    worker.join();\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "10\n",
+          "expectedStdout": "55\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "100\n",
+          "expectedStdout": "5050\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l01-t2",
+      "kind": "code-reading",
+      "title": "Порядок выводов с join",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <thread>\n\nint main()\n{\n    std::thread first([]() { std::cout << \"A\"; });\n    std::thread second([]() { std::cout << \"B\"; });\n    first.join();\n    second.join();\n    std::cout << \"C\\n\";\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "ABC",
+        "BAC"
+      ],
+      "explanation": "Оба потока завершаются до join; порядок A и B между собой не гарантирован (ABC или BAC), но C печатается после join, поэтому всегда последняя."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:thread",
+      "syntax:std-thread"
+    ],
+    "requiredConcepts": [
+      "syntax:lambda",
+      "header:iostream"
+    ],
+    "forbiddenTokens": []
+  }
+}

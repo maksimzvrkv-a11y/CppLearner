@@ -1,0 +1,222 @@
+{
+  "id": "m1-l16",
+  "moduleId": "m1",
+  "order": 16,
+  "title": "Логический тип bool и символы char",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Иногда достаточно одного бита информации: да или нет, включено или выключено, сдано или нет. Для таких значений в C++ есть тип **bool**. Он принимает всего два значения: **true** (истина) и **false** (ложь). Переменная типа bool занимает, как правило, один байт, а при выводе через std::cout по умолчанию печатается как 1 или 0 (глава 4 LearnCpp)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l16-bool",
+      "title": "Логические значения и их вывод",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    bool ready { true };\n    bool finished { false };\n    std::cout << ready << ' ' << finished << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "1 0\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Тип bool плотно связан с ветвлениями и циклами: любое условие в C++ даёт результат типа bool. В примере выше ready и finished — обычные переменные с логическими значениями. Позже, в уроке о ветвлениях, мы увидим, что условия вроде temperature < 0 тоже имеют тип bool."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Тип **char** предназначен для хранения одного символа. Символьный литерал записывается в **одинарных** кавычках, например 'A'. char — тоже целочисленный тип: каждый символ хранится как числовой код (на распространённых платформах — ASCII). Печать char выводит сам символ, а не его код."
+    },
+    {
+      "type": "code",
+      "id": "ex-l16-char",
+      "title": "Символ и его вывод",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    char letter { 'A' };\n    std::cout << letter << '\\n';\n    std::cout << \"буква \" << letter << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "A\nбуква A\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Если нужно получить числовой код символа, примените явное преобразование static_cast<int>. Обратное преобразование static_cast<char> превращает код в символ. Так, например, к букве можно прибавить 1 и получить следующий символ алфавита."
+    },
+    {
+      "type": "code",
+      "id": "ex-l16-code",
+      "title": "Код символа и следующий символ",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    char letter { 'A' };\n    std::cout << static_cast<int>(letter) << '\\n';\n    char next { static_cast<char>(letter + 1) };\n    std::cout << next << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "65\nB\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Одинарные и двойные кавычки",
+      "markdown": "Запись 'A' — это один символ типа char. Запись \"A\" — это строка (набор символов), для которой нужен заголовок <string> и тип std::string; мы изучим строки в следующем модуле. Не путайте эти два вида литералов."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Чему равен char на разных платформах",
+      "markdown": "Стандарт не уточняет, является ли char знаковым или беззнаковым, а также не требует именно ASCII. На настольных платформах Windows и Linux char — 8-битный ASCII-совместимый тип, поэтому 'A' соответствует коду 65."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.10 — Introduction to boolean values",
+          "url": "https://www.learncpp.com/cpp-tutorial/boolean-values/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.11 — Chars",
+          "url": "https://www.learncpp.com/cpp-tutorial/chars/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Fundamental types",
+          "url": "https://en.cppreference.com/w/cpp/language/types"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es20-always-initialize-an-object"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что выведет std::cout << true << ' ' << false;?",
+      "options": [
+        "true false",
+        "1 0",
+        "0 1"
+      ],
+      "correct": 1,
+      "explanation": "По умолчанию bool печатается как 1 (истина) или 0 (ложь)."
+    },
+    {
+      "id": "q2",
+      "question": "Чем является значение 'A' в C++?",
+      "options": [
+        "Строкой",
+        "Символьным литералом типа char",
+        "Числом типа int без преобразований"
+      ],
+      "correct": 1,
+      "explanation": "Одинарные кавычки задают символьный литерал типа char; двойные — строковый литерал."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l16-t1",
+      "title": "Сравнение двух чисел",
+      "statement": "Прочитайте два целых числа a и b. Выведите 1, если a меньше b, и 0 в противном случае. Используйте переменную типа bool.",
+      "outputFormat": "Для 2 5:\n1",
+      "hints": [
+        "Сохраните результат сравнения a < b в переменную bool и выведите её."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    bool less { a < b };\n    std::cout << less << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2 5\n",
+          "expectedStdout": "1\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "5 2\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "3 3\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "-1 0\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l16-t2",
+      "title": "Следующая буква",
+      "statement": "Прочитайте один символ (латинскую букву) и выведите следующий за ним символ алфавита. Например, для A выведите B.",
+      "outputFormat": "Для A:\nB",
+      "hints": [
+        "Прибавьте к символу 1 и преобразуйте результат через static_cast<char>."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    char letter { 'A' };\n    std::cin >> letter;\n    std::cout << letter << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    char letter { 'A' };\n    std::cin >> letter;\n    char next { static_cast<char>(letter + 1) };\n    std::cout << next << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "A\n",
+          "expectedStdout": "B\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "x\n",
+          "expectedStdout": "y\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "M\n",
+          "expectedStdout": "N\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l16-t3",
+      "title": "Код символа",
+      "statement": "Прочитайте один символ и выведите его числовой код (ASCII-код) как целое число.",
+      "outputFormat": "Для A:\n65",
+      "hints": [
+        "Используйте static_cast<int>(letter)."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    char letter { 'A' };\n    std::cin >> letter;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    char letter { 'A' };\n    std::cin >> letter;\n    std::cout << static_cast<int>(letter) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "A\n",
+          "expectedStdout": "65\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "a\n",
+          "expectedStdout": "97\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "48\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:bool",
+      "syntax:char-type"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin"
+    ],
+    "forbiddenTokens": []
+  }
+}

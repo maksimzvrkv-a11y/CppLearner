@@ -1,0 +1,225 @@
+{
+  "id": "m1-l14",
+  "moduleId": "m1",
+  "order": 14,
+  "title": "Фундаментальные типы: целые числа и sizeof",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "До сих пор мы использовали только int. В C++ есть целое семейство фундаментальных типов. **short**, **int**, **long** и **long long** различаются набором значений: чем длиннее тип, тем больше диапазон. Стандарт гарантирует минимальные размеры (int — не меньше 16 бит, long — не меньше 32), но точные размеры зависят от платформы. Оператор **sizeof** возвращает размер типа или объекта в байтах, причём результат выясняется уже при компиляции."
+    },
+    {
+      "type": "code",
+      "id": "ex-l14-sizes",
+      "title": "Оператор sizeof",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << sizeof(short) << '\\n';\n    std::cout << sizeof(int) << '\\n';\n    std::cout << sizeof(long) << '\\n';\n    std::cout << sizeof(long long) << '\\n';\n    return 0;\n}\n",
+      "outputNote": "На Windows сборка MSYS2 (LLP64) печатает 2, 4, 4, 8; на Linux (LP64) размер long равен 8. Именно поэтому размеры стоит проверять через sizeof, а не запоминать наизусть."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ключевые слова **signed** и **unsigned** задают, может ли тип хранить отрицательные значения. По умолчанию целые типы знаковые (signed). **unsigned int** хранит только неотрицательные значения, зато его верхняя граница вдвое больше. **short** и **long** — сокращения для short int и long int. Тип long long гарантированно имеет не меньше 64 бит и одинаково хорошо подходит для больших чисел на всех платформах."
+    },
+    {
+      "type": "code",
+      "id": "ex-l14-range",
+      "title": "short и long long",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    short small { 12 };\n    long long big { 3000000000LL };\n    std::cout << small << ' ' << big << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "12 3000000000\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Самое важное правило для знаковых типов: их переполнение — **неопределённое поведение (UB)**. Если результат арифметической операции не помещается в тип, программа может вывести что угодно, и компилятор вправе предполагать, что переполнения не происходит. Для **беззнаковых** типов переполнение определено стандартом: значение вычисляется по модулю 2 в степени числа бит, то есть unsigned-счётчик после нуля становится максимальным числом."
+    },
+    {
+      "type": "code",
+      "id": "ex-l14-unsigned",
+      "title": "Беззнаковое переполнение определено стандартом",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    unsigned int count { 0 };\n    count = count - 1;\n    std::cout << count << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "4294967295\n"
+    },
+    {
+      "type": "code",
+      "id": "ex-l14-narrowing",
+      "title": "Сужение при инициализации",
+      "expect": "compile-fail",
+      "expectError": "narrowing conversion",
+      "compileFailNote": "Число 3000000000 больше максимального int (2147483647), и список инициализации { } запрещает такое сужение. Компилятор с -Werror останавливает сборку.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int distance { 3000000000 };\n    std::cout << distance << '\\n';\n    return 0;\n}\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Почему не стоит увлекаться unsigned",
+      "markdown": "Benign-переполнение беззнаковых типов выглядит удобным, но смешение signed и unsigned в одном выражении может неожиданно превратить отрицательное число в огромное положительное. C++ Core Guidelines советуют использовать знаковые типы для арифметики, а unsigned — только для битовых операций и там, где важен модульный счёт."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Размер имеет значение",
+      "markdown": "sizeof возвращает значение беззнакового типа size_t. Не сравнивайте его напрямую с int-переменными: из-за смешения знакового и беззнакового компилятор может предупредить о неожиданном результате сравнения."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.1 — Introduction to fundamental data types",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-fundamental-data-types/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.3 — Object sizes and the sizeof operator",
+          "url": "https://www.learncpp.com/cpp-tutorial/object-sizes-and-the-sizeof-operator/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.5 — Unsigned integers, and why to avoid them",
+          "url": "https://www.learncpp.com/cpp-tutorial/unsigned-integers-and-why-to-avoid-them/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Fundamental types",
+          "url": "https://en.cppreference.com/w/cpp/language/types"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.102: Use signed types for arithmetic",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es102-use-signed-types-for-arithmetic"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что вернёт sizeof(int) на типичных настольных платформах (Windows/Linux)?",
+      "options": [
+        "2",
+        "4",
+        "8"
+      ],
+      "correct": 1,
+      "explanation": "int занимает 4 байта на обеих платформах, но стандарт гарантирует лишь минимум 16 бит."
+    },
+    {
+      "id": "q2",
+      "question": "Что происходит при переполнении знакового int?",
+      "options": [
+        "Значение корректно заворачивается",
+        "Неопределённое поведение",
+        "Компилятор всегда останавливает программу с ошибкой"
+      ],
+      "correct": 1,
+      "explanation": "Переполнение знакового целого — UB; для unsigned переполнение определено (арифметика по модулю)."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l14-t1",
+      "title": "Килобайты и остаток",
+      "statement": "Прочитайте неотрицательное целое число байт и выведите два числа, каждое с новой строки: количество полных килобайт (байт, делённых на 1024) и остаток байт.",
+      "outputFormat": "Для 5000:\n4\n904",
+      "hints": [
+        "Используйте целочисленное деление и остаток."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int bytes { 0 };\n    std::cin >> bytes;\n    std::cout << 0 << '\\n';\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int bytes { 0 };\n    std::cin >> bytes;\n    std::cout << bytes / 1024 << '\\n';\n    std::cout << bytes % 1024 << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5000\n",
+          "expectedStdout": "4\n904\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1024\n",
+          "expectedStdout": "1\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "2047\n",
+          "expectedStdout": "1\n1023\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l14-t2",
+      "title": "Большие секунды",
+      "statement": "Прочитайте целое число секунд (может быть очень большим) и выведите количество полных часов. Используйте тип long long, чтобы не потерять значение.",
+      "outputFormat": "Для 9000000000:\n2500000",
+      "hints": [
+        "Объявите переменную как long long.",
+        "Часы — это totalSeconds / 3600."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    long long totalSeconds { 0 };\n    std::cin >> totalSeconds;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    long long totalSeconds { 0 };\n    std::cin >> totalSeconds;\n    long long hours { totalSeconds / 3600 };\n    std::cout << hours << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "9000000000\n",
+          "expectedStdout": "2500000\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "3600\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "7200\n",
+          "expectedStdout": "2\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l14-r1",
+      "kind": "code-reading",
+      "title": "Найди UB",
+      "statement": "Программа читает два целых числа и выводит их сумму. Что из перечисленного верно, если запустить её с вводом 2000000000 и 2000000000?",
+      "questionType": "ub",
+      "code": "#include <iostream>\n\nint main()\n{\n    int first { 0 };\n    int second { 0 };\n    std::cin >> first >> second;\n    int sum { first + second };\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "options": [
+        "Это неопределённое поведение: сумма не помещается в знаковый int — происходит переполнение",
+        "Это корректный код: программа гарантированно выведет 4000000000",
+        "Это ошибка компиляции: компилятор обязан её обнаружить"
+      ],
+      "correct": 0,
+      "explanation": "2000000000 + 2000000000 = 4000000000, а максимум int равен 2147483647. Переполнение знакового целого — неопределённое поведение; компилятор не обязан диагностировать его, если значения известны только во время выполнения."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:integer-width",
+      "syntax:sizeof"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:slash",
+      "syntax:percent"
+    ],
+    "forbiddenTokens": []
+  }
+}

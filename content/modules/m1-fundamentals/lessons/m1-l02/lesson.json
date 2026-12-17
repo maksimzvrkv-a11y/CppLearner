@@ -1,0 +1,137 @@
+{
+  "id": "m1-l02",
+  "moduleId": "m1",
+  "order": 2,
+  "title": "Комментарии и форматирование кода",
+  "estMinutes": 20,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Комментарий** — это текст, который компилятор полностью игнорирует. В C++ два вида комментариев: однострочный начинается с `//` и действует до конца строки, а многострочный заключается между `/*` и `*/`. Комментарии нужны, чтобы объяснять *почему* код написан именно так, а не пересказывать *что* он делает."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-comments",
+      "title": "Комментарии в программе",
+      "expect": "ok",
+      "code": "#include <iostream>\n\n// Однострочный комментарий: всё после // до конца строки игнорируется.\nint main()\n{\n    /* Многострочный комментарий:\n       компилятор пропускает его целиком. */\n    std::cout << \"Комментарии не выводятся.\" << '\\n'; // пояснение в конце строки\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Комментарии не выводятся.\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Пробелы и переносы строк** в C++ почти ни на что не влияют: между элементами программы можно ставить сколько угодно пробелов, табуляций и пустых строк. Нельзя разрывать только имена, ключевые слова и строковые литералы. Но единообразное форматирование — признак профессионализма: одна инструкция на строке, открывающая `{` на строке с заголовком блока, вложенные строки с отступом в 4 пробела."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-formatting",
+      "title": "Форматирование улучшает читаемость",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int width { 4 };\n    int height { 6 };\n    std::cout << width << ' ' << height << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "4 6\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Хороший комментарий",
+      "markdown": "Плохо: `x = x + 1; // увеличиваем x`. Хорошо: `// сдвигаем индекс на следующий элемент`. Комментарий должен объяснять причину решения или неочевидное ограничение."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Не злоупотребляйте комментариями",
+      "markdown": "Если код можно сделать понятнее через удачное имя переменной — сделайте это вместо комментария. Устаревший комментарий хуже отсутствующего: он вводит в заблуждение."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.2 — Comments",
+          "url": "https://www.learncpp.com/cpp-tutorial/comments/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.8 — Whitespace and basic formatting",
+          "url": "https://www.learncpp.com/cpp-tutorial/whitespace-and-basic-formatting/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Comments",
+          "url": "https://en.cppreference.com/w/cpp/language/comments"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Translation phases",
+          "url": "https://en.cppreference.com/w/cpp/language/translation_phases"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — NL.1: Don't say in comments what can be clearly stated in code",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#nl1-dont-say-in-comments-what-can-be-clearly-stated-in-code"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает компилятор с текстом после `//` до конца строки?",
+      "options": [
+        "Выводит его на экран",
+        "Полностью игнорирует",
+        "Считает ошибкой"
+      ],
+      "correct": 1,
+      "explanation": "Однострочный комментарий игнорируется препроцессором и компилятором: он не попадает в исполняемый файл."
+    },
+    {
+      "id": "q2",
+      "question": "Какой перенос строки допустим в C++?",
+      "options": [
+        "Строку `std::cout << \"Hi\";` нельзя разрывать между `<<` и строкой",
+        "Между элементами оператора можно ставить переносы и отступы",
+        "Переносы запрещены внутри `main`"
+      ],
+      "correct": 1,
+      "explanation": "Пробелы и переносы между токенами не важны компилятору. Нельзя разрывать только имена и литералы."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l02-t1",
+      "title": "Таблица умножения на 7",
+      "statement": "Напишите программу, которая выводит ровно три строки: `7 x 1 = 7`, `7 x 2 = 14`, `7 x 3 = 21`. Каждая строка завершается переводом строки. Добавьте в код хотя бы один комментарий (на работу программы он не влияет).",
+      "outputFormat": "Три строки:\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21",
+      "hints": [
+        "Пока мы не проходили арифметические операторы, поэтому числа в строках пишем как текст.",
+        "Три отдельных оператора `std::cout << ... << '\\n';` — самый простой путь."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Выведите три строки таблицы умножения на 7\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    // Таблица умножения на 7: выводим готовые строки.\n    std::cout << \"7 x 1 = 7\" << '\\n';\n    std::cout << \"7 x 2 = 14\" << '\\n';\n    std::cout << \"7 x 3 = 21\" << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream"
+    ],
+    "forbiddenTokens": []
+  }
+}

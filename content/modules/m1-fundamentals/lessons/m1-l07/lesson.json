@@ -1,0 +1,205 @@
+{
+  "id": "m1-l07",
+  "moduleId": "m1",
+  "order": 7,
+  "title": "Литералы и операторы",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Литерал** — значение, записанное прямо в коде: `5`, `42`, `0` — целочисленные литералы. **Оператор** выполняет действие над операндами; **выражение** — это комбинация операндов и операторов, у которой есть результат. Над целыми числами работают пять арифметических операторов: сложение `+`, вычитание `-`, умножение `*`, деление `/` и остаток от деления `%`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-arith",
+      "title": "Пять арифметических операторов",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int a { 7 };\n    int b { 3 };\n    std::cout << a + b << '\\n';\n    std::cout << a - b << '\\n';\n    std::cout << a * b << '\\n';\n    std::cout << a / b << '\\n';\n    std::cout << a % b << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "10\n4\n21\n2\n1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Обратите внимание на деление: `7 / 3` равно **2**, а не 2.333. Если оба операнда целые, деление целочисленное — дробная часть отбрасывается. Оператор `%` возвращает остаток от деления: `7 % 3` равно 1. Эти два оператора часто используют вместе: деление даёт «сколько целых», остаток — «что осталось»."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-literals",
+      "title": "Литералы и порядок операторов",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << 2 * 3 + 4 << '\\n';\n    std::cout << 10 - 2 - 3 << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "10\n5\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Деление на ноль — ошибка",
+      "markdown": "Делитель в выражениях с `/` и `%` не должен быть равен нулю: деление на ноль — неопределённое поведение. Если литерал-делитель равен нулю, компилятор с `-Werror` откажется собирать программу."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-divzero",
+      "title": "Деление на ноль Literal",
+      "expect": "compile-fail",
+      "compileFailNote": "Компилятор видит деление на ноль и с флагом -Werror считает предупреждение ошибкой.",
+      "expectError": "division by zero",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << 10 / 0 << '\\n';\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Приоритет операторов: `*`, `/`, `%` выполняются раньше `+` и `-`. Операторы с одинаковым приоритетом вычисляются слева направо: `10 - 2 - 3` — это `(10 - 2) - 3 = 5`. Знак `-` перед литералом (например, `-5`) — унарный минус, он меняет знак значения."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Оператор `=` — это присваивание",
+      "markdown": "Не путайте `=` (присваивание) с будущим оператором сравнения `==`. В C++ это разные операторы."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.9 — Literals and operators",
+          "url": "https://www.learncpp.com/cpp-tutorial/literals-and-operators/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Arithmetic operators",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_arithmetic"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Integer literals",
+          "url": "https://en.cppreference.com/w/cpp/language/integer_literal"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.102: Use signed types for arithmetic",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es102-use-signed-types-for-arithmetic"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Чему равно выражение `7 / 2` для целых чисел в C++?",
+      "options": [
+        "3.5",
+        "3",
+        "4"
+      ],
+      "correct": 1,
+      "explanation": "Целочисленное деление отбрасывает дробную часть: 7 / 2 = 3."
+    },
+    {
+      "id": "q2",
+      "question": "Чему равно `17 % 5`?",
+      "options": [
+        "3",
+        "2",
+        "12"
+      ],
+      "correct": 1,
+      "explanation": "17 = 3 * 5 + 2, остаток от деления равен 2."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l07-t1",
+      "title": "Арифметика",
+      "statement": "Прочитайте два целых числа `a` и `b`. Выведите пять строк в точности такого вида:\n`<a> + <b> = <сумма>`\n`<a> - <b> = <разность>`\n`<a> * <b> = <произведение>`\n`<a> / <b> = <частное>`\n`<a> % <b> = <остаток>`\nВо всех тестах `b` не равен нулю.",
+      "outputFormat": "Например, для входа \"7 3\":\n7 + 3 = 10\n7 - 3 = 4\n7 * 3 = 21\n7 / 3 = 2\n7 % 3 = 1",
+      "hints": [
+        "Выводите и числа, и результат выражения в одной цепочке: `std::cout << a << \" + \" << b << \" = \" << a + b << '\\n';`",
+        "Порядок строк важен: сумма, разность, произведение, частное, остаток."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте a и b, выведите пять арифметических операций\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << a << \" + \" << b << \" = \" << a + b << '\\n';\n    std::cout << a << \" - \" << b << \" = \" << a - b << '\\n';\n    std::cout << a << \" * \" << b << \" = \" << a * b << '\\n';\n    std::cout << a << \" / \" << b << \" = \" << a / b << '\\n';\n    std::cout << a << \" % \" << b << \" = \" << a % b << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "7 3\n",
+          "expectedStdout": "7 + 3 = 10\n7 - 3 = 4\n7 * 3 = 21\n7 / 3 = 2\n7 % 3 = 1\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "10 5\n",
+          "expectedStdout": "10 + 5 = 15\n10 - 5 = 5\n10 * 5 = 50\n10 / 5 = 2\n10 % 5 = 0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "8 12\n",
+          "expectedStdout": "8 + 12 = 20\n8 - 12 = -4\n8 * 12 = 96\n8 / 12 = 0\n8 % 12 = 8\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "9 4\n",
+          "expectedStdout": "9 + 4 = 13\n9 - 4 = 5\n9 * 4 = 36\n9 / 4 = 2\n9 % 4 = 1\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l07-t2",
+      "title": "Цифры трёхзначного числа",
+      "statement": "Прочитайте целое трёхзначное число `number` (от 100 до 999). Выведите его цифры в обратном порядке — сначала единицы, затем десятки, затем сотни, каждую с новой строки. Используйте операторы `/` и `%`.",
+      "outputFormat": "Для числа 123:\n3\n2\n1",
+      "hints": [
+        "Единицы: `number % 10`.",
+        "Десятки: `number / 10 % 10` (деление и остаток вычисляются слева направо).",
+        "Сотни: `number / 100`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Получите цифры числа через / и % и выведите их в обратном порядке\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int number { 0 };\n    std::cin >> number;\n    int ones { number % 10 };\n    int tens { number / 10 % 10 };\n    int hundreds { number / 100 };\n    std::cout << ones << '\\n';\n    std::cout << tens << '\\n';\n    std::cout << hundreds << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "123\n",
+          "expectedStdout": "3\n2\n1\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "907\n",
+          "expectedStdout": "7\n0\n9\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "450\n",
+          "expectedStdout": "0\n5\n4\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "999\n",
+          "expectedStdout": "9\n9\n9\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:plus",
+      "syntax:minus",
+      "syntax:star",
+      "syntax:slash",
+      "syntax:percent"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:assignment"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "id": "m4-l04",
+  "moduleId": "m4",
+  "order": 4,
+  "title": "Контейнеры STL: vector, deque, list, map, set",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Стандартная библиотека предоставляет **контейнеры** — структуры данных с готовыми операциями. `std::vector` — динамический массив с быстрым доступом по индексу, уже знаком вам из Модуля 2. Рядом с ним стоят `std::deque` (очередь с двумя концами — быстрая вставка с начала и конца), `std::list` (двусвязный список — быстрая вставка в середину) и ассоциативные контейнеры `std::map` (словарь «ключ → значение») и `std::set` (множество уникальных ключей)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-containers",
+      "title": "Пять контейнеров: базовые операции",
+      "expect": "ok",
+      "code": "#include <deque>\n#include <list>\n#include <iostream>\n#include <map>\n#include <set>\n#include <string>\n\nint main()\n{\n    std::deque<int> deq;\n    deq.push_back(3);\n    deq.push_front(1);\n    deq.push_back(5);\n\n    std::list<int> list;\n    list.push_back(7);\n    list.push_back(9);\n\n    std::map<std::string, int> age;\n    age[\"Аня\"] = 20;\n    age[\"Боря\"] = 22;\n\n    std::set<std::string> tags;\n    tags.insert(\"cpp\");\n    tags.insert(\"cpp\");\n\n    std::cout << deq[0] << ' ' << deq[2] << '\\n';\n    std::cout << list.front() << ' ' << list.back() << '\\n';\n    std::cout << age[\"Аня\"] << ' ' << age.size() << '\\n';\n    std::cout << tags.size() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 5\n7 9\n20 2\n1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Выбор контейнера зависит от главной операции. `std::vector` берут, когда важен быстрый доступ по индексу и последовательный обход; `std::list` — когда часто вставляют и удаляют в середине; `std::map` и `std::set` обеспечивают быстрый поиск по ключу (обычно через сбалансированное дерево), а `std::deque` удобен для очереди из двух сторон. Обход всех контейнеров одинаков — через range-based for (введён в Модуле 2)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-iterate",
+      "title": "Единый обход разных контейнеров",
+      "expect": "ok",
+      "code": "#include <deque>\n#include <iostream>\n#include <map>\n#include <set>\n#include <string>\n#include <vector>\n\nint main()\n{\n    std::vector<int> vec{ 1, 2, 3 };\n    std::deque<int> deq{ 4, 5 };\n    std::set<std::string> names{ \"Боря\", \"Аня\" };\n    std::map<std::string, int> scores;\n    scores[\"Аня\"] = 90;\n\n    for (int value : vec) std::cout << value;\n    for (int value : deq) std::cout << value;\n    for (const std::string& name : names) std::cout << name;\n    for (const auto& entry : scores) std::cout << entry.first << entry.second;\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "12345АняБоряАня90\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Выражение `age[\"Аня\"]` не просто читает значение: если ключа нет, оператор `[]` вставляет его с нулевым значением. Для проверки существования ключа без вставки используют `find` или `contains` (о них — в следующем уроке про итераторы и алгоритмы).",
+      "title": "Доступ map[\"ключ\"] вставляет ключ"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 17.1 — Introduction to std::array",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-stdarray/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.2 — STL containers overview",
+          "url": "https://www.learncpp.com/cpp-tutorial/stl-containers-overview/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Containers library",
+          "url": "https://en.cppreference.com/w/cpp/container"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::map",
+          "url": "https://en.cppreference.com/w/cpp/container/map"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.con: Prefer the STL over other container implementations",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#stl-containers"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какой контейнер лучше всего подходит для частой вставки в середину последовательности?",
+      "options": [
+        "std::vector",
+        "std::list",
+        "std::set"
+      ],
+      "correct": 1,
+      "explanation": "list — двусвязный список, вставка в середину выполняется за O(1) после позиции; у vector вставка в середину требует сдвига элементов."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает `std::map<std::string,int> age; age[\"Аня\"] = 20;` если ключа \"Аня\" ещё нет?",
+      "options": [
+        "Создаёт пару с ключом \"Аня\" и значением 20",
+        "Возвращает ошибку компиляции",
+        "Ничего не делает"
+      ],
+      "correct": 0,
+      "explanation": "operator[] создаёт запись, если ключа нет, и присваивает переданное значение."
+    },
+    {
+      "id": "q3",
+      "question": "Какое свойство у std::set?",
+      "options": [
+        "Хранит только уникальные ключи в отсортированном виде",
+        "Разрешает дубликаты",
+        "Хранит пары ключ-значение"
+      ],
+      "correct": 0,
+      "explanation": "set — множество уникальных ключей; повторная вставка того же значения игнорируется."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l04-t1",
+      "title": "Словарь популярности имён",
+      "statement": "Прочитайте несколько имён через `std::cin` (пока не встретится слово \"стоп\"), подсчитайте, сколько раз встречается каждое имя, используя `std::map<std::string, int>`. Затем выведите пары «имя количество» через запятую в порядке итерации (map хранит по алфавиту).",
+      "outputFormat": "Пары вида `имя:число`, разделённые запятой, в порядке итерации std::map.",
+      "hints": [
+        "Для каждого введённого имени делайте `count[name] += 1;` — operator[] сам создаст запись.",
+        "При слове \"стоп\" завершите цикл чтения.",
+        "Пройдите map через range-based for и выведите `entry.first` и `entry.second`."
+      ],
+      "starter": "#include <iostream>\n#include <map>\n#include <string>\n\nint main()\n{\n    std::map<std::string, int> names;\n    std::string name;\n    while (std::cin >> name) {\n        if (name == \"стоп\") {\n            break;\n        }\n    }\n    for (const auto& entry : names) {\n        std::cout << entry.first << ':' << entry.second << ',';\n    }\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <map>\n#include <string>\n\nint main()\n{\n    std::map<std::string, int> names;\n    std::string name;\n    while (std::cin >> name) {\n        if (name == \"стоп\") {\n            break;\n        }\n        names[name] += 1;\n    }\n    for (const auto& entry : names) {\n        std::cout << entry.first << ':' << entry.second << ',';\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "Аня Боря Аня стоп\n",
+          "expectedStdout": "Аня:2,Боря:1,\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "Иван Олег Олег Олег стоп\n",
+          "expectedStdout": "Иван:1,Олег:3,\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "стоп\n",
+          "expectedStdout": "\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l04-t2",
+      "kind": "code-reading",
+      "title": "Порядок вывода в std::set",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <set>\n#include <string>\n\nint main()\n{\n    std::set<std::string> cities;\n    cities.insert(\"Москва\");\n    cities.insert(\"Астрахань\");\n    cities.insert(\"Москва\");\n    cities.insert(\"Вологда\");\n    std::cout << cities.size() << ':';\n    for (const std::string& city : cities) {\n        std::cout << city << ',';\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "3:Астрахань,Вологда,Москва,"
+      ],
+      "explanation": "set хранит уникальные значения в отсортированном (лексикографическом) порядке: дубль \"Москва\" отброшен, размер 3, порядок «Астрахань, Вологда, Москва»."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:std-map",
+      "syntax:std-set",
+      "syntax:std-deque",
+      "syntax:std-list",
+      "header:map",
+      "header:set",
+      "header:deque",
+      "header:list"
+    ],
+    "requiredConcepts": [
+      "header:vector",
+      "syntax:range-for"
+    ],
+    "forbiddenTokens": []
+  }
+}

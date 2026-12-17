@@ -1,0 +1,266 @@
+{
+  "id": "m1-l19",
+  "moduleId": "m1",
+  "order": 19,
+  "title": "Циклы: while, do-while и for",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Циклы повторяют блок кода, пока выполняется условие. Самый простой из них — **while**: условие проверяется **перед** каждой итерацией, и если оно ложно с самого начала, тело не выполнится ни разу (глава 8 LearnCpp)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l19-while",
+      "title": "Обратный отсчёт через while",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int n { 3 };\n    while (n > 0) {\n        std::cout << n << '\\n';\n        n = n - 1;\n    }\n    std::cout << \"Старт!\\n\";\n    return 0;\n}\n",
+      "expectedStdout": "3\n2\n1\nСтарт!\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "В теле цикла обязательно должно быть что-то, что рано или поздно сделает условие ложным, иначе цикл станет бесконечным. В нашем приложении бесконечная программа будет принудительно остановлена по таймауту, но в реальном коде это аварийная ситуация."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Когда число итераций известно заранее, удобнее **for**: он объединяет инициализацию счётчика, условие и изменение счётчика в одной строке. Счётчик, объявленный в заголовке for, существует только внутри цикла."
+    },
+    {
+      "type": "code",
+      "id": "ex-l19-for",
+      "title": "Сумма чисел через for",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int sum { 0 };\n    for (int i { 1 }; i <= 5; ++i) {\n        sum = sum + i;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "15\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Цикл **do-while** сначала выполняет тело, а потом проверяет условие. Он гарантирует хотя бы одну итерацию и удобен, когда данные нужно прочитать до первой проверки — например, повторять ввод до тех пор, пока пользователь не введёт 0."
+    },
+    {
+      "type": "code",
+      "id": "ex-l19-do",
+      "title": "do-while: тело выполняется хотя бы раз",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int number { 0 };\n    do {\n        std::cin >> number;\n    } while (number != 0);\n    std::cout << \"Конец\\n\";\n    return 0;\n}\n",
+      "stdin": "4 7 0\n",
+      "expectedStdout": "Конец\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Типичные ошибки циклов",
+      "markdown": "1. Забыли изменить переменную условия — цикл стал бесконечным. 2. Ошибка на единицу (off-by-one): цикл for (int i { 0 }; i <= n; ++i) выполнит n + 1 итераций. 3. Точка с запятой после while (...) — тело цикла окажется пустым, а следующая строка выполнится один раз."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Вложенные циклы",
+      "markdown": "Цикл может находиться внутри другого цикла: внутренний выполняет все итерации заново на каждой итерации внешнего. Например, так печатают таблицы умножения. Не забывайте, что число итераций перемножается."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 8.1 — While statements",
+          "url": "https://www.learncpp.com/cpp-tutorial/while-statements/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 8.5 — For statements",
+          "url": "https://www.learncpp.com/cpp-tutorial/for-statements/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 8.7 — Do while loops",
+          "url": "https://www.learncpp.com/cpp-tutorial/do-while-loops/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — while loop",
+          "url": "https://en.cppreference.com/w/cpp/language/while"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — for loop",
+          "url": "https://en.cppreference.com/w/cpp/language/for"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.5: Keep scopes small",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es5-keep-scopes-small"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Сколько раз выполнится тело цикла while (false) { ... }?",
+      "options": [
+        "Один раз",
+        "Ни разу",
+        "Бесконечно"
+      ],
+      "correct": 1,
+      "explanation": "Условие while проверяется до тела цикла, поэтому при ложном условии тело не выполняется."
+    },
+    {
+      "id": "q2",
+      "question": "Сколько итераций выполнит цикл for (int i { 0 }; i < 5; ++i)?",
+      "options": [
+        "4",
+        "5",
+        "6"
+      ],
+      "correct": 1,
+      "explanation": "Значения счётчика: 0, 1, 2, 3, 4 — всего 5 итераций; при i = 5 условие i < 5 ложно."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l19-t1",
+      "title": "Сумма от 1 до N",
+      "statement": "Прочитайте неотрицательное целое число n и выведите сумму всех целых чисел от 1 до n включительно. Для n = 0 сумма равна 0.",
+      "outputFormat": "Для 5:\n15",
+      "hints": [
+        "Заведите переменную sum { 0 } и пройдитесь циклом for от 1 до n."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int sum { 0 };\n    for (int i { 1 }; i <= n; ++i) {\n        sum = sum + i;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "15\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "100\n",
+          "expectedStdout": "5050\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l19-t2",
+      "title": "Факториал",
+      "statement": "Прочитайте целое число n (от 0 до 12) и выведите n! — произведение всех чисел от 1 до n. Факториал нуля равен 1. Используйте тип long long.",
+      "outputFormat": "Для 5:\n120",
+      "hints": [
+        "Начните с long long factorial { 1 }; и умножьте его в цикле на i от 2 до n."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    long long factorial { 1 };\n    for (int i { 2 }; i <= n; ++i) {\n        factorial = factorial * i;\n    }\n    std::cout << factorial << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "120\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "12\n",
+          "expectedStdout": "479001600\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l19-t3",
+      "title": "Сумма цифр числа",
+      "statement": "Прочитайте неотрицательное целое число и выведите сумму его цифр. Для 0 сумма цифр равна 0.",
+      "outputFormat": "Для 1234:\n10",
+      "hints": [
+        "Последняя цифра — n % 10, после её учёта число уменьшается: n = n / 10. Повторяйте, пока n > 0."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int sum { 0 };\n    while (n > 0) {\n        sum = sum + n % 10;\n        n = n / 10;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1234\n",
+          "expectedStdout": "10\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "9\n",
+          "expectedStdout": "9\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1000\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l19-r1",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Прочитайте код и определите, что он выведет. В ответе укажите только число.",
+      "questionType": "output",
+      "code": "#include <iostream>\n\nint main()\n{\n    int total { 0 };\n    for (int i { 0 }; i < 4; ++i) {\n        total = total + i;\n    }\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "acceptedAnswers": [
+        "6"
+      ],
+      "explanation": "Счётчик i принимает значения 0, 1, 2, 3. Сумма 0 + 1 + 2 + 3 = 6."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:while",
+      "syntax:do",
+      "syntax:for"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:assignment",
+      "syntax:plus",
+      "syntax:minus",
+      "syntax:star",
+      "syntax:slash",
+      "syntax:percent",
+      "syntax:if",
+      "syntax:else"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "m4-l06",
+  "moduleId": "m4",
+  "order": 6,
+  "title": "Ranges и представления (C++20)",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Ranges (C++20, заголовок `<ranges>`) — это следующее поколение работы с диапазонами. Алгоритмы `std::ranges::sort`, `std::ranges::find` принимают контейнер целиком, без пары `begin()` и `end()`. А **представления (views)** — `std::views::filter`, `std::views::transform` — не копируют данные, а создают «окно», через которое элементы проходят по конвейеру с оператором `|`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-ranges",
+      "title": "ranges::sort и конвейер представлений",
+      "expect": "ok",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 5, 2, 8, 1, 9, 4 };\n    std::ranges::sort(values);\n\n    for (int value : values) std::cout << value << ' ';\n    std::cout << '\\n';\n\n    auto odd = std::views::filter(values, [](int value) { return value % 2 == 1; });\n    auto doubled = odd | std::views::transform([](int value) { return value * 2; });\n\n    for (auto value : doubled) std::cout << value << ' ';\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 2 4 5 8 9\n2 10 18\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`std::views::filter` берёт диапазон и предикат и возвращает представление, из которого видны только подходящие элементы; `std::views::transform` преобразует каждый элемент. Оператор `|` соединяет шаги конвейера, не создавая промежуточных копий: значения вычисляются лениво при обходе. Представлением можно обойтись там, где раньше нужен был временный вектор."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-views",
+      "title": "filter и transform без копирования",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <ranges>\n#include <string>\n#include <vector>\n\nint main()\n{\n    std::vector<std::string> words{ \"я\", \"мама\", \"мыла\", \"раму\", \"и\", \"папа\" };\n\n    auto longWords = words | std::views::filter([](const std::string& word) {\n        return word.size() > 2;\n    });\n\n    for (const std::string& word : longWords) {\n        std::cout << word << ' ';\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "мама мыла раму папа\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "View не хранит результат — он вычисляет элементы при обращении. Поэтому представление нельзя использовать после того, как исходный контейнер изменён. Если нужна материализованная выборка, соберите элементы в новый контейнер (например, в `std::vector` через push_back).",
+      "title": "Представления ленивы"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 18.3 — Introduction to standard library algorithms",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-standard-library-algorithms/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.4 — STL algorithms overview",
+          "url": "https://www.learncpp.com/cpp-tutorial/stl-algorithms-overview/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Ranges library",
+          "url": "https://en.cppreference.com/w/cpp/ranges"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::views::filter",
+          "url": "https://en.cppreference.com/w/cpp/ranges/filter_view"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.con: Prefer the STL over other container implementations",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sl-con-filters"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Чем `std::ranges::sort(vec)` отличается от `std::sort(vec.begin(), vec.end())`?",
+      "options": [
+        "Не требует пары итераторов begin/end — диапазон передаётся целиком",
+        "Сортирует в обратном порядке",
+        "Возвращает новый вектор"
+      ],
+      "correct": 0,
+      "explanation": "ranges-алгоритмы принимают диапазон (объект) одним аргументом, а не пару итераторов."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает представление `values | std::views::transform(f)`?",
+      "options": [
+        "Создаёт ленивое представление, где каждый элемент пропущен через f",
+        "Изменяет исходный вектор",
+        "Сортирует вектор"
+      ],
+      "correct": 0,
+      "explanation": "transform возвращает view, применяющее функцию f к элементам без их копирования при проходе."
+    },
+    {
+      "id": "q3",
+      "question": "Копирует ли данные конвейер `a | filter | transform`?",
+      "options": [
+        "Нет, элементы вычисляются лениво по требованию",
+        "Да, создаётся временный вектор",
+        "Да, создаётся новый контейнер"
+      ],
+      "correct": 0,
+      "explanation": "Представления ленивы: элементы обрабатываются при обходе, промежуточные копии не создаются."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l06-t1",
+      "title": "Конвейер фильтрации и удвоения",
+      "statement": "Прочитайте N и N целых чисел. Соберите их в `std::vector<int>`. Выведите через пробел только чётные, каждый удвоенный, сохраняя исходный порядок (через `std::views::filter` и `std::views::transform`, обход через range-based for).",
+      "outputFormat": "Числа через пробел в одну строку.",
+      "hints": [
+        "`std::views::filter(vec, [](int v){ return v % 2 == 0; })` оставляет чётные.",
+        "`| std::views::transform([](int v){ return v * 2; })` удваивает."
+      ],
+      "starter": "#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n\n    auto doubled = values | std::views::filter([](int value) { return value % 2 == 0; })\n                          | std::views::transform([](int value) { return value * 2; });\n\n    for (auto value : doubled) {\n        std::cout << value << ' ';\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5 1 2 3 4 5\n",
+          "expectedStdout": "4 8\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "4 10 21 30 41\n",
+          "expectedStdout": "20 60\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "3 7 9 11\n",
+          "expectedStdout": "\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l06-t2",
+      "kind": "code-reading",
+      "title": "Конвейер представлений",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 3, 4, 5, 6 };\n    auto view = values | std::views::filter([](int v) { return v > 4; })\n                       | std::views::transform([](int v) { return v * 10; });\n    for (int v : view) std::cout << v << ' ';\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "50 60"
+      ],
+      "explanation": "Остаются элементы > 4 (5 и 6), каждый умножается на 10: 50, 60."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:std-ranges",
+      "header:ranges"
+    ],
+    "requiredConcepts": [
+      "header:vector",
+      "syntax:lambda",
+      "header:algorithm"
+    ],
+    "forbiddenTokens": []
+  }
+}

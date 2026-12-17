@@ -1,0 +1,180 @@
+{
+  "id": "m2-l11",
+  "moduleId": "m2",
+  "order": 11,
+  "title": "Проект: менеджер задач — модель и операции",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Перед итоговым проектом разобьём его на простые части. Данные задачи описывает структура `Task` с полями `id`, `title`, `done`. Список задач хранится в `std::vector<Task>`. Операции оформляются отдельными функциями: добавление, переключение статуса, подсчёт выполненных."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-model",
+      "title": "Модель задачи и список",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nint main()\n{\n    std::vector<Task> tasks;\n    tasks.push_back(Task{ 1, \"Прочитать урок\", false });\n    tasks.push_back(Task{ 2, \"Сделать задачу\", true });\n    for (const Task& task : tasks) {\n        std::cout << task.id << ' ' << task.title << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 Прочитать урок\n2 Сделать задачу\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Коллекции передают в функции по **const-ссылке** (`const std::vector<Task>&`), чтобы не копировать весь вектор. Если функция должна изменить список, параметр объявляют неконстантной ссылкой (`std::vector<Task>&`). Поиск индекса задачи по id возвращает позицию или `-1`, если задачи нет."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-find",
+      "title": "Поиск задачи по id",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nint findTaskIndex(const std::vector<Task>& tasks, int id)\n{\n    for (int i { 0 }; i < static_cast<int>(tasks.size()); ++i) {\n        if (tasks[i].id == id) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nint main()\n{\n    std::vector<Task> tasks{ {1, \"A\", false}, {2, \"B\", true} };\n    int index = findTaskIndex(tasks, 2);\n    if (index >= 0) {\n        std::cout << tasks[index].title << '\\n';\n    } else {\n        std::cout << \"not found\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "B\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Каждая операция (добавить, найти, отфильтровать) — отдельная функция с понятным именем и узкой задачей. main тогда только разбирает команды пользователя и вызывает эти функции; такую программу легко читать и проверять по частям.",
+      "title": "Маленькие функции — простые тесты"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.7 — Introduction to structs, members, and member selection",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-structs-members-and-member-selection/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.10 — Passing and returning structs",
+          "url": "https://www.learncpp.com/cpp-tutorial/passing-and-returning-structs/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.4 — Passing std::vector",
+          "url": "https://www.learncpp.com/cpp-tutorial/passing-stdvector/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.11 — Header files",
+          "url": "https://www.learncpp.com/cpp-tutorial/header-files/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — F.1: Package meaningful operations as carefully named functions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rf-package"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Почему вектор задач передают в функцию как `const std::vector<Task>&`?",
+      "options": [
+        "Чтобы функция могла изменить размер вектора",
+        "Чтобы не копировать вектор и запретить его изменение внутри функции",
+        "Чтобы вектор автоматически освобождался после вызова"
+      ],
+      "correct": 1,
+      "explanation": "const-ссылка избегает дорогого копирования и гарантирует, что функция только читает коллекцию."
+    },
+    {
+      "id": "q2",
+      "question": "Что возвращает функция поиска индекса, если задача не найдена?",
+      "options": [
+        "`nullptr`",
+        "`-1` по договорённости",
+        "0"
+      ],
+      "correct": 1,
+      "explanation": "Индекс -1 не является допустимым индексом вектора и обозначает «не найдено»."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l11-t1",
+      "kind": "code",
+      "title": "Многофайловая модель задач",
+      "statement": "Реализуйте в `tasks.cpp` функции `addTask`, `toggleTask` и `countDone`. Заголовок и main готовы: main читает количество задач, затем пары `id title`, затем id для переключения статуса, и печатает список с итогом. Формат строки: `<id> <title> done|active`, последняя строка: `<число выполненных> done tasks`.",
+      "outputFormat": "Строки задач и итоговая строка количества выполненных задач.",
+      "hints": [
+        "`addTask` создаёт Task со значениями id, title и done = false и добавляет в конец вектора.",
+        "`toggleTask` ищет задачу по id; если нашёл — меняет `task.done = !task.done;` и возвращает true.",
+        "`countDone` считает задачи с `task.done == true`."
+      ],
+      "files": [
+        {
+          "name": "tasks.hpp",
+          "starter": "#pragma once\n\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title);\nbool toggleTask(std::vector<Task>& tasks, int id);\nint countDone(const std::vector<Task>& tasks);\n",
+          "solution": "#pragma once\n\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title);\nbool toggleTask(std::vector<Task>& tasks, int id);\nint countDone(const std::vector<Task>& tasks);\n"
+        },
+        {
+          "name": "tasks.cpp",
+          "starter": "#include \"tasks.hpp\"\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title)\n{\n    (void)tasks;\n    (void)id;\n    (void)title;\n}\n\nbool toggleTask(std::vector<Task>& tasks, int id)\n{\n    (void)tasks;\n    (void)id;\n    return false;\n}\n\nint countDone(const std::vector<Task>& tasks)\n{\n    (void)tasks;\n    return 0;\n}\n",
+          "solution": "#include \"tasks.hpp\"\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title)\n{\n    Task task;\n    task.id = id;\n    task.title = title;\n    task.done = false;\n    tasks.push_back(task);\n}\n\nbool toggleTask(std::vector<Task>& tasks, int id)\n{\n    for (Task& task : tasks) {\n        if (task.id == id) {\n            task.done = !task.done;\n            return true;\n        }\n    }\n    return false;\n}\n\nint countDone(const std::vector<Task>& tasks)\n{\n    int count { 0 };\n    for (const Task& task : tasks) {\n        if (task.done) {\n            count = count + 1;\n        }\n    }\n    return count;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include \"tasks.hpp\"\n\n#include <iostream>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<Task> tasks;\n    for (int i { 0 }; i < count; ++i) {\n        int id { 0 };\n        std::string title;\n        std::cin >> id >> title;\n        addTask(tasks, id, title);\n    }\n    int toggleId { 0 };\n    std::cin >> toggleId;\n    toggleTask(tasks, toggleId);\n    for (const Task& task : tasks) {\n        std::cout << task.id << ' ' << task.title << ' ';\n        if (task.done) {\n            std::cout << \"done\\n\";\n        } else {\n            std::cout << \"active\\n\";\n        }\n    }\n    std::cout << countDone(tasks) << \" done tasks\\n\";\n    return 0;\n}\n",
+          "solution": "#include \"tasks.hpp\"\n\n#include <iostream>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<Task> tasks;\n    for (int i { 0 }; i < count; ++i) {\n        int id { 0 };\n        std::string title;\n        std::cin >> id >> title;\n        addTask(tasks, id, title);\n    }\n    int toggleId { 0 };\n    std::cin >> toggleId;\n    toggleTask(tasks, toggleId);\n    for (const Task& task : tasks) {\n        std::cout << task.id << ' ' << task.title << ' ';\n        if (task.done) {\n            std::cout << \"done\\n\";\n        } else {\n            std::cout << \"active\\n\";\n        }\n    }\n    std::cout << countDone(tasks) << \" done tasks\\n\";\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2\n1 alpha\n2 beta\n1\n",
+          "expectedStdout": "1 alpha done\n2 beta active\n1 done tasks\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "2\n1 a\n2 b\n9\n",
+          "expectedStdout": "1 a active\n2 b active\n0 done tasks\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1\n7 gamma\n7\n",
+          "expectedStdout": "7 gamma done\n1 done tasks\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l11-t2",
+      "kind": "code-reading",
+      "title": "Структура и вектор",
+      "statement": "Определите, что выведет программа при обходе вектора структур.",
+      "code": "#include <iostream>\n#include <vector>\n\nstruct Point\n{\n    int x { 0 };\n    int y { 0 };\n};\n\nint main()\n{\n    std::vector<Point> points{ {1, 2}, {3, 4} };\n    bool first { true };\n    for (const Point& point : points) {\n        if (!first) {\n            std::cout << ' ';\n        }\n        first = false;\n        std::cout << point.x + point.y;\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "3 7"
+      ],
+      "explanation": "Для первой точки печатается 1 + 2 = 3, для второй 3 + 4 = 7. Флаг first добавляет пробел только перед вторым числом. Вывод: 3 7."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "syntax:struct",
+      "syntax:std-vector",
+      "header:string",
+      "syntax:preprocessor-directive",
+      "syntax:range-for"
+    ],
+    "forbiddenTokens": []
+  }
+}

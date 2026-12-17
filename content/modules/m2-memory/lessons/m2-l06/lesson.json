@@ -1,0 +1,193 @@
+{
+  "id": "m2-l06",
+  "moduleId": "m2",
+  "order": 6,
+  "title": "std::vector: размер, вместимость и реаллокация",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**std::vector** — динамический массив из заголовка `<vector>`. Он хранит элементы в непрерывном буфере кучи и сам управляет памятью. Элементы добавляют методом `push_back`, количество узнают через `size()`, а доступ к элементу по индексу дают квадратные скобки: `values[0]`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-basic",
+      "title": "Вектор и обход по диапазону",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 4, 8, 15 };\n    values.push_back(16);\n    values[1] = 100;\n    for (const auto& value : values) {\n        std::cout << value << ' ';\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "4 100 15 16 \n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "У вектора различают **size** (сколько элементов хранится) и **capacity** (сколько помещается в текущем буфере). Когда `push_back` увеличивает размер сверх вместимости, происходит **реаллокация**: вектор выделяет новый буфер большего размера, переносит туда элементы и освобождает старый. Все указатели, ссылки и итераторы на старые элементы после этого становятся недействительными. Метод `reserve(n)` заранее резервирует вместимость."
+    },
+    {
+      "type": "visualizer",
+      "scenarioId": "vector-reallocation",
+      "title": "Реаллокация std::vector и висячий указатель на элемент"
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-capacity",
+      "title": "Размер и вместимость после push_back",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values;\n    values.push_back(10);\n    values.push_back(20);\n    values.push_back(30);\n    std::cout << values.size() << ' ' << values[2] << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "3 30\n",
+      "outputNote": "capacity растёт ступенчато (обычно 1 → 2 → 4) и зависит от реализации стандартной библиотеки, поэтому в тесте проверяем только size и элемент."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Обращение `values[index]` при индексе вне диапазона `0..size()-1` — неопределённое поведение. Следите, чтобы индекс был корректным; в цикле по диапазону (`for (const auto& value : values)`) ошибиться с границами сложнее.",
+      "title": "operator[] не проверяет границы"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.1 — Introduction to containers and arrays",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-containers-and-arrays/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.2 — Introduction to std::vector and list constructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-stdvector-and-list-constructors/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.8 — Range-based for loops (for-each)",
+          "url": "https://www.learncpp.com/cpp-tutorial/range-based-for-loops-for-each/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.10 — std::vector resizing and capacity",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdvector-resizing-and-capacity/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.con.1: Prefer using STL array or vector instead of a C array",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rsl-arrays"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что происходит при реаллокации std::vector?",
+      "options": [
+        "Вектор выделяет новый буфер, переносит элементы и освобождает старый",
+        "Вектор дописывает элементы рядом со старым буфером без копирования",
+        "Вектор удаляет все элементы"
+      ],
+      "correct": 0,
+      "explanation": "Реаллокация выделяет новый блок памяти, переносит туда существующие элементы и освобождает прежний буфер."
+    },
+    {
+      "id": "q2",
+      "question": "Что происходит с указателем на элемент вектора после реаллокации?",
+      "options": [
+        "Он продолжает указывать на копию элемента в новом буфере",
+        "Он становится висячим: старый буфер освобождён",
+        "Он автоматически обновляется на новый адрес"
+      ],
+      "correct": 1,
+      "explanation": "Указатель хранит старый адрес. Буфер освобождён, поэтому указатель становится висячим — использовать его нельзя."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l06-t1",
+      "title": "Сумма элементов вектора",
+      "statement": "Прочитайте количество чисел n, затем n целых чисел и сохраните их в `std::vector<int>`. Выведите сумму всех элементов.",
+      "outputFormat": "Одна строка — сумма элементов.",
+      "hints": [
+        "Добавляйте числа в вектор через `push_back`.",
+        "Сумму считайте в цикле по диапазону: `for (int value : numbers)` или `for (const auto& value : numbers)`."
+      ],
+      "starter": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<int> numbers;\n    for (int i { 0 }; i < count; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        numbers.push_back(value);\n    }\n    std::cout << static_cast<int>(numbers.size() * 0) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<int> numbers;\n    for (int i { 0 }; i < count; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        numbers.push_back(value);\n    }\n    int sum { 0 };\n    for (const auto& value : numbers) {\n        sum = sum + value;\n    }\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3\n1 2 3\n",
+          "expectedStdout": "6\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "4\n-5 10 0 7\n",
+          "expectedStdout": "12\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1\n42\n",
+          "expectedStdout": "42\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l06-t2",
+      "title": "Чётные числа вектора",
+      "statement": "Прочитайте n чисел, сложите чётные числа в `std::vector<int>`, выведите количество чётных чисел, а затем каждое из них с новой строки.",
+      "outputFormat": "Первая строка — количество чётных чисел, затем по одному числу на строку.",
+      "hints": [
+        "Чётность проверяйте остатком: `value % 2 == 0`.",
+        "Сначала выведите `even.size()`, затем пройдитесь по вектору циклом по диапазону."
+      ],
+      "starter": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<int> even;\n    for (int i { 0 }; i < count; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        (void)value;\n    }\n    std::cout << static_cast<int>(even.size() * 0) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    int count { 0 };\n    std::cin >> count;\n    std::vector<int> even;\n    for (int i { 0 }; i < count; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        if (value % 2 == 0) {\n            even.push_back(value);\n        }\n    }\n    std::cout << even.size() << '\\n';\n    for (const auto& value : even) {\n        std::cout << value << '\\n';\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n1 2 3 4 5\n",
+          "expectedStdout": "2\n2\n4\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "3\n1 3 5\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "4\n0 -4 7 8\n",
+          "expectedStdout": "3\n0\n-4\n8\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:vector",
+      "syntax:std-vector",
+      "syntax:range-for",
+      "syntax:auto"
+    ],
+    "requiredConcepts": [
+      "syntax:reference",
+      "syntax:assignment",
+      "syntax:if"
+    ],
+    "forbiddenTokens": []
+  }
+}

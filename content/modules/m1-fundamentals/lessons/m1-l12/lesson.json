@@ -1,0 +1,196 @@
+{
+  "id": "m1-l12",
+  "moduleId": "m1",
+  "order": 12,
+  "title": "Объявления функций (прототипы) и порядок определения",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Компилятор читает файл сверху вниз: к моменту вызова функции он уже должен знать её имя, тип возвращаемого значения и параметры. Если определить функцию **после** main, компилятор ещё не знаком с ней и выдаст ошибку. Решение — **прототип (объявление функции)**: строка с сигнатурой, завершённая точкой с запятой (LearnCpp 2.9)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l12-prototype",
+      "title": "Прототип функции перед main",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint triple(int value);\n\nint main()\n{\n    std::cout << triple(7) << '\\n';\n    return 0;\n}\n\nint triple(int value)\n{\n    return value * 3;\n}\n",
+      "expectedStdout": "21\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Объявление** сообщает компилятору, как выглядит функция: имя, возвращаемый тип и параметры. **Определение** содержит ещё и тело функции. Прототип — это объявление без тела; его достаточно, чтобы компилятор проверил вызов, а само определение может находиться ниже в файле или даже в другом файле проекта."
+    },
+    {
+      "type": "code",
+      "id": "ex-l12-two-prototypes",
+      "title": "Несколько прототипов",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint add(int a, int b);\nint multiply(int a, int b);\n\nint main()\n{\n    std::cout << add(2, 3) << '\\n';\n    std::cout << multiply(2, 3) << '\\n';\n    return 0;\n}\n\nint add(int a, int b)\n{\n    return a + b;\n}\n\nint multiply(int a, int b)\n{\n    return a * b;\n}\n",
+      "expectedStdout": "5\n6\n"
+    },
+    {
+      "type": "code",
+      "id": "ex-l12-no-prototype",
+      "title": "Вызов функции до её объявления",
+      "expect": "compile-fail",
+      "expectError": "was not declared in this scope",
+      "compileFailNote": "Без прототипа компилятор ещё не знает функцию triple: он читает файл сверху вниз и на строке вызова сообщает, что имя не объявлено в этой области видимости.",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << triple(7) << '\\n';\n    return 0;\n}\n\nint triple(int value)\n{\n    return value * 3;\n}\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Дальше — заголовочные файлы",
+      "markdown": "Когда прототипов становится много, их выносят в отдельный заголовочный файл .hpp, который подключают через #include. Так один и тот же набор функций становится доступен нескольким .cpp файлам — это основа многофайловых проектов, и в итоговом проекте модуля мы так и сделаем."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Прототип обязан совпадать с определением",
+      "markdown": "Тип возвращаемого значения, имя и типы параметров в прототипе и определении должны совпадать. Иначе компилятор или линковщик сообщит об ошибке: для них это разные функции."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.9 — Function declarations and definitions",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-declarations-and-definitions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.10 — Introduction to header files",
+          "url": "https://www.learncpp.com/cpp-tutorial/header-files/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Function declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/function"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — F.3: Keep functions short and simple",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#f3-keep-functions-short-and-simple"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Зачем нужен прототип функции?",
+      "options": [
+        "Чтобы ускорить выполнение программы",
+        "Чтобы компилятор знал сигнатуру функции до её определения",
+        "Чтобы функция возвращала значение"
+      ],
+      "correct": 1,
+      "explanation": "Прототип сообщает компилятору имя, возвращаемый тип и параметры, поэтому вызов можно делать раньше определения."
+    },
+    {
+      "id": "q2",
+      "question": "Чем определение функции отличается от объявления?",
+      "options": [
+        "Определение содержит тело функции в фигурных скобках",
+        "Определение короче",
+        "Ничем, это синонимы"
+      ],
+      "correct": 0,
+      "explanation": "Объявление (прототип) заканчивается точкой с запятой, определение содержит тело."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l12-t1",
+      "title": "Куб числа через прототип",
+      "statement": "Объявите прототип функции int cube(int value) до main, а её определение разместите после main. Функция возвращает куб числа. В main прочитайте число n и выведите cube(n).",
+      "outputFormat": "Для 3:\n27",
+      "hints": [
+        "Прототип: int cube(int value);",
+        "Определение после main должно в точности совпадать с прототипом."
+      ],
+      "starter": "#include <iostream>\n\nint cube(int value);\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << cube(n) << '\\n';\n    return 0;\n}\n\nint cube(int value)\n{\n    (void)value;\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint cube(int value);\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << cube(n) << '\\n';\n    return 0;\n}\n\nint cube(int value)\n{\n    return value * value * value;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3\n",
+          "expectedStdout": "27\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-2\n",
+          "expectedStdout": "-8\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "10\n",
+          "expectedStdout": "1000\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l12-t2",
+      "title": "Три параметра и прототип",
+      "statement": "Объявите прототип функции int sum3(int a, int b, int c) до main, определите её после main. Функция возвращает сумму трёх аргументов. Прочитайте три целых числа и выведите результат.",
+      "outputFormat": "Для 1 2 3:\n6",
+      "hints": [
+        "Сложите три параметра в выражении."
+      ],
+      "starter": "#include <iostream>\n\nint sum3(int a, int b, int c);\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    int z { 0 };\n    std::cin >> x >> y >> z;\n    std::cout << sum3(x, y, z) << '\\n';\n    return 0;\n}\n\nint sum3(int a, int b, int c)\n{\n    (void)a;\n    (void)b;\n    (void)c;\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint sum3(int a, int b, int c);\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    int z { 0 };\n    std::cin >> x >> y >> z;\n    std::cout << sum3(x, y, z) << '\\n';\n    return 0;\n}\n\nint sum3(int a, int b, int c)\n{\n    return a + b + c;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1 2 3\n",
+          "expectedStdout": "6\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-1 0 1\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 20 30\n",
+          "expectedStdout": "60\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l12-r1",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Прочитайте код и определите, что он выведет. В ответе укажите только число.",
+      "questionType": "output",
+      "code": "#include <iostream>\n\nint square(int value)\n{\n    return value * value;\n}\n\nint main()\n{\n    std::cout << square(2) + square(3) << '\\n';\n    return 0;\n}\n",
+      "acceptedAnswers": [
+        "13"
+      ],
+      "explanation": "square(2) возвращает 4, square(3) — 9. Сумма 4 + 9 = 13, её и печатает программа."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:plus",
+      "syntax:star"
+    ],
+    "forbiddenTokens": []
+  }
+}

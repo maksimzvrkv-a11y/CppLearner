@@ -1,0 +1,146 @@
+{
+  "id": "m2-l01",
+  "moduleId": "m2",
+  "order": 1,
+  "title": "Стек, куча и время жизни объектов",
+  "estMinutes": 25,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Программа хранит объекты в двух основных областях памяти. **Стек (stack)** — это область для автоматических объектов: локальных переменных, параметров функций и временных значений. При вызове функции на стеке появляется новый **фрейм** с её параметрами и локальными переменными, а при возврате фрейм уничтожается целиком. Стек растёт и уменьшается по принципу LIFO — последний вошёл, первый вышел."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-frames",
+      "title": "Фреймы функций на стеке",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint square(int x)\n{\n    int result = x * x;\n    return result;\n}\n\nint main()\n{\n    int value = 6;\n    int squared = square(value);\n    std::cout << squared << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "36\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Куча (heap, free store)** — область динамической памяти. Объекты в куче создаются по запросу и живут до явного освобождения или до конца программы. Адрес в куче можно скопировать в указатель, но сама память не освобождается автоматически при выходе из функции. В современном C++ ручное управление кучей прячут за RAII-обёртками: контейнерами и умными указателями."
+    },
+    {
+      "type": "visualizer",
+      "scenarioId": "stack-frames",
+      "title": "Пошаговая схема: вызов функции и уничтожение фрейма"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Автоматические объекты на стеке уничтожаются при выходе из области видимости в обратном порядке создания. Объекты в куче так не исчезают: чтобы не было утечек, ими должен владеть RAII-объект (например, контейнер или умный указатель из следующих уроков).",
+      "title": "Стек и куча — разные правила жизни"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 20.2 — The stack and the heap",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-stack-and-the-heap/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.1 — Introduction to compound data types",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-compound-data-types/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Storage duration",
+          "url": "https://en.cppreference.com/w/cpp/language/storage_duration"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.1: Manage resources automatically using RAII",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Где по умолчанию создаётся локальная переменная функции?",
+      "options": [
+        "В куче (heap)",
+        "На стеке (stack), внутри фрейма функции",
+        "В регистрах процессора всегда"
+      ],
+      "correct": 1,
+      "explanation": "Локальные переменные и параметры живут в стековом фрейме функции и уничтожаются при возврате из неё."
+    },
+    {
+      "id": "q2",
+      "question": "Что происходит с фреймом функции при её возврате?",
+      "options": [
+        "Фрейм уничтожается, локальные переменные прекращают существование",
+        "Фрейм остаётся в стеке до конца программы",
+        "Переменные переносятся в кучу"
+      ],
+      "correct": 0,
+      "explanation": "При возврате фрейм функции удаляется со стека: адреса локальных переменных перестают быть действительными."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l01-t1",
+      "title": "Сумма квадратов",
+      "statement": "Напишите функцию `squareSum(int n)`, которая возвращает сумму квадратов чисел от 1 до n. Прочитайте n в main и выведите результат.",
+      "outputFormat": "Одна строка — сумма квадратов.",
+      "hints": [
+        "В функции заведите `int sum { 0 };` и цикл `for (int i { 1 }; i <= n; ++i)`.",
+        "Внутри цикла прибавляйте `i * i`."
+      ],
+      "starter": "#include <iostream>\n\nint squareSum(int n)\n{\n    (void)n;\n    return 0;\n}\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << squareSum(n) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint squareSum(int n)\n{\n    int sum { 0 };\n    for (int i { 1 }; i <= n; ++i) {\n        sum = sum + i * i;\n    }\n    return sum;\n}\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << squareSum(n) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3\n",
+          "expectedStdout": "14\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1\n",
+          "expectedStdout": "1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "5\n",
+          "expectedStdout": "55\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l01-t2",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Определите, что выведет программа, не запуская компилятор. Внутренняя переменная с тем же именем живёт только внутри блока.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int value { 1 };\n    std::cout << value << '\\n';\n    {\n        int value { 5 };\n        std::cout << value << '\\n';\n    }\n    std::cout << value << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "1\n5\n1"
+      ],
+      "explanation": "Внутренняя переменная value скрывает внешнюю только внутри блока и уничтожается на его закрывающей скобке. Поэтому вывод: 1, 5, 1 — каждое число с новой строки."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:assignment"
+    ],
+    "forbiddenTokens": []
+  }
+}

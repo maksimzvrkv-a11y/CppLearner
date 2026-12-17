@@ -1,0 +1,208 @@
+{
+  "id": "m4-l10",
+  "moduleId": "m4",
+  "order": 10,
+  "title": "C++20-модули: export module, import",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "До C++20 код переиспользовали через текстовую подстановку: **препроцессор** `#include` буквально вставляет содержимое заголовка в каждый файл. Это медленно (заголовки разбираются заново в каждой единице трансляции) и хрупко (макросы, порядок включения, ODR). **Модули (C++20)** заменяют заголовки: интерфейсная единица модуля объявляет, что он **экспортирует**, а клиент пишет `import имя;`. Компилятор разбирает модуль один раз и переиспользует результат."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Синтаксис: в файле `.ixx` (или `.cppm`) пишут `export module имя;`, затем `export` перед теми объявлениями, которые видны снаружи. Всё без `export` остаётся внутренним для модуля, как `private` в классе. Потребитель пишет `import имя;` и получает только экспортированные сущности — никаких заголовков и макросов. Пример модуля: `export module math;` и `export int add(int a, int b) { return a + b; }`, а в клиенте — `import math;`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-baseline",
+      "title": "Как было: функция в одном файле",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nnamespace math\n{\nint add(int a, int b)\n{\n    return a + b;\n}\n}\n\nint main()\n{\n    std::cout << math::add(2, 3) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Для сборки модулей в CMake 3.28+ интерфейсные единицы подключают через `target_sources(main PRIVATE FILE_SET CXX_MODULES FILES math.ixx)`. Без CMake в нашем курсе проект с `.ixx` собирается `g++ -fmodules-ts`. В обоих случаях клиентский `main.cpp` пишет `import math;` вместо `#include`.",
+      "title": "Модули собираются через CMake"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ключевые различия: модуль можно импортировать **один раз** на единицу трансляции без «include guards», порядок `import` не ломает раскрытие, а макросы из модуля наружу не протекают. Модули показывают свою выгоду на больших проектах — быстрее сборка, чище интерфейсы. В наших задачах мы создадим `.ixx`-файл и подключим его из `main.cpp`."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp B.4 — Introduction to C++20",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-c++20/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Modules",
+          "url": "https://en.cppreference.com/w/cpp/language/modules"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Module declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/modules"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.7: Don’t write using namespace at global scope in a header file",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf-modules"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.11 — Header files",
+          "url": "https://www.learncpp.com/cpp-tutorial/header-files/"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Каким ключевым словом объявляется модуль?",
+      "options": [
+        "export module имя;",
+        "#include <имя>",
+        "import имя;"
+      ],
+      "correct": 0,
+      "explanation": "Интерфейсная единица модуля начинается с export module имя;"
+    },
+    {
+      "id": "q2",
+      "question": "Чем import отличается от #include?",
+      "options": [
+        "import подключает модуль, разобранный компилятором один раз, а #include текстово вставляет заголовок",
+        "import работает только для стандартных библиотек",
+        "Они полностью одинаковы"
+      ],
+      "correct": 0,
+      "explanation": "Модуль компилируется один раз и импортируется как единица; include — текстовая подстановка."
+    },
+    {
+      "id": "q3",
+      "question": "Что экспортирует модуль?",
+      "options": [
+        "Только объявления с ключевым словом export",
+        "Весь файл целиком",
+        "Только макросы"
+      ],
+      "correct": 0,
+      "explanation": "Наружу видны только сущности, помеченные export; остальные — внутренние для модуля."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l10-t1",
+      "kind": "code",
+      "title": "Первый модуль: math.ixx",
+      "statement": "Создайте модуль `math` в файле `math.ixx` с экспортированной функцией `int add(int a, int b)`. Клиент `main.cpp` импортирует модуль и выводит сумму двух введённых чисел.",
+      "outputFormat": "Одно число — сумма.",
+      "hints": [
+        "В math.ixx: `export module math;` и `export int add(int a, int b) { return a + b; }`.",
+        "В main.cpp: `import math;` вместо `#include`, затем `std::cout << add(a, b);`."
+      ],
+      "files": [
+        {
+          "name": "math.ixx",
+          "starter": "export module math;\n\nexport int add(int a, int b);\n",
+          "solution": "export module math;\n\nexport int add(int a, int b)\n{\n    return a + b;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\nimport math;\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\nimport math;\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << add(a, b) << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2 3\n",
+          "expectedStdout": "5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "10 -4\n",
+          "expectedStdout": "6\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l10-t2",
+      "kind": "code",
+      "title": "Модуль с классом и CMake",
+      "statement": "Оформите модуль `geometry` в `geometry.ixx` с экспортированным классом `Point` (поля x, y и метод `sum()`, возвращающий `x + y`). `main.cpp` импортирует модуль, читает x и y и печатает `sum()`. Сборка — через `CMakeLists.txt` с `FILE_SET CXX_MODULES`.",
+      "outputFormat": "Одно число — `x + y`.",
+      "hints": [
+        "В `geometry.ixx`: `export module geometry;` и `export class Point { ... };`.",
+        "В `CMakeLists.txt` перечислите `geometry.ixx` в `FILE_SET CXX_MODULES`."
+      ],
+      "files": [
+        {
+          "name": "CMakeLists.txt",
+          "starter": "cmake_minimum_required(VERSION 3.28)\nproject(geometry_demo LANGUAGES CXX)\n\nadd_executable(main main.cpp)\ntarget_sources(main PRIVATE FILE_SET CXX_MODULES FILES geometry.ixx)\n",
+          "solution": "cmake_minimum_required(VERSION 3.28)\nproject(geometry_demo LANGUAGES CXX)\n\nadd_executable(main main.cpp)\ntarget_sources(main PRIVATE FILE_SET CXX_MODULES FILES geometry.ixx)\n"
+        },
+        {
+          "name": "geometry.ixx",
+          "starter": "export module geometry;\n\nexport class Point\n{\npublic:\n    Point(int x, int y) : x_{ x }, y_{ y } {}\n    int sum() const { return x_ + y_; }\n\nprivate:\n    int x_ { 0 };\n    int y_ { 0 };\n};\n",
+          "solution": "export module geometry;\n\nexport class Point\n{\npublic:\n    Point(int x, int y) : x_{ x }, y_{ y } {}\n    int sum() const { return x_ + y_; }\n\nprivate:\n    int x_ { 0 };\n    int y_ { 0 };\n};\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\nimport geometry;\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    std::cin >> x >> y;\n    Point point{ x, y };\n    std::cout << point.sum() * 0 << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\nimport geometry;\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    std::cin >> x >> y;\n    Point point{ x, y };\n    std::cout << point.sum() << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4\n",
+          "expectedStdout": "7\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-5 2\n",
+          "expectedStdout": "-3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 10\n",
+          "expectedStdout": "20\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:module",
+      "syntax:export",
+      "syntax:import"
+    ],
+    "requiredConcepts": [
+      "syntax:template",
+      "syntax:class"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "id": "m4-l11",
+  "moduleId": "m4",
+  "order": 11,
+  "title": "CMake: сборка многофайлового проекта",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**CMake** — система сборки, которая описывает проект в файле `CMakeLists.txt` и генерирует правила для Ninja, Make или Visual Studio. Вместо ручной команды `g++ main.cpp math.cpp` вы пишете: `add_executable(main main.cpp math.cpp)`, а CMake сам запускает компилятор с нужными флагами. В курсе проект собирается так: `cmake -S . -B build -G Ninja`, затем `cmake --build build`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-helper",
+      "title": "Код, который мы вынесем в helper.hpp/helper.cpp",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint square(int value);\n\nint square(int value)\n{\n    return value * value;\n}\n\nint main()\n{\n    std::cout << square(5) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "25\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Минимальный `CMakeLists.txt` состоит из трёх строк: `cmake_minimum_required(VERSION 3.28)` (минимальная версия), `project(имя LANGUAGES CXX)` (имя проекта и язык) и `add_executable(main main.cpp helper.cpp)` (цель-исполняемый файл и её исходники). Цель `main` обязана так называться: система запуска ожидает исполняемый файл `main`. Для модулей добавляют `target_sources(main PRIVATE FILE_SET CXX_MODULES FILES math.ixx)`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l11-target",
+      "title": "Цель CMake и стандарт C++23",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 1, 2, 3 };\n    int total { 0 };\n    for (int value : values) {\n        total = total + value;\n    }\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "6\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "CMake задаёт компилятору стандарт (`CMAKE_CXX_STANDARD=23`), флаги предупреждений и каталог для исполняемого файла. Дерево проекта: `CMakeLists.txt` + `.hpp` (объявления) + `.cpp` (реализация) + `.cpp` с `main`. Компилируются только `.cpp`, а заголовки подключаются через `#include \"helper.hpp\"`.",
+      "title": "Что делает CMake"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 0.8 — A few common C++ problems (build systems)",
+          "url": "https://www.learncpp.com/cpp-tutorial/a-few-common-cpp-problems/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — C++ language",
+          "url": "https://en.cppreference.com/w/cpp/language"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.2: A .h file must contain only declarations",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf23"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.5: A .cpp file must include the .h file(s) that define its interface",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf5"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какая команда CMake объявляет исполняемую цель?",
+      "options": [
+        "add_executable(main main.cpp helper.cpp)",
+        "include <main.cpp>",
+        "g++ main.cpp"
+      ],
+      "correct": 0,
+      "explanation": "add_executable создаёт цель сборки из перечисленных исходников."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем в CMakeLists.txt нужна строка project(имя LANGUAGES CXX)?",
+      "options": [
+        "Она задаёт имя проекта и включаемый язык",
+        "Она компилирует код",
+        "Она подключает библиотеку"
+      ],
+      "correct": 0,
+      "explanation": "project объявляет проект и язык программирования."
+    },
+    {
+      "id": "q3",
+      "question": "Какой файл CMake читает для сборки проекта?",
+      "options": [
+        "CMakeLists.txt",
+        "Makefile.cmake",
+        "build.ini"
+      ],
+      "correct": 0,
+      "explanation": "Описание проекта находится в CMakeLists.txt."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l11-t1",
+      "kind": "code",
+      "title": "CMake-проект: helper.hpp + helper.cpp",
+      "statement": "Проект собирается через CMake: `CMakeLists.txt`, `main.cpp`, `helper.hpp`, `helper.cpp`. Реализуйте в `helper.cpp` функцию `int square(int value)`, возвращающую квадрат числа. main читает число и печатает результат.",
+      "outputFormat": "Одно число — квадрат введённого.",
+      "hints": [
+        "В `helper.cpp` подключите `#include \"helper.hpp\"` и верните `value * value`.",
+        "В `main.cpp` выводите `square(x)`."
+      ],
+      "files": [
+        {
+          "name": "CMakeLists.txt",
+          "starter": "cmake_minimum_required(VERSION 3.28)\nproject(square_demo LANGUAGES CXX)\n\nadd_executable(main main.cpp helper.cpp)\n",
+          "solution": "cmake_minimum_required(VERSION 3.28)\nproject(square_demo LANGUAGES CXX)\n\nadd_executable(main main.cpp helper.cpp)\n"
+        },
+        {
+          "name": "helper.hpp",
+          "starter": "#pragma once\n\nint square(int value);\n",
+          "solution": "#pragma once\n\nint square(int value);\n"
+        },
+        {
+          "name": "helper.cpp",
+          "starter": "#include \"helper.hpp\"\n\nint square(int value)\n{\n    return value;\n}\n",
+          "solution": "#include \"helper.hpp\"\n\nint square(int value)\n{\n    return value * value;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include \"helper.hpp\"\n\nint main()\n{\n    int x { 0 };\n    std::cin >> x;\n    std::cout << square(x) * 0 << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include \"helper.hpp\"\n\nint main()\n{\n    int x { 0 };\n    std::cin >> x;\n    std::cout << square(x) << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "25\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-3\n",
+          "expectedStdout": "9\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l11-t2",
+      "kind": "code-reading",
+      "title": "Что выведет собранный CMake-проект",
+      "statement": "Проект собирается CMake-целью `main` из файлов `main.cpp` и `helper.cpp`. Определите, что выведет программа.",
+      "code": "#include <iostream>\n\nint square(int value)\n{\n    return value * value;\n}\n\nint main()\n{\n    std::cout << square(4) + square(3) << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "25"
+      ],
+      "explanation": "square(4) = 16, square(3) = 9, сумма 25."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "build:cmake"
+    ],
+    "requiredConcepts": [
+      "header:vector",
+      "syntax:reference"
+    ],
+    "forbiddenTokens": []
+  }
+}

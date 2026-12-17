@@ -1,0 +1,166 @@
+{
+  "id": "m5-l03",
+  "moduleId": "m5",
+  "order": 3,
+  "title": "std::atomic и модель памяти",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Для простых операций чтения-записи мьютекс часто избыточен: его захват дорог. **Атомарные типы** (`std::atomic<T>`, заголовок `<atomic>`) гарантируют, что операция над переменной выполнится **неделимо** — ни один поток не увидит её «посередине». `std::atomic<int> count{ 0 };` поддерживает `fetch_add`, `load`, `store`, а также `++` и `--`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-atomic",
+      "title": "Атомарный счётчик без мьютекса",
+      "expect": "ok",
+      "code": "#include <atomic>\n#include <iostream>\n#include <thread>\n\nint main()\n{\n    std::atomic<int> count{ 0 };\n\n    auto increment = [&count]() {\n        for (int i { 0 }; i < 1000; ++i) {\n            count.fetch_add(1);\n        }\n    };\n\n    std::thread first(increment);\n    std::thread second(increment);\n    first.join();\n    second.join();\n\n    std::cout << count.load() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2000\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Модель памяти** описывает, какой поток в каком порядке видит записи других потоков. По умолчанию операции атомарные идут с порядком `memory_order_seq_cst` — самый строгий (последовательная согласованность). Для тонкой оптимизации порядок задают явно: `load(std::memory_order_acquire)`, `store(std::memory_order_release)`, `fetch_add(1, std::memory_order_relaxed)` для счётчиков, где важна только итоговая сумма. Понимание модели памяти — тема продвинутая; в учебных задачах достаточно `seq_cst` по умолчанию."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-order",
+      "title": "Явный порядок памяти",
+      "expect": "ok",
+      "code": "#include <atomic>\n#include <iostream>\n#include <thread>\n\nint main()\n{\n    std::atomic<int> counter{ 0 };\n    std::thread worker([&counter]() {\n        counter.store(10, std::memory_order_release);\n    });\n    worker.join();\n    std::cout << counter.load(std::memory_order_acquire) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "10\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "`std::atomic<int>` защищает только операции над собой. Если логика требует изменения двух связанных переменных согласованно (например, суммы и счётчика), понадобится мьютекс или транзакционная защита. Также `std::atomic` не копируется и не перемещается.",
+      "title": "atomic не делает всю программу потокобезопасной"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::atomic",
+          "url": "https://en.cppreference.com/w/cpp/atomic/atomic"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::memory_order",
+          "url": "https://en.cppreference.com/w/cpp/atomic/memory_order"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — <atomic> header",
+          "url": "https://en.cppreference.com/w/cpp/header/atomic"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.20: Use RAII, never plain lock()/unlock()",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-atomic"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что гарантирует std::atomic<int>?",
+      "options": [
+        "Операции над переменной выполняются неделимо, без гонок",
+        "Переменная хранится в регистре",
+        "Все потоки синхронизируются"
+      ],
+      "correct": 0,
+      "explanation": "Атомарные операции не прерываются другими потоками, поэтому гонки на этой переменной нет."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает memory_order_seq_cst (порядок по умолчанию)?",
+      "options": [
+        "Задаёт самую строгую последовательную согласованность",
+        "Отключает атомарность",
+        "Разрешает гонки"
+      ],
+      "correct": 0,
+      "explanation": "seq_cst — наиболее строгий порядок, используемый атомарными операциями по умолчанию."
+    },
+    {
+      "id": "q3",
+      "question": "Нужен ли мьютекс для счётчика, к которому все потоки только прибавляют 1 через std::atomic<int>?",
+      "options": [
+        "Нет, fetch_add на атомарном типе уже потокобезопасен",
+        "Да, обязательно",
+        "Только в release"
+      ],
+      "correct": 0,
+      "explanation": "fetch_add — атомарная операция, отдельный мьютекс для неё не нужен."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l03-t1",
+      "title": "Атомарный счётчик N × K",
+      "statement": "Прочитайте N и K. Запустите K потоков, каждый из которых N раз делает `fetch_add(1)` к общему `std::atomic<int>`. После join выведите значение.",
+      "outputFormat": "Одно число — `N * K`.",
+      "hints": [
+        "`std::atomic<int> count{ 0 };` и в цикле `count.fetch_add(1);`.",
+        "Прочитайте `count.load()` после join."
+      ],
+      "starter": "#include <atomic>\n#include <iostream>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    int k { 0 };\n    std::cin >> n >> k;\n    std::atomic<int> count{ 0 };\n    std::cout << count.load() * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <atomic>\n#include <iostream>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    int k { 0 };\n    std::cin >> n >> k;\n    std::atomic<int> count{ 0 };\n    std::vector<std::thread> workers;\n    for (int j { 0 }; j < k; ++j) {\n        workers.emplace_back([&count, n]() {\n            for (int i { 0 }; i < n; ++i) {\n                count.fetch_add(1);\n            }\n        });\n    }\n    for (auto& worker : workers) {\n        worker.join();\n    }\n    std::cout << count.load() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1000 2\n",
+          "expectedStdout": "2000\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "250 4\n",
+          "expectedStdout": "1000\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 5\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l03-t2",
+      "kind": "code-reading",
+      "title": "Атомарный load/store",
+      "statement": "Что выведет программа?",
+      "code": "#include <atomic>\n#include <iostream>\n\nint main()\n{\n    std::atomic<int> value{ 5 };\n    value.store(8);\n    value.fetch_add(2);\n    std::cout << value.load() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "10"
+      ],
+      "explanation": "store(8) устанавливает 8, fetch_add(2) прибавляет 2, итог 10."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:atomic",
+      "syntax:std-atomic",
+      "syntax:memory-order"
+    ],
+    "requiredConcepts": [
+      "header:thread",
+      "syntax:std-thread",
+      "syntax:lambda"
+    ],
+    "forbiddenTokens": []
+  }
+}

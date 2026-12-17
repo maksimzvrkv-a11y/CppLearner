@@ -1,0 +1,175 @@
+{
+  "id": "m3-l03",
+  "moduleId": "m3",
+  "order": 3,
+  "title": "Деструкторы и RAII",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Деструктор** — специальный метод с именем `~ClassName`, который вызывается автоматически при уничтожении объекта: при выходе из блока, возврате из функции или удалении динамического объекта. Деструкторы локальных объектов выполняются в порядке, обратном порядку их создания."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-order",
+      "title": "Порядок вызова конструкторов и деструкторов",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nclass Marker\n{\npublic:\n    Marker(const std::string& name) : name_{name}\n    {\n        std::cout << \"create \" << name_ << '\\n';\n    }\n\n    ~Marker()\n    {\n        std::cout << \"destroy \" << name_ << '\\n';\n    }\nprivate:\n    std::string name_;\n};\n\nint main()\n{\n    Marker first{ \"A\" };\n    {\n        Marker second{ \"B\" };\n    }\n    std::cout << \"after block\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "create A\ncreate B\ndestroy B\nafter block\ndestroy A\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**RAII** (Resource Acquisition Is Initialization) — главная идиома управления ресурсами в C++. Ресурс (память, файл, блокировка) захватывается в конструкторе объекта и освобождается в его деструкторе. Тогда ресурс живёт ровно столько, сколько живёт объект, и освобождается даже при раннем `return`. Именно так работают `std::string`, `std::vector` и файловые потоки."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-raii-file",
+      "title": "RAII в действии: файл закрывается сам",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <fstream>\n\nint main()\n{\n    {\n        std::ofstream file(\"raii.txt\");\n        file << \"RAII: файл закроется сам\\n\";\n        std::cout << \"Пишем в файл\\n\";\n    }\n    std::cout << \"Блок завершён — деструктор ofstream закрыл файл\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Пишем в файл\nБлок завершён — деструктор ofstream закрыл файл\n"
+    },
+    {
+      "type": "callout",
+      "variant": "danger",
+      "markdown": "Если класс хранит указатель, полученный через `new`, деструктор обязан выполнить `delete`. Но одного деструктора недостаточно: при копировании такого объекта возникнет двойное освобождение. Как это исправить, разберём в уроке о копировании и правиле трёх.",
+      "title": "Класс, владеющий ресурсом, должен освободить его в деструкторе"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 15.4 — Introduction to destructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-destructors/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 19.3 — Destructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/destructors/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Destructor",
+          "url": "https://en.cppreference.com/w/cpp/language/destructor"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.1: Manage resources automatically using RAII",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.5: Prefer scoped objects, don't heap-allocate unnecessarily",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-scoped"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Когда вызывается деструктор локального объекта?",
+      "options": [
+        "При выходе из области видимости объекта",
+        "Только при явном вызове delete",
+        "Только в конце программы"
+      ],
+      "correct": 0,
+      "explanation": "Локальные объекты автоматически уничтожаются при выходе из блока или возврате из функции."
+    },
+    {
+      "id": "q2",
+      "question": "В чём суть идиомы RAII?",
+      "options": [
+        "Ресурс захватывается в конструкторе и освобождается в деструкторе",
+        "Ресурсы захватываются вручную в main и никогда не освобождаются",
+        "Все переменные хранятся в куче"
+      ],
+      "correct": 0,
+      "explanation": "RAII связывает время жизни ресурса со временем жизни объекта: конструктор выделяет ресурс, деструктор освобождает."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l03-t1",
+      "title": "Счётчик жизни объекта",
+      "statement": "Дополните класс `Marker`: конструктор уже печатает `enter <имя>`, реализуйте деструктор, который печатает `exit <имя>`. main создаёт два объекта в разных областях видимости; выведенные строки должны показать правильный порядок уничтожения.",
+      "outputFormat": "Строки enter/exit, слово body и after в порядке выполнения.",
+      "hints": [
+        "В деструкторе: `std::cout << \"exit \" << name_ << '\\n';`.",
+        "Внутренний объект уничтожается на закрывающей скобке блока, внешний — в конце main."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nclass Marker\n{\npublic:\n    Marker(const std::string& name) : name_{name}\n    {\n        std::cout << \"enter \" << name_ << '\\n';\n    }\n\n    ~Marker()\n    {\n    }\nprivate:\n    std::string name_;\n};\n\nint main()\n{\n    std::string outer;\n    std::string inner;\n    std::cin >> outer >> inner;\n    Marker first{ outer };\n    {\n        Marker second{ inner };\n        std::cout << \"body\\n\";\n    }\n    std::cout << \"after\\n\";\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nclass Marker\n{\npublic:\n    Marker(const std::string& name) : name_{name}\n    {\n        std::cout << \"enter \" << name_ << '\\n';\n    }\n\n    ~Marker()\n    {\n        std::cout << \"exit \" << name_ << '\\n';\n    }\nprivate:\n    std::string name_;\n};\n\nint main()\n{\n    std::string outer;\n    std::string inner;\n    std::cin >> outer >> inner;\n    Marker first{ outer };\n    {\n        Marker second{ inner };\n        std::cout << \"body\\n\";\n    }\n    std::cout << \"after\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "outer inner\n",
+          "expectedStdout": "enter outer\nenter inner\nbody\nexit inner\nafter\nexit outer\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "A B\n",
+          "expectedStdout": "enter A\nenter B\nbody\nexit B\nafter\nexit A\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "main scope\n",
+          "expectedStdout": "enter main\nenter scope\nbody\nexit scope\nafter\nexit main\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l03-t2",
+      "title": "RAII-обёртка IntHolder",
+      "statement": "Класс `IntHolder` владеет числом в куче. Реализуйте деструктор, освобождающий память через `delete`, и метод `get()`, возвращающий значение. main читает число, создаёт объект и выводит удвоенное значение.",
+      "outputFormat": "Одна строка — удвоенное значение.",
+      "hints": [
+        "В деструкторе: `delete data_; data_ = nullptr;`.",
+        "В `get()` верните `*data_`."
+      ],
+      "starter": "#include <iostream>\n\nclass IntHolder\n{\npublic:\n    IntHolder(int value) : data_{new int{value}} {}\n\n    ~IntHolder()\n    {\n    }\n\n    int get() const\n    {\n        return *data_ * 0;\n    }\nprivate:\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    IntHolder holder{ value };\n    std::cout << holder.get() * 2 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nclass IntHolder\n{\npublic:\n    IntHolder(int value) : data_{new int{value}} {}\n\n    ~IntHolder()\n    {\n        delete data_;\n        data_ = nullptr;\n    }\n\n    int get() const\n    {\n        return *data_;\n    }\nprivate:\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    IntHolder holder{ value };\n    std::cout << holder.get() * 2 << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "6\n",
+          "expectedStdout": "12\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-3\n",
+          "expectedStdout": "-6\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:destructor"
+    ],
+    "requiredConcepts": [
+      "syntax:class",
+      "syntax:new",
+      "syntax:delete",
+      "syntax:std-string"
+    ],
+    "forbiddenTokens": []
+  }
+}

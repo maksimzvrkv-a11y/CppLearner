@@ -1,0 +1,10 @@
+{
+  "version": "0.3.0-m1-m5",
+  "modules": [
+    "m1-fundamentals",
+    "m2-memory",
+    "m3-oop",
+    "m4-templates",
+    "m5-concurrency"
+  ]
+}

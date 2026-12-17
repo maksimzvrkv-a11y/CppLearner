@@ -1,0 +1,185 @@
+{
+  "id": "m5-l10",
+  "moduleId": "m5",
+  "order": 10,
+  "title": "Итоговый проект: многопоточный обработчик логов с CMake",
+  "estMinutes": 60,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Итоговый проект Модуля 5 объединяет потоки, мьютексы и CMake. Программа читает журнал событий: N записей вида «уровень значение» (уровни `INFO`, `WARN`, `ERROR`, значение — целое число). Обработка разбивается на 4 потока: каждый считает количество и сумму для своего подмножества записей, а затем результаты сливаются в общую структуру под мьютексом."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Структура проекта повторяет «взрослый» C++-проект: `log_processor.hpp` объявляет типы `LogEntry`, `LevelStats` и функцию `processLogs`, `log_processor.cpp` содержит многопоточную реализацию, `main.cpp` отвечает за ввод-вывод, а `CMakeLists.txt` собирает всё в исполняемую цель `main`. Потоки не пишут в общие данные напрямую: каждый копит локальную статистику, а слияние выполняет под `std::scoped_lock`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l10-local",
+      "title": "Локальный подсчёт до слияния",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nstruct LevelStats\n{\n    int infoCount { 0 };\n    int infoSum { 0 };\n};\n\nint main()\n{\n    LevelStats local;\n    local.infoCount += 1;\n    local.infoSum += 10;\n    std::cout << local.infoCount << ' ' << local.infoSum << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 10\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Если каждый поток накапливает собственные счётчики, а в общую структуру пишет один раз в конце под мьютексом, конкуренция за замок минимальна. Это стандартный приём «local accumulation + merge», дающий и корректность, и скорость.",
+      "title": "Почему локальная статистика в потоке"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::mutex",
+          "url": "https://en.cppreference.com/w/cpp/thread/mutex"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::scoped_lock",
+          "url": "https://en.cppreference.com/w/cpp/thread/scoped_lock"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.20: Use RAII, never plain lock()/unlock()",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-mutex"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Зачем каждый поток-обработчик копит локальную статистику перед слиянием?",
+      "options": [
+        "Чтобы уменьшить конкуренцию за мьютекс и синхронизировать только итог",
+        "Чтобы не использовать потоки",
+        "Чтобы избавиться от CMake"
+      ],
+      "correct": 0,
+      "explanation": "Локальный подсчёт снижает время удержания замка."
+    },
+    {
+      "id": "q2",
+      "question": "Как CMake собирает проект из нескольких .cpp?",
+      "options": [
+        "add_executable(main main.cpp log_processor.cpp)",
+        "g++ главный файл",
+        "import project"
+      ],
+      "correct": 0,
+      "explanation": "Все .cpp перечисляют в цели add_executable."
+    },
+    {
+      "id": "q3",
+      "question": "Что нужно сделать после запуска std::thread в проекте?",
+      "options": [
+        "join() каждый поток",
+        "detach() и забыть",
+        "Ничего"
+      ],
+      "correct": 0,
+      "explanation": "Перед выходом нужно дождаться завершения потоков через join."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l10-t1",
+      "kind": "code",
+      "title": "Итоговый проект: многопоточный обработчик логов (CMake)",
+      "statement": "Реализуйте многопоточный обработчик логов с CMake. `log_processor.cpp` должен реализовать `processLogs(entries, 4)`: 4 потока обрабатывают записи (индекс i % 4), каждый копит локальные `LevelStats`, затем сливает их в общий результат под `std::mutex` (scoped_lock). `main.cpp` читает N и N пар «уровень значение» и печатает три строки: `INFO <count> <sum>`, `WARN <count> <sum>`, `ERROR <count> <sum>`.",
+      "outputFormat": "Три строки: `INFO count sum`, `WARN count sum`, `ERROR count sum`.",
+      "hints": [
+        "Начинайте цикл потока с `int i { worker }; i < static_cast<int>(entries.size()); i += workersCount`.",
+        "Слияние делайте под `std::scoped_lock lock(m);`: прибавьте все шесть полей локальной статистики к общему.",
+        "Не забудьте `join()` для всех потоков в пуле."
+      ],
+      "files": [
+        {
+          "name": "CMakeLists.txt",
+          "starter": "cmake_minimum_required(VERSION 3.28)\nproject(log_processor LANGUAGES CXX)\n\nadd_executable(main main.cpp log_processor.cpp)\n",
+          "solution": "cmake_minimum_required(VERSION 3.28)\nproject(log_processor LANGUAGES CXX)\n\nadd_executable(main main.cpp log_processor.cpp)\n"
+        },
+        {
+          "name": "log_processor.hpp",
+          "starter": "#pragma once\n\n#include <string>\n#include <vector>\n\nstruct LevelStats\n{\n    int infoCount { 0 };\n    int warnCount { 0 };\n    int errorCount { 0 };\n    long long infoSum { 0 };\n    long long warnSum { 0 };\n    long long errorSum { 0 };\n};\n\nstruct LogEntry\n{\n    std::string level;\n    int value { 0 };\n};\n\nLevelStats processLogs(const std::vector<LogEntry>& entries, int workersCount);\n",
+          "solution": "#pragma once\n\n#include <string>\n#include <vector>\n\nstruct LevelStats\n{\n    int infoCount { 0 };\n    int warnCount { 0 };\n    int errorCount { 0 };\n    long long infoSum { 0 };\n    long long warnSum { 0 };\n    long long errorSum { 0 };\n};\n\nstruct LogEntry\n{\n    std::string level;\n    int value { 0 };\n};\n\nLevelStats processLogs(const std::vector<LogEntry>& entries, int workersCount);\n"
+        },
+        {
+          "name": "log_processor.cpp",
+          "starter": "#include \"log_processor.hpp\"\n\nLevelStats processLogs(const std::vector<LogEntry>& entries, int workersCount)\n{\n    (void)entries;\n    (void)workersCount;\n    LevelStats total;\n    return total;\n}\n",
+          "solution": "#include \"log_processor.hpp\"\n\n#include <mutex>\n#include <thread>\n\nLevelStats processLogs(const std::vector<LogEntry>& entries, int workersCount)\n{\n    LevelStats total;\n    std::mutex mergeMutex;\n    std::vector<std::thread> pool;\n\n    for (int worker { 0 }; worker < workersCount; ++worker) {\n        pool.emplace_back([&entries, &total, &mergeMutex, worker, workersCount]() {\n            LevelStats local;\n            for (int i { worker }; i < static_cast<int>(entries.size()); i += workersCount) {\n                const LogEntry& entry = entries[i];\n                if (entry.level == \"INFO\") {\n                    local.infoCount += 1;\n                    local.infoSum += entry.value;\n                } else if (entry.level == \"WARN\") {\n                    local.warnCount += 1;\n                    local.warnSum += entry.value;\n                } else if (entry.level == \"ERROR\") {\n                    local.errorCount += 1;\n                    local.errorSum += entry.value;\n                }\n            }\n            std::scoped_lock lock(mergeMutex);\n            total.infoCount += local.infoCount;\n            total.infoSum += local.infoSum;\n            total.warnCount += local.warnCount;\n            total.warnSum += local.warnSum;\n            total.errorCount += local.errorCount;\n            total.errorSum += local.errorSum;\n        });\n    }\n    for (auto& worker : pool) {\n        worker.join();\n    }\n    return total;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include <string>\n#include <vector>\n#include \"log_processor.hpp\"\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<LogEntry> entries;\n    for (int i { 0 }; i < n; ++i) {\n        std::string level;\n        int value { 0 };\n        std::cin >> level >> value;\n        entries.push_back(LogEntry{ level, value });\n    }\n    LevelStats stats = processLogs(entries, 4);\n    std::cout << \"INFO \" << stats.infoCount << ' ' << stats.infoSum << '\\n';\n    std::cout << \"WARN \" << stats.warnCount << ' ' << stats.warnSum << '\\n';\n    std::cout << \"ERROR \" << stats.errorCount << ' ' << stats.errorSum << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include <string>\n#include <vector>\n#include \"log_processor.hpp\"\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<LogEntry> entries;\n    for (int i { 0 }; i < n; ++i) {\n        std::string level;\n        int value { 0 };\n        std::cin >> level >> value;\n        entries.push_back(LogEntry{ level, value });\n    }\n    LevelStats stats = processLogs(entries, 4);\n    std::cout << \"INFO \" << stats.infoCount << ' ' << stats.infoSum << '\\n';\n    std::cout << \"WARN \" << stats.warnCount << ' ' << stats.warnSum << '\\n';\n    std::cout << \"ERROR \" << stats.errorCount << ' ' << stats.errorSum << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4 INFO 10 INFO 20 WARN 5 ERROR 7\n",
+          "expectedStdout": "INFO 2 30\nWARN 1 5\nERROR 1 7\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "INFO 0 0\nWARN 0 0\nERROR 0 0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "3 ERROR -5 WARN 15 ERROR 5\n",
+          "expectedStdout": "INFO 0 0\nWARN 1 15\nERROR 2 0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "6 INFO 1 WARN 2 ERROR 3 INFO 4 WARN 5 ERROR 6\n",
+          "expectedStdout": "INFO 2 5\nWARN 2 7\nERROR 2 9\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l10-t2",
+      "kind": "code-reading",
+      "title": "Как распределяются записи по потокам",
+      "statement": "Что выведет программа, которая распределяет индексы по 4 потокам (i % 4) и складывает значения?",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 10, 20, 30, 40, 50 };\n    int total { 0 };\n    for (int worker { 0 }; worker < 4; ++worker) {\n        int local { 0 };\n        for (int i { worker }; i < static_cast<int>(values.size()); i += 4) {\n            local += values[i];\n        }\n        total += local;\n    }\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "150"
+      ],
+      "explanation": "Каждый элемент значения попадёт ровно в один поток, сумма 10+20+30+40+50 = 150."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:thread",
+      "syntax:std-thread",
+      "header:mutex",
+      "syntax:std-mutex",
+      "build:cmake",
+      "header:vector",
+      "header:string"
+    ],
+    "forbiddenTokens": []
+  }
+}

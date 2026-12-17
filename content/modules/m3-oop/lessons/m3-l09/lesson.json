@@ -1,0 +1,169 @@
+{
+  "id": "m3-l09",
+  "moduleId": "m3",
+  "order": 9,
+  "title": "std::shared_ptr, std::weak_ptr и счётчик ссылок",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**std::shared_ptr<T>** — умный указатель с разделяемым владением. Он хранит указатель на объект и на **блок управления** со счётчиком сильных ссылок (`use_count()`). Копирование shared_ptr увеличивает счётчик, разрушение копии — уменьшает; когда счётчик становится равен нулю, объект и блок управления освобождаются. Создают shared_ptr через `std::make_shared<T>(...)`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-shared",
+      "title": "Копирование shared_ptr и use_count",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <memory>\n\nint main()\n{\n    auto first = std::make_shared<int>(42);\n    auto second = first;\n    std::cout << first.use_count() << ' ' << *first << '\\n';\n    second.reset();\n    std::cout << first.use_count() << ' ' << *first << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2 42\n1 42\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "У shared_ptr есть опасность — **циклические ссылки**: если два объекта держат shared_ptr друг на друга, счётчики никогда не дойдут до нуля, и память утечёт. Для наблюдения без владения используют **std::weak_ptr**: он не увеличивает счётчик, а метод `lock()` возвращает shared_ptr на объект или пустой указатель, если объект уже удалён; `expired()` сообщает, жив ли объект."
+    },
+    {
+      "type": "visualizer",
+      "scenarioId": "shared-ptr-refcount",
+      "title": "Пошаговая анимация: счётчик ссылок shared_ptr"
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-weak",
+      "title": "weak_ptr не владеет объектом",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <memory>\n\nint main()\n{\n    auto owner = std::make_shared<int>(7);\n    std::weak_ptr<int> observer = owner;\n    std::cout << observer.expired() << ' ' << observer.use_count() << '\\n';\n    owner.reset();\n    std::cout << observer.expired() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "0 1\n1\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Если владелец один — `std::unique_ptr` (R.21). Если владение действительно разделяется между несколькими объектами — `std::shared_ptr`, созданный через `std::make_shared` (R.20, R.22). Для обратных ссылок и наблюдения без владения — `std::weak_ptr`, чтобы не создавать циклы.",
+      "title": "Когда какой умный указатель выбирать"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.6 — std::shared_ptr",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdshared_ptr/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.7 — Circular dependency issues with std::shared_ptr, and std::weak_ptr",
+          "url": "https://www.learncpp.com/cpp-tutorial/circular-dependency-issues-with-stdshared_ptr-and-stdweak_ptr/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::shared_ptr",
+          "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::weak_ptr",
+          "url": "https://en.cppreference.com/w/cpp/memory/weak_ptr"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.20: Use unique_ptr or shared_ptr to represent ownership",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-owner"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.21: Prefer unique_ptr over shared_ptr unless you need to share ownership",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-unique"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.22: Use make_shared() to make shared_ptrs",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-make_shared"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что произойдёт с объектом, когда use_count() станет равным нулю?",
+      "options": [
+        "Объект и блок управления будут освобождены",
+        "Объект останется в памяти навсегда",
+        "Программа аварийно завершится"
+      ],
+      "correct": 0,
+      "explanation": "Последний владелец в деструкторе уменьшает счётчик до нуля и освобождает объект."
+    },
+    {
+      "id": "q2",
+      "question": "Чем std::weak_ptr отличается от std::shared_ptr?",
+      "options": [
+        "weak_ptr наблюдает за объектом, не увеличивая счётчик сильных ссылок",
+        "weak_ptr нельзя создать из shared_ptr",
+        "weak_ptr всегда владеет объектом единолично"
+      ],
+      "correct": 0,
+      "explanation": "weak_ptr не владеет объектом и не увеличивает use_count, поэтому помогает разрывать циклические ссылки."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l09-t1",
+      "title": "Подсчёт владельцев",
+      "statement": "Дополните программу: создайте shared_ptr через `std::make_shared<int>(value)`, сохраните две копии в `std::vector<std::shared_ptr<int>>`, выведите `use_count()` до очистки вектора, затем очистите вектор и выведите `use_count()` и значение. Ожидаемый вывод: сначала 3, затем `1 <value>`.",
+      "outputFormat": "Две строки: `3`, затем `1 <value>`.",
+      "hints": [
+        "Копия shared_ptr увеличивает счётчик: исходный указатель + 2 элемента вектора = 3.",
+        "`copies.clear()` уничтожает две копии, use_count становится 1."
+      ],
+      "starter": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    auto owner = std::make_shared<int>(value);\n    std::vector<std::shared_ptr<int>> copies;\n    copies.push_back(owner);\n    copies.push_back(owner);\n    std::cout << 0 << '\\n';\n    copies.clear();\n    std::cout << 0 << ' ' << *owner << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <memory>\n#include <vector>\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    auto owner = std::make_shared<int>(value);\n    std::vector<std::shared_ptr<int>> copies;\n    copies.push_back(owner);\n    copies.push_back(owner);\n    std::cout << owner.use_count() << '\\n';\n    copies.clear();\n    std::cout << owner.use_count() << ' ' << *owner << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "3\n1 5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "3\n1 0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-9\n",
+          "expectedStdout": "3\n1 -9\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l09-t2",
+      "kind": "code-reading",
+      "title": "Счётчик после reset",
+      "statement": "Определите, что выведет программа после сброса одной из копий shared_ptr.",
+      "code": "#include <iostream>\n#include <memory>\n\nint main()\n{\n    auto a = std::make_shared<int>(10);\n    auto b = a;\n    auto c = b;\n    b.reset();\n    std::cout << a.use_count() << ' ' << *a << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "2 10"
+      ],
+      "explanation": "Изначально владельцев три: a, b, c. После b.reset() осталось два владельца (a и c), поэтому use_count() == 2, а значение по-прежнему 10."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:smart-ptr-shared"
+    ],
+    "requiredConcepts": [
+      "syntax:smart-ptr-unique",
+      "header:memory",
+      "header:vector",
+      "syntax:class"
+    ],
+    "forbiddenTokens": []
+  }
+}

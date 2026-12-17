@@ -1,0 +1,193 @@
+{
+  "id": "m2-l07",
+  "moduleId": "m2",
+  "order": 7,
+  "title": "std::array, итераторы и алгоритмы",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**std::array<T, N>** из заголовка `<array>` — контейнер фиксированного размера, который хранит элементы прямо внутри объекта (обычно на стеке) и не выделяет память в куче. Размер известен на этапе компиляции и доступен через метод `size()`. В отличие от C-массива std::array не распадается в указатель и умеет присваиваться целиком."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-array",
+      "title": "std::array и сумма элементов",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <array>\n\nint main()\n{\n    std::array<int, 5> values{ 3, 7, 2, 9, 4 };\n    int sum { 0 };\n    for (const auto& value : values) {\n        sum = sum + value;\n    }\n    std::cout << values.size() << ' ' << values[3] << ' ' << sum << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5 9 25\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Итераторы** — обобщённые «указатели» на элементы контейнера. Методы `begin()` и `end()` задают полуоткрытый диапазон `[begin, end)`: `end()` указывает на позицию *после* последнего элемента. Алгоритмы из заголовка `<algorithm>` работают с любыми контейнерами через итераторы: `std::sort` сортирует диапазон, `std::find` ищет значение и возвращает итератор либо `end()`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-sort-find",
+      "title": "Сортировка и поиск через алгоритмы",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <array>\n#include <algorithm>\n\nint main()\n{\n    std::array<int, 5> values{ 3, 7, 2, 9, 4 };\n    std::sort(values.begin(), values.end());\n    auto it = std::find(values.begin(), values.end(), 7);\n    if (it != values.end()) {\n        std::cout << \"найдено\\n\";\n    }\n    for (const auto& value : values) {\n        std::cout << value << ' ';\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "найдено\n2 3 4 7 9 \n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Если количество элементов известно заранее и не меняется — выбирайте `std::array` (быстрее, без кучи). Если размер меняется во время работы — `std::vector`. Оба контейнера поддерживают `size()`, индексацию, range-for и итераторы для алгоритмов.",
+      "title": "std::array или std::vector?"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 17.1 — Introduction to std::array",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-stdarray/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 17.2 — std::array length and indexing",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdarray-length-and-indexing/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 18.2 — Introduction to iterators",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-iterators/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 18.3 — Introduction to standard library algorithms",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-standard-library-algorithms/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::array",
+          "url": "https://en.cppreference.com/w/cpp/container/array"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::sort",
+          "url": "https://en.cppreference.com/w/cpp/algorithm/sort"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::find",
+          "url": "https://en.cppreference.com/w/cpp/algorithm/find"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.con.1: Prefer using STL array or vector instead of a C array",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rsl-arrays"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Чем std::array принципиально отличается от std::vector?",
+      "options": [
+        "std::array хранит фиксированное число элементов и обычно не использует кучу",
+        "std::array не поддерживает индексацию",
+        "std::array может менять размер во время работы"
+      ],
+      "correct": 0,
+      "explanation": "Размер std::array задаётся на этапе компиляции, данные лежат внутри объекта; vector — динамический контейнер с буфером в куче."
+    },
+    {
+      "id": "q2",
+      "question": "Что возвращает `std::find(values.begin(), values.end(), x)`, если x не найден?",
+      "options": [
+        "nullptr",
+        "Итератор `values.end()`",
+        "Число -1"
+      ],
+      "correct": 1,
+      "explanation": "Алгоритмы STL обозначают «не найдено» итератором конца диапазона end()."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l07-t1",
+      "title": "Сортировка пяти чисел",
+      "statement": "Прочитайте ровно 5 целых чисел в `std::array<int, 5>`, отсортируйте их по возрастанию через `std::sort` и выведите через пробел в одной строке.",
+      "outputFormat": "Пять чисел по возрастанию через пробел.",
+      "hints": [
+        "Заполните массив в цикле `for (int i { 0 }; i < 5; ++i)` через `values[i]`.",
+        "Сортируйте: `std::sort(values.begin(), values.end());`."
+      ],
+      "starter": "#include <iostream>\n#include <array>\n#include <algorithm>\n\nint main()\n{\n    std::array<int, 5> values{};\n    for (int i { 0 }; i < 5; ++i) {\n        std::cin >> values[i];\n    }\n    std::cout << values[0] << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <array>\n#include <algorithm>\n\nint main()\n{\n    std::array<int, 5> values{};\n    for (int i { 0 }; i < 5; ++i) {\n        std::cin >> values[i];\n    }\n    std::sort(values.begin(), values.end());\n    for (int i { 0 }; i < 5; ++i) {\n        if (i > 0) {\n            std::cout << ' ';\n        }\n        std::cout << values[i];\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5 3 4 1 2\n",
+          "expectedStdout": "1 2 3 4 5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-1 0 -5 2 2\n",
+          "expectedStdout": "-5 -1 0 2 2\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "9 8 7 6 5\n",
+          "expectedStdout": "5 6 7 8 9\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l07-t2",
+      "title": "Поиск элемента",
+      "statement": "Прочитайте 6 целых чисел в `std::array<int, 6>`, затем ещё одно число — цель поиска. С помощью `std::find` выведите индекс найденного элемента или `-1`, если элемента нет.",
+      "outputFormat": "Одна строка — индекс (с нуля) или -1.",
+      "hints": [
+        "Цель можно прочитать в отдельную переменную после заполнения массива.",
+        "Индекс — это `it - values.begin()`, если `it != values.end()`."
+      ],
+      "starter": "#include <iostream>\n#include <array>\n#include <algorithm>\n\nint main()\n{\n    std::array<int, 6> values{};\n    for (int i { 0 }; i < 6; ++i) {\n        std::cin >> values[i];\n    }\n    int target { 0 };\n    std::cin >> target;\n    (void)target;\n    std::cout << -1 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <array>\n#include <algorithm>\n\nint main()\n{\n    std::array<int, 6> values{};\n    for (int i { 0 }; i < 6; ++i) {\n        std::cin >> values[i];\n    }\n    int target { 0 };\n    std::cin >> target;\n    auto it = std::find(values.begin(), values.end(), target);\n    if (it == values.end()) {\n        std::cout << -1 << '\\n';\n    } else {\n        std::cout << it - values.begin() << '\\n';\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "10 20 30 40 50 60\n30\n",
+          "expectedStdout": "2\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "10 20 30 40 50 60\n99\n",
+          "expectedStdout": "-1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 20 30 40 50 60\n10\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:array",
+      "syntax:std-array",
+      "header:algorithm",
+      "syntax:std-sort",
+      "syntax:std-find"
+    ],
+    "requiredConcepts": [
+      "syntax:auto",
+      "syntax:range-for",
+      "syntax:std-vector"
+    ],
+    "forbiddenTokens": []
+  }
+}

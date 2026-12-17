@@ -1,0 +1,184 @@
+{
+  "id": "m1-l03",
+  "moduleId": "m1",
+  "order": 3,
+  "title": "Объекты, переменные и инициализация",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Объект** — это область памяти, у которой есть тип и значение. **Переменная** — именованный объект, к которому мы обращаемся по имени. Когда мы пишем `int width { 5 };`, мы создаём объект типа `int` с именем `width` и сразу даём ему значение `5`. Тип `int` означает целое число, а имя нужно, чтобы потом обращаться к значению в программе."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-variable",
+      "title": "Объявление и инициализация переменной",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int width { 5 };\n    std::cout << width << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "В современном C++ есть несколько форм инициализации. **Инициализация списком** (list-initialization) — `int apples { 5 };` — считается предпочтительной: она запрещает небезопасное сужение типа. **Копирующая инициализация** (copy-initialization) — `int pears = 3;` — знакома по другим языкам. **Инициализация значением** (value-initialization) — `int plums {};` — задаёт нулевое значение."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-init-forms",
+      "title": "Три формы инициализации",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int apples { 5 };   // list-initialization\n    int pears = 3;      // copy-initialization\n    int plums {};       // value-initialization -> 0\n\n    std::cout << apples << '\\n';\n    std::cout << pears << '\\n';\n    std::cout << plums << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\n3\n0\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Важно различать **инициализацию** и **присваивание**. Инициализация создаёт переменную и задаёт её первое значение. Присваивание (`=`) меняет значение уже существующей переменной: `score = 10;`. Не путайте запись `int x { 5 };` (создание) с записью `x = 5;` (изменение)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-assignment",
+      "title": "Присваивание меняет значение",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int score { 0 };\n    score = 10;\n    std::cout << score << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "10\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Всегда инициализируйте переменную",
+      "markdown": "Правило C++ Core Guidelines ES.20: «Always initialize an object». Даже если значение придёт позже, начните с нуля: `int sum {};`. Это защищает от неопределённого поведения, о котором пойдёт речь в уроке 1.5."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Почему фигурные скобки?",
+      "markdown": "Правило ES.23 рекомендует `{}`-инициализацию. Она не позволяет молча потерять данные: попытка записать в `int` дробное значение через `{}` станет ошибкой компиляции, а не тихой потерей точности."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.3 — Introduction to objects and variables",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-objects-and-variables/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.4 — Variable assignment and initialization",
+          "url": "https://www.learncpp.com/cpp-tutorial/variable-assignment-and-initialization/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Declarations",
+          "url": "https://en.cppreference.com/w/cpp/language/declarations"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — List initialization",
+          "url": "https://en.cppreference.com/w/cpp/language/list_initialization"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es20-always-initialize-an-object"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.23: Prefer the {}-initializer syntax",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es23-prefer-the--initializer-syntax"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает объявление `int c {};`?",
+      "options": [
+        "Оставляет c без значения",
+        "Создаёт переменную c со значением 0",
+        "Создаёт три переменные"
+      ],
+      "correct": 1,
+      "explanation": "Пустые фигурные скобки — инициализация значением: для int это 0."
+    },
+    {
+      "id": "q2",
+      "question": "Чем `int x { 5 };` отличается от `x = 5;`?",
+      "options": [
+        "Первое создаёт переменную x и инициализирует её, второе присваивает значение уже существующей переменной",
+        "Это одно и то же",
+        "Второе создаёт новую переменную x"
+      ],
+      "correct": 0,
+      "explanation": "Инициализация создаёт объект, присваивание меняет значение существующего объекта."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l03-t1",
+      "title": "Яблоки и груши",
+      "statement": "Объявите две целочисленные переменные: `apples` со значением 5 и `pears` со значением 3 (используйте инициализацию фигурными скобками). Выведите значение `apples`, затем значение `pears` — каждое на отдельной строке.",
+      "outputFormat": "Две строки:\n5\n3",
+      "hints": [
+        "`int apples { 5 };`",
+        "Выводите переменные, а не строки: `std::cout << apples << '\\n';`"
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Объявите переменные apples и pears и выведите их\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int apples { 5 };\n    int pears { 3 };\n    std::cout << apples << '\\n';\n    std::cout << pears << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "5\n3\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "5\n3\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l03-t2",
+      "title": "Три формы инициализации",
+      "statement": "Объявите три переменные типа `int`: `first` со значением 7 через инициализацию списком, `second` со значением 4 через копирующую инициализацию (`=`), `third` без явного значения через инициализацию значением (`{}`). Выведите их значения по одному на строке в порядке объявления.",
+      "outputFormat": "Три строки:\n7\n4\n0",
+      "hints": [
+        "`int first { 7 }; int second = 4; int third {};`",
+        "Третья переменная должна получить ноль автоматически."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Объявите first, second и third тремя способами и выведите их\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int first { 7 };\n    int second = 4;\n    int third {};\n    std::cout << first << '\\n';\n    std::cout << second << '\\n';\n    std::cout << third << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "7\n4\n0\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "7\n4\n0\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:assignment"
+    ],
+    "requiredConcepts": [
+      "header:iostream"
+    ],
+    "forbiddenTokens": []
+  }
+}

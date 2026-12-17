@@ -1,0 +1,384 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: 11 15 23;
+  --surface: 17 23 34;
+  --surface-2: 24 32 47;
+  --border: 39 49 68;
+  --fg: 226 232 240;
+  --muted: 138 152 176;
+  --accent: 88 166 255;
+  --accent-2: 127 224 206;
+  --success: 74 222 128;
+  --danger: 248 113 113;
+  --warning: 251 191 36;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: 243 246 251;
+  --surface: 255 255 255;
+  --surface-2: 236 241 248;
+  --border: 206 215 229;
+  --fg: 20 28 42;
+  --muted: 88 102 126;
+  --accent: 37 99 235;
+  --accent-2: 13 148 136;
+  --success: 22 163 74;
+  --danger: 220 38 38;
+  --warning: 202 138 4;
+}
+
+/* --- Цветные темы для разработчиков (синхронизированы с темами Monaco) --- */
+
+[data-theme='nord'] {
+  color-scheme: dark;
+  --bg: 46 52 64;
+  --surface: 52 62 78;
+  --surface-2: 59 66 82;
+  --border: 76 86 106;
+  --fg: 216 222 233;
+  --muted: 140 155 176;
+  --accent: 136 192 208;
+  --accent-2: 129 161 193;
+  --success: 163 190 140;
+  --danger: 191 97 106;
+  --warning: 235 203 139;
+}
+
+[data-theme='dracula'] {
+  color-scheme: dark;
+  --bg: 40 42 54;
+  --surface: 48 51 66;
+  --surface-2: 68 71 90;
+  --border: 98 114 164;
+  --fg: 248 248 242;
+  --muted: 180 183 200;
+  --accent: 255 121 198;
+  --accent-2: 80 250 123;
+  --success: 80 250 123;
+  --danger: 255 85 85;
+  --warning: 241 250 140;
+}
+
+[data-theme='monokai'] {
+  color-scheme: dark;
+  --bg: 39 40 34;
+  --surface: 45 46 39;
+  --surface-2: 62 61 50;
+  --border: 117 113 94;
+  --fg: 248 248 242;
+  --muted: 165 161 140;
+  --accent: 253 151 31;
+  --accent-2: 166 226 46;
+  --success: 166 226 46;
+  --danger: 249 38 114;
+  --warning: 230 219 116;
+}
+
+[data-theme='forest'] {
+  color-scheme: dark;
+  --bg: 18 37 28;
+  --surface: 24 46 36;
+  --surface-2: 31 61 48;
+  --border: 42 74 58;
+  --fg: 214 232 217;
+  --muted: 143 185 154;
+  --accent: 52 211 153;
+  --accent-2: 134 239 172;
+  --success: 94 234 212;
+  --danger: 248 113 113;
+  --warning: 251 191 36;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: rgb(var(--bg));
+  color: rgb(var(--fg));
+  font-family: 'Segoe UI', Inter, system-ui, Ubuntu, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.selectable,
+.selectable * {
+  user-select: text;
+}
+
+/* Аккуратные скроллбары */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--muted) / 0.7);
+  background-clip: content-box;
+}
+
+/* Упрощённые анимации: настройка приложения и системный prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Полоса фокуса для доступности с клавиатуры */
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+.monaco-editor,
+.monaco-editor .overflow-guard {
+  border-radius: 0;
+}
+
+textarea,
+input {
+  user-select: text;
+}
+
+/* Точки останова и текущая строка отладчика в Monaco */
+.bp-glyph {
+  background: radial-gradient(circle at 55% 50%, #ef4444 0 5px, transparent 5.5px);
+  cursor: pointer;
+}
+.bp-line-deco {
+  color: #f87171 !important;
+}
+.debug-current-line {
+  background: rgb(var(--accent) / 0.16);
+  box-shadow: inset 2px 0 0 rgb(var(--accent));
+}
+.debug-current-glyph::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid rgb(var(--accent));
+}
+
+/* --- Пиксельный компаньон --- */
+
+/* Окно-оверлей (?overlay=1) должно быть полностью прозрачным. */
+html.overlay-window,
+html.overlay-window body,
+html.overlay-window #root {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Перетаскивание окна-оверлея за специальную ручку (Electron frameless window). */
+.app-drag {
+  -webkit-app-region: drag;
+}
+.app-no-drag,
+.app-no-drag * {
+  -webkit-app-region: no-drag;
+}
+
+.companion-avatar {
+  transition: transform 0.18s ease;
+}
+.companion-enter {
+  animation: companion-enter 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes companion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.companion-state-idle {
+  animation: companion-sway 3.6s ease-in-out infinite;
+}
+.companion-state-sleep {
+  filter: saturate(0.85) brightness(0.92);
+}
+.companion-state-thinking {
+  animation: companion-rock 1.1s ease-in-out infinite;
+}
+.companion-state-talking {
+  animation: companion-bob 0.55s ease-in-out infinite;
+}
+.companion-state-happy {
+  animation: companion-jump 0.6s ease-in-out infinite;
+}
+.companion-pop {
+  animation: companion-pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transform-origin: bottom right;
+}
+.companion-zzz {
+  animation: companion-zzz 2.4s ease-in-out infinite;
+}
+.companion-zzz-2 {
+  animation-delay: 0.5s;
+  font-size: 9px;
+}
+.companion-zzz-3 {
+  animation-delay: 1s;
+  font-size: 12px;
+}
+.companion-sparkle {
+  animation: companion-spin 1.6s linear infinite;
+}
+.companion-thought-dot {
+  animation: companion-dot 1.2s ease-in-out infinite;
+}
+.companion-thought-dot-2 {
+  animation-delay: 0.18s;
+}
+.companion-thought-dot-3 {
+  animation-delay: 0.36s;
+}
+.companion-dots {
+  animation: companion-dots 1.1s ease-in-out infinite;
+}
+.companion-caret {
+  opacity: 0.7;
+  animation: companion-caret 0.8s steps(2) infinite;
+}
+
+@keyframes companion-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) translateY(0);
+  }
+  50% {
+    transform: rotate(1.6deg) translateY(-2px);
+  }
+}
+@keyframes companion-rock {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes companion-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes companion-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-8px) scale(1.04);
+  }
+}
+@keyframes companion-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes companion-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -14px) scale(1.1);
+  }
+}
+@keyframes companion-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes companion-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@keyframes companion-dots {
+  0% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.2;
+  }
+}
+@keyframes companion-caret {
+  0% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.7;
+  }
+}

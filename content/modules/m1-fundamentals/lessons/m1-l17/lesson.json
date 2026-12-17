@@ -1,0 +1,216 @@
+{
+  "id": "m1-l17",
+  "moduleId": "m1",
+  "order": 17,
+  "title": "Константы: const и constexpr",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "В коде часто встречаются значения, которые не должны меняться: количество минут в часе, ставка налога, максимальное число попыток. Если записать их «магическими числами» прямо в выражениях, программа становится трудной для понимания и опасной при изменении. **Именованная константа** — это переменная, которой запрещено присваивать новое значение (глава 5 LearnCpp)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l17-const",
+      "title": "Переменная, доступная только для чтения",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    const int maxAttempts { 3 };\n    int usedAttempts { 2 };\n    std::cout << maxAttempts - usedAttempts << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ключевое слово **const** делает переменную неизменяемой после инициализации. Константу обязательно нужно инициализировать при объявлении — иначе компилятор выдаст ошибку. Любая попытка присвоить константе новое значение тоже становится ошибкой компиляции, что защищает код от случайных изменений."
+    },
+    {
+      "type": "code",
+      "id": "ex-l17-const-assign",
+      "title": "Присваивание константе — ошибка компиляции",
+      "expect": "compile-fail",
+      "expectError": "read-only",
+      "compileFailNote": "После инициализации константа maxAttempts доступна только для чтения: строка maxAttempts = 5; не компилируется.",
+      "code": "#include <iostream>\n\nint main()\n{\n    const int maxAttempts { 3 };\n    maxAttempts = 5;\n    std::cout << maxAttempts << '\\n';\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Особый вид констант — **constexpr** (константное выражение). Такая переменная вычисляется ещё на этапе компиляции, и её значение гарантированно известно компилятору. constexpr-переменные можно использовать там, где требуется константа времени компиляции, а также они дают компилятору больше возможностей для оптимизации. Простые арифметические выражения из constexpr-констант тоже вычисляются на этапе компиляции."
+    },
+    {
+      "type": "code",
+      "id": "ex-l17-constexpr",
+      "title": "Вычисление на этапе компиляции",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    constexpr int secondsPerMinute { 60 };\n    constexpr int minutesPerHour { 60 };\n    constexpr int secondsPerHour { secondsPerMinute * minutesPerHour };\n    std::cout << secondsPerHour << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "3600\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Как называть константы",
+      "markdown": "В C++ принято называть константы так, чтобы их происхождение было очевидно: заглавными буквами (MAX_ATTEMPTS) или с префиксом k (kMaxAttempts). Главное — придерживаться одного стиля во всём проекте."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "const и constexpr — не одно и то же",
+      "markdown": "const можно применить и к переменной, значение которой становится известно только при выполнении (например, const int limit { readFromInput() };). constexpr требует, чтобы значение было известно уже при компиляции. Если сомневаетесь — используйте constexpr для настоящих констант и const для значений, зависящих от времени выполнения."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 5.1 — Constant variables (named constants)",
+          "url": "https://www.learncpp.com/cpp-tutorial/constant-variables-named-constants/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 5.5 — Constant expressions",
+          "url": "https://www.learncpp.com/cpp-tutorial/constant-expressions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 5.6 — Constexpr variables",
+          "url": "https://www.learncpp.com/cpp-tutorial/constexpr-variables/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — constexpr specifier",
+          "url": "https://en.cppreference.com/w/cpp/language/constexpr"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.25: Prefer const or constexpr for immutable values",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es25-prefer-const-or-constexpr-for-immutable-values"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Можно ли изменить значение переменной const int limit { 10 }; после её инициализации?",
+      "options": [
+        "Да, обычным присваиванием",
+        "Нет, компилятор выдаст ошибку",
+        "Только внутри цикла"
+      ],
+      "correct": 1,
+      "explanation": "const запрещает присваивание после инициализации — это проверяется компилятором."
+    },
+    {
+      "id": "q2",
+      "question": "Чем constexpr отличается от const?",
+      "options": [
+        "constexpr требует, чтобы значение было известно на этапе компиляции",
+        "constexpr быстрее работает",
+        "Ничем, это синонимы"
+      ],
+      "correct": 0,
+      "explanation": "constexpr-переменная должна быть инициализирована константным выражением, а const может получить значение и во время выполнения."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l17-t1",
+      "title": "Часы и минуты с константой",
+      "statement": "Объявите const int minutesPerHour { 60 };. Прочитайте целое число минут и выведите две строки: количество полных часов и оставшиеся минуты. Используйте объявленную константу в вычислениях.",
+      "outputFormat": "Для 135:\n2\n15",
+      "hints": [
+        "Часы: totalMinutes / minutesPerHour.",
+        "Остаток: totalMinutes % minutesPerHour."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    const int minutesPerHour { 60 };\n    int totalMinutes { 0 };\n    std::cin >> totalMinutes;\n    (void)minutesPerHour;\n    std::cout << 0 << '\\n';\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    const int minutesPerHour { 60 };\n    int totalMinutes { 0 };\n    std::cin >> totalMinutes;\n    std::cout << totalMinutes / minutesPerHour << '\\n';\n    std::cout << totalMinutes % minutesPerHour << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "135\n",
+          "expectedStdout": "2\n15\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "59\n",
+          "expectedStdout": "0\n59\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "60\n",
+          "expectedStdout": "1\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "1440\n",
+          "expectedStdout": "24\n0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l17-t2",
+      "title": "Секунды в часы с constexpr",
+      "statement": "Объявите constexpr-константы secondsPerMinute (60), minutesPerHour (60) и secondsPerHour (их произведение). Прочитайте целое число часов и выведите количество секунд.",
+      "outputFormat": "Для 2:\n7200",
+      "hints": [
+        "secondsPerHour вычисляется как произведение двух constexpr-констант.",
+        "Ответ — hours * secondsPerHour."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    constexpr int secondsPerMinute { 60 };\n    constexpr int minutesPerHour { 60 };\n    constexpr int secondsPerHour { secondsPerMinute * minutesPerHour };\n    (void)secondsPerHour;\n    int hours { 0 };\n    std::cin >> hours;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    constexpr int secondsPerMinute { 60 };\n    constexpr int minutesPerHour { 60 };\n    constexpr int secondsPerHour { secondsPerMinute * minutesPerHour };\n    int hours { 0 };\n    std::cin >> hours;\n    std::cout << hours * secondsPerHour << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2\n",
+          "expectedStdout": "7200\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1\n",
+          "expectedStdout": "3600\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "24\n",
+          "expectedStdout": "86400\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l17-r1",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Прочитайте код и определите, что он выведет. В ответе укажите только число.",
+      "questionType": "output",
+      "code": "#include <iostream>\n\nint main()\n{\n    constexpr int width { 4 };\n    const int height { 3 };\n    std::cout << width * height << '\\n';\n    return 0;\n}\n",
+      "acceptedAnswers": [
+        "12"
+      ],
+      "explanation": "width и height — константы со значениями 4 и 3. Произведение 4 * 3 = 12 выводится в stdout."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:const",
+      "syntax:constexpr"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:star",
+      "syntax:slash",
+      "syntax:percent"
+    ],
+    "forbiddenTokens": []
+  }
+}

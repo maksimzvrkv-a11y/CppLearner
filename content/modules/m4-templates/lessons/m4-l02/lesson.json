@@ -1,0 +1,153 @@
+{
+  "id": "m4-l02",
+  "moduleId": "m4",
+  "order": 2,
+  "title": "Шаблоны классов и специализация",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Шаблоном может быть не только функция, но и **класс**. `template <typename T> class Box` описывает класс, в котором тип хранимого значения `T` выбирается при создании объекта: `Box<int>`, `Box<std::string>`. Параметр шаблона подставляется во все поля и методы, поэтому один шаблон даёт семейство типов."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-box",
+      "title": "Шаблон класса Box<T>",
+      "expect": "ok",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nclass Box\n{\npublic:\n    explicit Box(T value) : value_{ value } {}\n\n    T get() const { return value_; }\n\nprivate:\n    T value_;\n};\n\nint main()\n{\n    Box<int> number{ 42 };\n    Box<std::string> word{ \"привет\" };\n    std::cout << number.get() << '\\n';\n    std::cout << word.get() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "42\nпривет\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "У шаблона класса может быть несколько параметров: `template <typename First, typename Second> class Pair`. Класс-шаблон умеет иметь **собственные методы-шаблоны**, а методы большого класса часто выносят за определение — тогда перед определением повторяют `template <typename T>` и пишут `Box<T>::method`. Для конкретного типа можно задать **специализацию** — отдельную реализацию, которая заменяет общий шаблон, если тип попадает под условие."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-pair",
+      "title": "Шаблон класса с двумя параметрами и специализация",
+      "expect": "ok",
+      "code": "#include <iostream>\n\ntemplate <typename A, typename B>\nclass Pair\n{\npublic:\n    Pair(A first, B second) : first_{ first }, second_{ second } {}\n\n    A first() const { return first_; }\n    B second() const { return second_; }\n\nprivate:\n    A first_;\n    B second_;\n};\n\ntemplate <>\nclass Pair<bool, bool>\n{\npublic:\n    Pair(bool first, bool second) : both_{ first && second } {}\n\n    bool both() const { return both_; }\n\nprivate:\n    bool both_;\n};\n\nint main()\n{\n    Pair<int, std::string> item{ 1, \"один\" };\n    std::cout << item.first() << ' ' << item.second() << '\\n';\n    Pair<bool, bool> flags{ true, false };\n    std::cout << flags.both() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 один\n0\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Специализацию `Pair<bool, bool>` применяйте, только когда общий шаблон нельзя исправить условием внутри. Это особый инструмент: её легко забыть и потом удивляться разному поведению типов. Для разветвления по типу на этапе компиляции в C++20 есть concepts (следующий урок).",
+      "title": "Специализация — крайняя мера"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.13 — Class templates",
+          "url": "https://www.learncpp.com/cpp-tutorial/class-templates/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.14 — Class template argument deduction (CTAD) and deduction guides",
+          "url": "https://www.learncpp.com/cpp-tutorial/class-template-argument-deduction-ctad-and-deduction-guides/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Class template",
+          "url": "https://en.cppreference.com/w/cpp/language/class_template"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Explicit specialization",
+          "url": "https://en.cppreference.com/w/cpp/language/template_specialization"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — T.1: Use templates to raise the level of abstraction of code",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#t-1"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что описывает `template <typename T> class Box`?",
+      "options": [
+        "Семейство классов, в котором T подставляется при создании объекта",
+        "Один конкретный класс без параметров",
+        "Функцию, возвращающую int"
+      ],
+      "correct": 0,
+      "explanation": "Параметр T заменяется фактическим типом в момент создания Box<int> или Box<std::string>."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем нужна явная специализация `template <> class Pair<bool, bool>`?",
+      "options": [
+        "Чтобы задать особую реализацию для конкретного набора типов",
+        "Чтобы запретить использование класса",
+        "Чтобы класс работал быстрее в release"
+      ],
+      "correct": 0,
+      "explanation": "Специализация подменяет общий шаблон для указанного типа, давая иную реализацию."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l02-t1",
+      "title": "Шаблон класса Triple",
+      "statement": "Напишите шаблон класса `Triple<T>` с тремя полями типа `T`, конструктором и методом `sum()`, возвращающим сумму трёх значений. main создаёт `Triple<int>` и `Triple<double>`, выводит их суммы.",
+      "outputFormat": "Две строки: сумма для int, затем сумма для double.",
+      "hints": [
+        "Поля объявите как `T a_, b_, c_;` и инициализируйте в списке инициализации конструктора.",
+        "`sum()` возвращает `a_ + b_ + c_`."
+      ],
+      "starter": "#include <iostream>\n\ntemplate <typename T>\nclass Triple\n{\npublic:\n    Triple(T a, T b, T c) : a_{ a }, b_{ b }, c_{ c } {}\n\n    T sum() const { return a_; }\n\nprivate:\n    T a_, b_, c_;\n};\n\nint main()\n{\n    Triple<int> ints{ 1, 2, 3 };\n    Triple<double> doubles{ 0.5, 1.5, 2.0 };\n    std::cout << ints.sum() << '\\n';\n    std::cout << doubles.sum() << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\ntemplate <typename T>\nclass Triple\n{\npublic:\n    Triple(T a, T b, T c) : a_{ a }, b_{ b }, c_{ c } {}\n\n    T sum() const { return a_ + b_ + c_; }\n\nprivate:\n    T a_, b_, c_;\n};\n\nint main()\n{\n    Triple<int> ints{ 1, 2, 3 };\n    Triple<double> doubles{ 0.5, 1.5, 2.0 };\n    std::cout << ints.sum() << '\\n';\n    std::cout << doubles.sum() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "6\n4\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "6\n4\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "",
+          "expectedStdout": "6\n4\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l02-t2",
+      "kind": "code-reading",
+      "title": "Что выведет шаблон класса?",
+      "statement": "Определите, что выведет программа, не запуская компилятор.",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nclass Counter\n{\npublic:\n    void add(T value) { total_ = total_ + value; }\n    T value() const { return total_; }\n\nprivate:\n    T total_{};\n};\n\nint main()\n{\n    Counter<int> intCounter;\n    Counter<double> doubleCounter;\n    intCounter.add(2);\n    intCounter.add(3);\n    doubleCounter.add(1.5);\n    std::cout << intCounter.value() << ' ' << doubleCounter.value() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "5 1.5"
+      ],
+      "explanation": "intCounter накапливает 2 + 3 = 5, doubleCounter получает 1.5. Вывод: «5 1.5»."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:template-specialization"
+    ],
+    "requiredConcepts": [
+      "syntax:template",
+      "syntax:typename",
+      "header:string"
+    ],
+    "forbiddenTokens": []
+  }
+}

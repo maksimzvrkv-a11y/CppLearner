@@ -1,0 +1,166 @@
+{
+  "id": "m4-l09",
+  "moduleId": "m4",
+  "order": 9,
+  "title": "Исключения: throw, try/catch и RAII",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Исключение** — это способ сообщить об ошибке, которую нельзя молча проигнорировать. Функция, обнаружившая проблему, **бросает** исключение оператором `throw` (например, `throw std::runtime_error(\"плохие данные\");`), а вызывающий код **ловит** его блоком `try { ... } catch (const std::exception& e) { ... }`. Если исключение не поймано, программа завершается."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-throw",
+      "title": "Бросок и перехват исключения",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nint divide(int a, int b)\n{\n    if (b == 0) {\n        throw std::runtime_error(\"деление на ноль\");\n    }\n    return a / b;\n}\n\nint main()\n{\n    try {\n        std::cout << divide(10, 2) << '\\n';\n        std::cout << divide(10, 0) << '\\n';\n    } catch (const std::exception& error) {\n        std::cout << \"ошибка: \" << error.what() << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\nошибка: деление на ноль\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Стандартные исключения живут в заголовке `<stdexcept>` и наследуются от `std::exception`: `std::runtime_error`, `std::invalid_argument`, `std::out_of_range`, `std::logic_error`. Ловите по ссылке `const std::exception&` — так работает полиморфизм и метод `what()` возвращает описание. Порядок `catch`-блоков важен: сначала более конкретные типы, потом общий. RAII гарантирует, что при раскрутке стека деструкторы локальных объектов будут вызваны, поэтому исключения безопасны для управления ресурсами."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-raii",
+      "title": "Исключение и RAII: деструктор срабатывает",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nclass Guard\n{\npublic:\n    explicit Guard(const char* name) : name_{ name } {}\n    ~Guard() { std::cout << \"уничтожен \" << name_ << '\\n'; }\nprivate:\n    const char* name_;\n};\n\nvoid risky(bool fail)\n{\n    Guard guard{ \"в risky\" };\n    if (fail) {\n        throw std::runtime_error(\"сбой\");\n    }\n}\n\nint main()\n{\n    try {\n        risky(true);\n    } catch (const std::exception&) {\n        std::cout << \"поймано\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "уничтожен в risky\nпоймано\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Не используйте исключения как обычный поток управления в горячих циклах. Они дороги по времени и затрудняют чтение. Для «ожидаемой» ошибки (например, отсутствие ключа в словаре) обычно возвращают bool/optional, а исключение бросают, когда нарушено условие или продолжать невозможно. Действующий код должен быть exception-safe.",
+      "title": "Исключения — для исключительных ситуаций"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 27.2 — Basic exception handling",
+          "url": "https://www.learncpp.com/cpp-tutorial/basic-exception-handling/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 27.3 — Exceptions, functions, and stack unwinding",
+          "url": "https://www.learncpp.com/cpp-tutorial/exceptions-functions-and-stack-unwinding/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::exception",
+          "url": "https://en.cppreference.com/w/cpp/error/exception"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Standard library header <stdexcept>",
+          "url": "https://en.cppreference.com/w/cpp/header/stdexcept"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — E.30: Don’t use exception specifications",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#e-throw"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какой тип исключения стандартный класс <stdexcept> предлагает для ошибки времени выполнения?",
+      "options": [
+        "std::runtime_error",
+        "std::string",
+        "int"
+      ],
+      "correct": 0,
+      "explanation": "std::runtime_error — стандартное исключение для ошибок, обнаруженных во время выполнения."
+    },
+    {
+      "id": "q2",
+      "question": "Что произойдёт с локальным RAII-объектом в функции, когда из неё вылетает исключение?",
+      "options": [
+        "Его деструктор будет вызван при раскрутке стека",
+        "Объект останется жить в куче",
+        "Компилятор не скомпилирует код"
+      ],
+      "correct": 0,
+      "explanation": "При раскрутке стека (stack unwinding) вызываются деструкторы всех локальных объектов."
+    },
+    {
+      "id": "q3",
+      "question": "Почему catch пишут по ссылке `const std::exception&`?",
+      "options": [
+        "Чтобы поймать производные исключения и избежать копирования-срезки",
+        "Чтобы изменить исключение",
+        "Чтобы ускорить компиляцию"
+      ],
+      "correct": 0,
+      "explanation": "Ссылка на базовый класс ловит все производные типы и вызывает переопределённый what() без копирования."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l09-t1",
+      "title": "Проверка возраста",
+      "statement": "Напишите функцию `checkAge(int age)`, которая бросает `std::invalid_argument(\"возраст отрицателен\")`, если возраст < 0. В main прочитайте возраст, оберните вызов в try/catch и выведите либо `возраст: N`, либо `ошибка: <текст>`.",
+      "outputFormat": "Либо `возраст: N`, либо `ошибка: возраст отрицателен`.",
+      "hints": [
+        "`if (age < 0) throw std::invalid_argument(\"возраст отрицателен\");`",
+        "Ловите `const std::exception& error` и выводите `error.what()`."
+      ],
+      "starter": "#include <iostream>\n#include <stdexcept>\n\nvoid checkAge(int age)\n{\n    (void)age;\n}\n\nint main()\n{\n    int age { 0 };\n    std::cin >> age;\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <stdexcept>\n\nvoid checkAge(int age)\n{\n    if (age < 0) {\n        throw std::invalid_argument(\"возраст отрицателен\");\n    }\n}\n\nint main()\n{\n    int age { 0 };\n    std::cin >> age;\n    try {\n        checkAge(age);\n        std::cout << \"возраст: \" << age << '\\n';\n    } catch (const std::exception& error) {\n        std::cout << \"ошибка: \" << error.what() << '\\n';\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "25\n",
+          "expectedStdout": "возраст: 25\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-3\n",
+          "expectedStdout": "ошибка: возраст отрицателен\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "возраст: 0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l09-t2",
+      "kind": "code-reading",
+      "title": "Порядок сообщений при исключении",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nvoid inner()\n{\n    std::cout << \"start\\n\";\n    throw std::runtime_error(\"бум\");\n}\n\nint main()\n{\n    try {\n        inner();\n        std::cout << \"не напечатается\\n\";\n    } catch (const std::exception& error) {\n        std::cout << \"catch: \" << error.what() << '\\n';\n    }\n    std::cout << \"finish\\n\";\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "start\ncatch: бум\nfinish"
+      ],
+      "explanation": "inner() печатает start, затем бросает исключение; строка после throw не выполняется; catch печатает «catch: бум», после блока try/catch выполняется finish."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:throw",
+      "syntax:try-catch",
+      "header:stdexcept",
+      "syntax:std-exception"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:class"
+    ],
+    "forbiddenTokens": []
+  }
+}

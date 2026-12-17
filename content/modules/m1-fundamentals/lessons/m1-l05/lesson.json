@@ -1,0 +1,187 @@
+{
+  "id": "m1-l05",
+  "moduleId": "m1",
+  "order": 5,
+  "title": "Неинициализированные переменные и неопределённое поведение",
+  "estMinutes": 20,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Что произойдёт, если объявить переменную и не дать ей значения? `int apples;` создаёт объект, но в его ячейке памяти лежит «мусор» — то, что осталось от предыдущих программ. Программа, которая читает такую переменную, формально **скомпилируется**, но её поведение предсказать невозможно. Стандарт C++ называет это **неопределённым поведением** (undefined behavior, UB)."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Пример опасного кода (не запускайте его в своих решениях): `int apples; std::cout << apples << '\\n';`. Компилятор не обязан выдавать предупреждение, а программа может вывести любое число, упасть или вести себя по-разному при каждом запуске. Именно поэтому неинициализированные переменные — одна из главных ловушек C++."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-init-zero",
+      "title": "Безопасная инициализация нулём",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int apples {};\n    std::cin >> apples;\n    std::cout << apples << '\\n';\n    return 0;\n}\n",
+      "stdin": "5\n",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Решение простое: **всегда инициализируйте переменную при объявлении**. Если значение известно сразу — `int score { 10 };`. Если значение придёт позже — начните с нуля: `int score {};` или `int score { 0 };`. Пустые фигурные скобки `{}` выполняют инициализацию значением и для `int` дают ноль."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-zero-default",
+      "title": "Инициализация значением даёт ноль",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int sum {};\n    int count {};\n    std::cout << sum << ' ' << count << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "0 0\n"
+    },
+    {
+      "type": "callout",
+      "variant": "danger",
+      "title": "Что такое неопределённое поведение (UB)",
+      "markdown": "UB — ситуация, для которой стандарт C++ не определяет результат выполнения. Компилятор вправе предполагать, что UB не встречается, и оптимизировать код непредсказуемым образом. Чтение неинициализированной переменной, деление на ноль, выход за границы массива — всё это UB."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-redeclaration",
+      "title": "Повторное объявление в той же области видимости",
+      "expect": "compile-fail",
+      "compileFailNote": "В одной области видимости нельзя объявить две переменные с одним именем — компилятор сообщает о повторном объявлении.",
+      "expectError": "redeclaration of",
+      "code": "#include <iostream>\n\nint main()\n{\n    int total { 0 };\n    int total { 1 };\n    std::cout << total << '\\n';\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ещё одна связанная ошибка — попытка объявить одну и ту же переменную дважды в одном блоке. Каждое имя должно объявляться один раз; если нужно новое значение — используйте присваивание без слова `int`: `total = 1;`."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.6 — Uninitialized variables and undefined behavior",
+          "url": "https://www.learncpp.com/cpp-tutorial/uninitialized-variables-and-undefined-behavior/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Undefined behavior",
+          "url": "https://en.cppreference.com/w/cpp/language/ub"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Initialization",
+          "url": "https://en.cppreference.com/w/cpp/language/initialization"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es20-always-initialize-an-object"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.22: Don't declare a variable until you have a value to initialize it with",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es22-dont-declare-a-variable-until-you-have-a-value-to-initialize-it-with"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что такое неопределённое поведение (UB)?",
+      "options": [
+        "Ситуация, для которой стандарт не определяет поведение программы",
+        "Ошибка компиляции",
+        "Предупреждение компилятора, которое можно игнорировать"
+      ],
+      "correct": 0,
+      "explanation": "При UB стандарт не даёт никаких гарантий: программа может вывести что угодно, упасть или работать «случайно правильно»."
+    },
+    {
+      "id": "q2",
+      "question": "Что содержит локальная переменная после объявления `int x;` без инициализации?",
+      "options": [
+        "Ноль",
+        "Неопределённое значение («мусор»)",
+        "Пустую строку"
+      ],
+      "correct": 1,
+      "explanation": "Локальная переменная без инициализации содержит неопределённое значение. Чтение её — UB. Используйте `int x {};`."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l05-t1",
+      "title": "Три числа в обратном порядке",
+      "statement": "Объявите три целочисленные переменные, инициализированные пустыми фигурными скобками (`{}`). Прочитайте в них три целых числа и выведите их в обратном порядке — каждое на отдельной строке.",
+      "outputFormat": "Три строки: третье, второе и первое введённые числа.",
+      "hints": [
+        "`int first {}; int second {}; int third {};`",
+        "Чтение: `std::cin >> first >> second >> third;`"
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте три числа и выведите их в обратном порядке\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int first {};\n    int second {};\n    int third {};\n    std::cin >> first >> second >> third;\n    std::cout << third << '\\n';\n    std::cout << second << '\\n';\n    std::cout << first << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1 2 3\n",
+          "expectedStdout": "3\n2\n1\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "10 20 30\n",
+          "expectedStdout": "30\n20\n10\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "7 0 7\n",
+          "expectedStdout": "7\n0\n7\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l05-t2",
+      "title": "Инициализация по умолчанию",
+      "statement": "Объявите `int left {};` и `int right { 10 };`. Прочитайте одно число в `left`. Выведите `left`, затем `right` — каждое на отдельной строке.",
+      "outputFormat": "Две строки: введённое число, затем 10.",
+      "hints": [
+        "Переменная `right` уже инициализирована числом 10 и из ввода не читается."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте число в left и выведите left и right\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int left {};\n    int right { 10 };\n    std::cin >> left;\n    std::cout << left << '\\n';\n    std::cout << right << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4\n",
+          "expectedStdout": "4\n10\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n10\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-3\n",
+          "expectedStdout": "-3\n10\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:assignment"
+    ],
+    "forbiddenTokens": []
+  }
+}

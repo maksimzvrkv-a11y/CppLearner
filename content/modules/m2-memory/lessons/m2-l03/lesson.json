@@ -1,0 +1,159 @@
+{
+  "id": "m2-l03",
+  "moduleId": "m2",
+  "order": 3,
+  "title": "Указатели, nullptr и адреса",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Указатель** хранит адрес объекта в памяти. Оператор взятия адреса `&value` возвращает адрес переменной, а тип-указатель записывается со звёздочкой: `int* p = &value;`. Разыменование `*p` даёт доступ к объекту по адресу: чтение `*p` и запись `*p = 20;` работают с исходной переменной."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-address",
+      "title": "Адрес и разыменование указателя",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int value { 10 };\n    int* p = &value;\n    *p = 20;\n    std::cout << value << ' ' << *p << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "20 20\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Указатель — самостоятельный объект, который может быть пустым. Для пустого указателя используется литерал **nullptr** (C++11): он не указывает ни на один объект. Перед разыменованием указатель проверяют на `nullptr`, а неинициализированных указателей в коде быть не должно."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-null",
+      "title": "Проверка указателя и nullptr",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int value { 5 };\n    int* p = &value;\n    int* empty = nullptr;\n    if (p != nullptr) {\n        std::cout << *p << '\\n';\n    }\n    if (empty == nullptr) {\n        std::cout << \"пустой указатель\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\nпустой указатель\n"
+    },
+    {
+      "type": "callout",
+      "variant": "danger",
+      "markdown": "Указатель не продлевает жизнь объекта. Если объект уничтожен или память освобождена, старый адрес в указателе становится **висячим** (dangling), и разыменование приводит к неопределённому поведению. После освобождения обнуляйте указатель (`p = nullptr;`) и не возвращайте адрес локальной переменной.",
+      "title": "Висячий указатель"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.7 — Introduction to pointers",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-pointers/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.8 — Null pointers",
+          "url": "https://www.learncpp.com/cpp-tutorial/null-pointers/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.9 — Pointers and const",
+          "url": "https://www.learncpp.com/cpp-tutorial/pointers-and-const/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Pointer declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/pointer"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — nullptr",
+          "url": "https://en.cppreference.com/w/cpp/language/nullptr"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.65: Don't dereference an invalid pointer",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-deref"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает оператор `&` в выражении `int* p = &value;`?",
+      "options": [
+        "Разыменовывает указатель",
+        "Берёт адрес переменной value",
+        "Умножает значение на 2"
+      ],
+      "correct": 1,
+      "explanation": "Унарный оператор & возвращает адрес объекта, который затем сохраняется в указателе p."
+    },
+    {
+      "id": "q2",
+      "question": "Чем безопасно инициализировать указатель, который пока никуда не указывает?",
+      "options": [
+        "Ничем: оставить неинициализированным",
+        "Литералом `nullptr`",
+        "Числом 1"
+      ],
+      "correct": 1,
+      "explanation": "nullptr — корректный пустой указатель; неинициализированный указатель содержит мусорный адрес, и его разыменование является UB."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l03-t1",
+      "title": "Увеличить через указатель",
+      "statement": "Напишите функцию `void increase(int* value, int delta)`, которая добавляет delta к числу по адресу value. Прочитайте число и delta в main, вызовите функцию и выведите изменённое число.",
+      "outputFormat": "Одна строка — изменённое число.",
+      "hints": [
+        "Проверьте `if (value != nullptr)`, затем измените `*value = *value + delta;`.",
+        "Передавайте адрес из main: `increase(&number, delta);`."
+      ],
+      "starter": "#include <iostream>\n\nvoid increase(int* value, int delta)\n{\n    (void)value;\n    (void)delta;\n}\n\nint main()\n{\n    int number { 0 };\n    int delta { 0 };\n    std::cin >> number >> delta;\n    increase(&number, delta);\n    std::cout << number << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nvoid increase(int* value, int delta)\n{\n    if (value != nullptr) {\n        *value = *value + delta;\n    }\n}\n\nint main()\n{\n    int number { 0 };\n    int delta { 0 };\n    std::cin >> number >> delta;\n    increase(&number, delta);\n    std::cout << number << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "10 5\n",
+          "expectedStdout": "15\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-3 8\n",
+          "expectedStdout": "5\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l03-t2",
+      "kind": "code-reading",
+      "title": "Два указателя",
+      "statement": "Определите, что выведет программа, не запуская компилятор.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int a { 4 };\n    int b { 7 };\n    int* p = &a;\n    *p = *p + b;\n    p = &b;\n    *p = 1;\n    std::cout << a << ' ' << b << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "11 1"
+      ],
+      "explanation": "Сначала p указывает на a: *p = 4 + 7 = 11, поэтому a = 11. Затем p перенаправляется на b: *p = 1, b = 1. Вывод: 11 1."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:pointer-decl",
+      "syntax:nullptr"
+    ],
+    "requiredConcepts": [
+      "syntax:reference",
+      "syntax:if",
+      "syntax:assignment"
+    ],
+    "forbiddenTokens": []
+  }
+}

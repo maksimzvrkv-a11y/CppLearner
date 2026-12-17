@@ -1,0 +1,238 @@
+{
+  "id": "m1-l09",
+  "moduleId": "m1",
+  "order": 9,
+  "title": "Первая программа целиком: мини-калькулятор",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Мы прошли путь от пустого файла до полноценной программы: разобрались с компиляцией и линковкой, переменными и инициализацией, вводом-выводом, приоритетом операций. Теперь соберём всё вместе в одной программе, как в уроке LearnCpp «Developing your first program»."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-double",
+      "title": "Полная программа: удвоение числа",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << \"Введите целое число: \";\n    int number {};\n    std::cin >> number;\n    std::cout << \"Удвоенное число: \" << number * 2 << '\\n';\n    return 0;\n}\n",
+      "stdin": "21\n",
+      "expectedStdout": "Введите целое число: Удвоенное число: 42\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Обратите внимание на детали: программа выводит приглашение, затем читает число, затем печатает результат. При автоматической проверке учитывается **каждый символ** вывода, поэтому приглашения и подписи должны точно соответствовать условию задачи. Если в условии сказано «выведите два числа, каждое на новой строке» — не добавляйте лишних слов."
+    },
+    {
+      "type": "code",
+      "id": "ex-l09-seconds",
+      "title": "Перевод секунд в часы, минуты и секунды",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int totalSeconds { 0 };\n    std::cin >> totalSeconds;\n    int hours { totalSeconds / 3600 };\n    int minutes { totalSeconds % 3600 / 60 };\n    int seconds { totalSeconds % 60 };\n    std::cout << hours << '\\n';\n    std::cout << minutes << '\\n';\n    std::cout << seconds << '\\n';\n    return 0;\n}\n",
+      "stdin": "3725\n",
+      "expectedStdout": "1\n2\n5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "В этом примере деление и остаток работают вместе: `totalSeconds / 3600` даёт целые часы, остаток `totalSeconds % 3600` — секунды, оставшиеся после вычитания часов. Затем остаток делится на 60 — получаются минуты. Такая связка `/` и `%` — базовый приём работы с целыми числами."
+    },
+    {
+      "type": "callout",
+      "variant": "success",
+      "title": "Чек-лист перед сдачей задачи",
+      "markdown": "1. Программа компилируется без предупреждений. 2. Все переменные инициализированы. 3. Формат вывода совпадает с условием до символа. 4. Проверены граничные случаи: ноль, единица, большие числа. 5. Нет лишних подписей и пустых строк."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Дальше",
+      "markdown": "В следующих уроках модуля мы изучим функции, локальные области видимости, отладку, фундаментальные типы, ветвления и циклы, а затем соберём итоговый многофайловый проект. А пока закрепите материал тремя задачами этого урока — они проверяются настоящим компилятором на открытых и скрытых тестах."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.11 — Developing your first program",
+          "url": "https://www.learncpp.com/cpp-tutorial/developing-your-first-program/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.10 — Introduction to expressions",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-expressions/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Statements",
+          "url": "https://en.cppreference.com/w/cpp/language/statements"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Arithmetic operators",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_arithmetic"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — P.1: Express ideas directly in code",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#p1-express-ideas-directly-in-code"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какое значение выведет программа из примера «Перевод секунд» при вводе 3725 (три строки)?",
+      "options": [
+        "1, 2, 5",
+        "1, 12, 5",
+        "0, 62, 5"
+      ],
+      "correct": 0,
+      "explanation": "3725 / 3600 = 1 час; 3725 % 3600 = 125 секунд; 125 / 60 = 2 минуты; 3725 % 60 = 5 секунд."
+    },
+    {
+      "id": "q2",
+      "question": "Почему важно инициализировать переменные до чтения в них?",
+      "options": [
+        "Чтобы компилятор быстрее собирал программу",
+        "Чтобы избежать неопределённого поведения, если ввод не удался или значение используется до присваивания",
+        "Это требование синтаксиса C++"
+      ],
+      "correct": 1,
+      "explanation": "Инициализация защищает от чтения неопределённого значения — источника UB. Правило ES.20."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l09-t1",
+      "title": "Конвертер секунд",
+      "statement": "Прочитайте неотрицательное целое число — количество секунд `totalSeconds`. Выведите три строки: количество полных часов, полных минут и оставшихся секунд.",
+      "outputFormat": "Для 3725:\n1\n2\n5",
+      "hints": [
+        "Часы: `totalSeconds / 3600`.",
+        "Минуты: `totalSeconds % 3600 / 60`.",
+        "Секунды: `totalSeconds % 60`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Переведите секунды в часы, минуты и секунды\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int totalSeconds { 0 };\n    std::cin >> totalSeconds;\n    int hours { totalSeconds / 3600 };\n    int minutes { totalSeconds % 3600 / 60 };\n    int seconds { totalSeconds % 60 };\n    std::cout << hours << '\\n';\n    std::cout << minutes << '\\n';\n    std::cout << seconds << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3725\n",
+          "expectedStdout": "1\n2\n5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n0\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "59\n",
+          "expectedStdout": "0\n0\n59\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "3600\n",
+          "expectedStdout": "1\n0\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t5",
+          "stdin": "86399\n",
+          "expectedStdout": "23\n59\n59\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l09-t2",
+      "title": "Средний балл",
+      "statement": "Прочитайте три целых числа — оценки. Выведите две строки: их сумму и целую часть от деления суммы на 3.",
+      "outputFormat": "Для 4 5 6:\n15\n5",
+      "hints": [
+        "Сохраните сумму в отдельную переменную, чтобы не повторять выражение.",
+        "Среднее: `sum / 3`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте три оценки и выведите сумму и среднее\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int first { 0 };\n    int second { 0 };\n    int third { 0 };\n    std::cin >> first >> second >> third;\n    int sum { first + second + third };\n    std::cout << sum << '\\n';\n    std::cout << sum / 3 << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4 5 6\n",
+          "expectedStdout": "15\n5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "3 4 4\n",
+          "expectedStdout": "11\n3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 0 0\n",
+          "expectedStdout": "0\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "10 9 8\n",
+          "expectedStdout": "27\n9\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l09-t3",
+      "title": "Прямоугольник",
+      "statement": "Прочитайте два положительных целых числа — ширину `width` и высоту `height`. Выведите две строки: площадь (`width * height`) и периметр (`2 * (width + height)`).",
+      "outputFormat": "Для 3 4:\n12\n14",
+      "hints": [
+        "Периметр требует скобок: `2 * (width + height)`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте width и height и выведите площадь и периметр\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    std::cin >> width >> height;\n    std::cout << width * height << '\\n';\n    std::cout << 2 * (width + height) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4\n",
+          "expectedStdout": "12\n14\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1 1\n",
+          "expectedStdout": "1\n4\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 7\n",
+          "expectedStdout": "70\n34\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:assignment",
+      "syntax:plus",
+      "syntax:minus",
+      "syntax:star",
+      "syntax:slash",
+      "syntax:percent"
+    ],
+    "forbiddenTokens": []
+  }
+}

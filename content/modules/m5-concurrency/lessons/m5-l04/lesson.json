@@ -1,0 +1,167 @@
+{
+  "id": "m5-l04",
+  "moduleId": "m5",
+  "order": 4,
+  "title": "condition_variable и потокобезопасная очередь",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Постоянно проверять флаг в цикле («занято ли сообщение?») — это **busy-wait**, который впустую жрёт процессор. **std::condition_variable** (заголовок `<condition_variable>`) позволяет потоку *уснуть* до уведомления: он ждёт на объекте `cv` с захваченным `std::unique_lock`, а другой поток будит его методом `notify_one()` или `notify_all()`. Условие проверяют в предикате `cv.wait(lock, [&]{...})` — он защищает от «ложных пробуждений»."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-cv",
+      "title": "Продюсер и консьюмер с condition_variable",
+      "expect": "ok",
+      "code": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <queue>\n\nint main()\n{\n    std::mutex m;\n    std::condition_variable cv;\n    std::queue<int> items;\n    bool done { false };\n\n    auto producer = [&]() {\n        for (int i { 1 }; i <= 3; ++i) {\n            {\n                std::scoped_lock lock(m);\n                items.push(i);\n            }\n            cv.notify_one();\n        }\n        {\n            std::scoped_lock lock(m);\n            done = true;\n        }\n        cv.notify_one();\n    };\n\n    auto consumer = [&]() {\n        for (;;) {\n            std::unique_lock<std::mutex> lock(m);\n            cv.wait(lock, [&]() { return !items.empty() || done; });\n            if (items.empty() && done) {\n                return;\n            }\n            int value = items.front();\n            items.pop();\n            lock.unlock();\n            std::cout << value << ' ';\n        }\n    };\n\n    std::thread worker(producer);\n    consumer();\n    worker.join();\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 2 3\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`std::queue` (заголовок `<queue>`) — контейнер-очередь с `push`, `pop`, `front`, `empty`. Как и любой контейнер, он сам не потокобезопасен: доступ к нему из нескольких потоков нужно защищать мьютексом. Классический паттерн — обернуть очередь, мьютекс и condition_variable в один класс **потокобезопасной очереди**, у которого `push` уведомляет ждущий поток, а `pop` ждёт, пока не появится элемент."
+    },
+    {
+      "type": "code",
+      "id": "ex-l04-queue",
+      "title": "Очередь задач: push и pop",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <queue>\n\nint main()\n{\n    std::queue<int> tasks;\n    tasks.push(10);\n    tasks.push(20);\n    tasks.push(30);\n    std::cout << tasks.size() << '\\n';\n    while (!tasks.empty()) {\n        std::cout << tasks.front() << ' ';\n        tasks.pop();\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "3\n10 20 30 \n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "`notify_one()` можно вызывать без захваченного мьютекса (обычно так и делают, после снятия `scoped_lock`), чтобы разбудить ожидающий поток. Всегда проверяйте условие в предикате `wait` в цикле: возможны «ложные пробуждения» (spurious wakeups).",
+      "title": "Уведомляйте под или после мьютекса, но не с ним"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::condition_variable",
+          "url": "https://en.cppreference.com/w/cpp/thread/condition_variable"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::queue",
+          "url": "https://en.cppreference.com/w/cpp/container/queue"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::condition_variable::wait",
+          "url": "https://en.cppreference.com/w/cpp/thread/condition_variable/wait"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.42: Don’t wait without a condition",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-cv"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Для чего нужен std::condition_variable?",
+      "options": [
+        "Чтобы поток спал до уведомления об изменении условия, а не крутил busy-wait",
+        "Чтобы ускорить очередь",
+        "Чтобы блокировать другой поток навсегда"
+      ],
+      "correct": 0,
+      "explanation": "cv позволяет уснуть и проснуться по notify, избавляясь от пустой проверки в цикле."
+    },
+    {
+      "id": "q2",
+      "question": "Почему условие в cv.wait(lock, predicate) передают предикатом?",
+      "options": [
+        "Чтобы защититься от ложных пробуждений — условие перепроверяется",
+        "Чтобы ускорить ожидание",
+        "Предикат обязателен по синтаксису"
+      ],
+      "correct": 0,
+      "explanation": "Предикат реализует цикл «пока условие не выполнено — ждать», защищая от spurious wakeups."
+    },
+    {
+      "id": "q3",
+      "question": "Какое требование у очереди std::queue при работе из нескольких потоков?",
+      "options": [
+        "Доступ к ней нужно защищать мьютексом",
+        "Она уже потокобезопасна",
+        "Она работает только в одном потоке"
+      ],
+      "correct": 0,
+      "explanation": "std::queue не является потокобезопасным; внешняя синхронизация обязательна."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l04-t1",
+      "title": "Потокобезопасная обработка очереди",
+      "statement": "Прочитайте N и N чисел. Продюсер (в основном потоке) кладёт все числа в `std::queue<int>`, а отдельный поток (консьюмер) ждёт элементы через `std::condition_variable` и суммирует их. После завершения выведите сумму.",
+      "outputFormat": "Одно число — сумма всех введённых чисел.",
+      "hints": [
+        "Держите мьютекс и `done`-флаг вместе с очередью.",
+        "В консьюмере: `cv.wait(lock, [&]() { return !items.empty() || done; });`"
+      ],
+      "starter": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <queue>\n#include <thread>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int sum { 0 };\n    std::cout << sum * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <condition_variable>\n#include <iostream>\n#include <mutex>\n#include <queue>\n#include <thread>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::mutex m;\n    std::condition_variable cv;\n    std::queue<int> items;\n    bool done { false };\n    int sum { 0 };\n\n    auto consumer = [&]() {\n        for (;;) {\n            std::unique_lock<std::mutex> lock(m);\n            cv.wait(lock, [&]() { return !items.empty() || done; });\n            if (items.empty() && done) {\n                return;\n            }\n            sum = sum + items.front();\n            items.pop();\n        }\n    };\n\n    std::thread worker(consumer);\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        {\n            std::scoped_lock lock(m);\n            items.push(value);\n        }\n        cv.notify_one();\n    }\n    {\n        std::scoped_lock lock(m);\n        done = true;\n    }\n    cv.notify_one();\n    worker.join();\n\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 1 2 3\n",
+          "expectedStdout": "6\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "4 10 -5 2 3\n",
+          "expectedStdout": "10\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l04-t2",
+      "kind": "code-reading",
+      "title": "Очередь FIFO",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <queue>\n\nint main()\n{\n    std::queue<int> q;\n    q.push(3);\n    q.push(1);\n    q.pop();\n    q.push(4);\n    std::cout << q.front() << ' ' << q.size() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "1 2"
+      ],
+      "explanation": "Очередь FIFO: после push(3), push(1) и pop() осталась [1]; затем push(4) → [1,4]. front = 1, size = 2."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:condition_variable",
+      "header:queue",
+      "syntax:std-condition-variable",
+      "syntax:std-queue"
+    ],
+    "requiredConcepts": [
+      "header:thread",
+      "syntax:lambda",
+      "header:mutex"
+    ],
+    "forbiddenTokens": []
+  }
+}

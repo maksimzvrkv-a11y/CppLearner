@@ -1,0 +1,261 @@
+{
+  "id": "m1-l20",
+  "moduleId": "m1",
+  "order": 20,
+  "title": "Итоговый проект Модуля 1: многофайловый калькулятор бюджета",
+  "estMinutes": 60,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Мы прошли весь фундамент: компиляция и линковка, переменные и типы, ввод-вывод, операторы, функции, область видимости, отладка, константы, ветвления и циклы. Время собрать всё вместе в настоящем **многофайловом проекте**: заголовочный файл с объявлениями, отдельный файл с определениями функций и main.cpp, который ими пользуется. Заголовок подключается директивой #include с кавычками: #include \"budget.hpp\" (LearnCpp 2.10–2.11)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l20-menu",
+      "title": "Логика будущего проекта в одном файле",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint addIncome(int balance, int amount)\n{\n    return balance + amount;\n}\n\nint applyExpense(int balance, int amount)\n{\n    return balance - amount;\n}\n\nint main()\n{\n    int balance { 0 };\n    int command { 0 };\n    std::cin >> command;\n    while (command != 0) {\n        if (command == 1) {\n            int amount { 0 };\n            std::cin >> amount;\n            balance = addIncome(balance, amount);\n        } else if (command == 2) {\n            int amount { 0 };\n            std::cin >> amount;\n            balance = applyExpense(balance, amount);\n        } else if (command == 3) {\n            std::cout << balance << '\\n';\n        }\n        std::cin >> command;\n    }\n    std::cout << \"Баланс: \" << balance << '\\n';\n    return 0;\n}\n",
+      "stdin": "1 500\n3\n2 200\n3\n0\n",
+      "expectedStdout": "500\n300\nБаланс: 300\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Команды меню: 1 — пополнить баланс на следующее число, 2 — списать сумму, 3 — показать текущий баланс, 0 — завершить работу и напечатать итог. Программа накапливает состояние в переменной balance на протяжении всего сеанса."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Теперь разделим ту же программу на три файла. В **budget.hpp** остаются только прототипы функций — этот файл подключают и main.cpp, и budget.cpp. В **budget.cpp** находятся определения функций, а в **main.cpp** — точка входа и работа с вводом-выводом. Когда проект состоит из нескольких .cpp файлов, компилятор собирает каждый из них по отдельности, а линковщик соединяет вызовы с определениями."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Как работать с многофайловой задачей",
+      "markdown": "В дереве файлов слева от редактора выберите файл, чтобы открыть его. Обратите внимание: заголовок budget.hpp уже готов и выдан целиком — его менять не нужно; реализуйте функции в budget.cpp и проверьте, что main.cpp с ним согласован. Кнопки «Запустить» и «Проверить» собирают все файлы проекта вместе."
+    },
+    {
+      "type": "callout",
+      "variant": "success",
+      "title": "Модуль 1 завершён",
+      "markdown": "Если вы дошли до этого места, вы умеете писать программы со функциями, ветвлениями, циклами и константами, отлаживать их по шагам и понимаете, из чего состоит многофайловый проект. В Модуле 2 мы заглянем глубже в память: стек и куча, ссылки и указатели, массивы, std::vector, строки и структуры."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.10 — Introduction to header files",
+          "url": "https://www.learncpp.com/cpp-tutorial/header-files/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 2.11 — Programs with multiple code files",
+          "url": "https://www.learncpp.com/cpp-tutorial/programs-with-multiple-code-files/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Definitions and ODR",
+          "url": "https://en.cppreference.com/w/cpp/language/definition"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.3: Use header files to represent interfaces",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sf3-use-header-files-to-represent-interfaces-and-to-hold-declarations-that-are-needed-in-multiple-source-files"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Зачем объявления функций выносят в заголовочный файл .hpp?",
+      "options": [
+        "Чтобы файлы компилировались быстрее",
+        "Чтобы одни и те же прототипы были доступны нескольким .cpp файлам через #include",
+        "Чтобы хранить там определения функций"
+      ],
+      "correct": 1,
+      "explanation": "Заголовок содержит объявления (прототипы), которые подключают разные файлы проекта; определения обычно размещают в .cpp."
+    },
+    {
+      "id": "q2",
+      "question": "Сколько файлов исходного кода (.cpp) может участвовать в сборке программы?",
+      "options": [
+        "Ровно один",
+        "Несколько: компилятор собирает их по отдельности, а линковщик соединяет",
+        "Только два"
+      ],
+      "correct": 1,
+      "explanation": "Многофайловая сборка — обычная практика: каждый .cpp компилируется отдельно, затем линковщик собирает их в один исполняемый файл."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l20-t1",
+      "title": "Налог: многофайловый проект",
+      "statement": "Проект состоит из трёх файлов. В finance.hpp объявлена функция int taxDue(int income); в finance.cpp реализуйте её: налог равен 13% от дохода, то есть income * 13 / 100 (целочисленное деление). Файл main.cpp уже готов и выводит результат для прочитанного дохода.",
+      "outputFormat": "Для 100000:\n13000",
+      "hints": [
+        "Определение функции в finance.cpp должно совпадать с прототипом в finance.hpp.",
+        "Не забудьте строку #include \"finance.hpp\" в finance.cpp."
+      ],
+      "files": [
+        {
+          "name": "finance.hpp",
+          "starter": "int taxDue(int income);\n",
+          "solution": "int taxDue(int income);\n"
+        },
+        {
+          "name": "finance.cpp",
+          "starter": "#include \"finance.hpp\"\n\nint taxDue(int income)\n{\n    (void)income;\n    return 0;\n}\n",
+          "solution": "#include \"finance.hpp\"\n\nint taxDue(int income)\n{\n    return income * 13 / 100;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include \"finance.hpp\"\n\nint main()\n{\n    int income { 0 };\n    std::cin >> income;\n    std::cout << taxDue(income) << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include \"finance.hpp\"\n\nint main()\n{\n    int income { 0 };\n    std::cin >> income;\n    std::cout << taxDue(income) << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "100000\n",
+          "expectedStdout": "13000\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "999\n",
+          "expectedStdout": "129\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "200\n",
+          "expectedStdout": "26\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l20-t2",
+      "title": "Бюджет: пополнение и списание",
+      "statement": "В budget.hpp объявлены функции addIncome(balance, amount) и applyExpense(balance, amount). Реализуйте их в budget.cpp: первая возвращает balance + amount, вторая — balance - amount. Готовый main.cpp читает начальный баланс, доход и расход и выводит баланс после дохода и после расхода.",
+      "outputFormat": "Для 1000 500 300:\n1500\n1200",
+      "hints": [
+        "Каждая функция возвращает новое значение баланса, не меняя исходные переменные.",
+        "Реализуйте обе функции в budget.cpp."
+      ],
+      "files": [
+        {
+          "name": "budget.hpp",
+          "starter": "int addIncome(int balance, int amount);\nint applyExpense(int balance, int amount);\n",
+          "solution": "int addIncome(int balance, int amount);\nint applyExpense(int balance, int amount);\n"
+        },
+        {
+          "name": "budget.cpp",
+          "starter": "#include \"budget.hpp\"\n\nint addIncome(int balance, int amount)\n{\n    (void)balance;\n    (void)amount;\n    return 0;\n}\n\nint applyExpense(int balance, int amount)\n{\n    (void)balance;\n    (void)amount;\n    return 0;\n}\n",
+          "solution": "#include \"budget.hpp\"\n\nint addIncome(int balance, int amount)\n{\n    return balance + amount;\n}\n\nint applyExpense(int balance, int amount)\n{\n    return balance - amount;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include \"budget.hpp\"\n\nint main()\n{\n    int balance { 0 };\n    int income { 0 };\n    int expense { 0 };\n    std::cin >> balance >> income >> expense;\n    int afterIncome { addIncome(balance, income) };\n    std::cout << afterIncome << '\\n';\n    int afterExpense { applyExpense(afterIncome, expense) };\n    std::cout << afterExpense << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include \"budget.hpp\"\n\nint main()\n{\n    int balance { 0 };\n    int income { 0 };\n    int expense { 0 };\n    std::cin >> balance >> income >> expense;\n    int afterIncome { addIncome(balance, income) };\n    std::cout << afterIncome << '\\n';\n    int afterExpense { applyExpense(afterIncome, expense) };\n    std::cout << afterExpense << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1000 500 300\n",
+          "expectedStdout": "1500\n1200\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0 100 250\n",
+          "expectedStdout": "100\n-150\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "50 0 50\n",
+          "expectedStdout": "50\n0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l20-t3",
+      "title": "Итоговый проект: калькулятор бюджета с меню",
+      "statement": "Соберите итоговый проект. Файл budget.hpp и файл main.cpp уже готовы: main.cpp читает команды 1 (пополнить), 2 (списать), 3 (показать баланс), 0 (выход) и в конце печатает итоговый баланс. Ваша задача — реализовать функции addIncome и applyExpense в budget.cpp. Проверьте сборку всех трёх файлов вместе.",
+      "outputFormat": "Для команд 1 500, 3, 2 200, 3, 0:\n500\n300\nБаланс: 300",
+      "hints": [
+        "addIncome возвращает balance + amount.",
+        "applyExpense возвращает balance - amount (баланс может стать отрицательным).",
+        "Файлы budget.hpp и main.cpp менять не требуется."
+      ],
+      "files": [
+        {
+          "name": "budget.hpp",
+          "starter": "int addIncome(int balance, int amount);\nint applyExpense(int balance, int amount);\n",
+          "solution": "int addIncome(int balance, int amount);\nint applyExpense(int balance, int amount);\n"
+        },
+        {
+          "name": "budget.cpp",
+          "starter": "#include \"budget.hpp\"\n\nint addIncome(int balance, int amount)\n{\n    (void)balance;\n    (void)amount;\n    return 0;\n}\n\nint applyExpense(int balance, int amount)\n{\n    (void)balance;\n    (void)amount;\n    return 0;\n}\n",
+          "solution": "#include \"budget.hpp\"\n\nint addIncome(int balance, int amount)\n{\n    return balance + amount;\n}\n\nint applyExpense(int balance, int amount)\n{\n    return balance - amount;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include \"budget.hpp\"\n\nint main()\n{\n    int balance { 0 };\n    int command { 0 };\n    std::cin >> command;\n    while (command != 0) {\n        if (command == 1) {\n            int amount { 0 };\n            std::cin >> amount;\n            balance = addIncome(balance, amount);\n        } else if (command == 2) {\n            int amount { 0 };\n            std::cin >> amount;\n            balance = applyExpense(balance, amount);\n        } else if (command == 3) {\n            std::cout << balance << '\\n';\n        }\n        std::cin >> command;\n    }\n    std::cout << \"Баланс: \" << balance << '\\n';\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include \"budget.hpp\"\n\nint main()\n{\n    int balance { 0 };\n    int command { 0 };\n    std::cin >> command;\n    while (command != 0) {\n        if (command == 1) {\n            int amount { 0 };\n            std::cin >> amount;\n            balance = addIncome(balance, amount);\n        } else if (command == 2) {\n            int amount { 0 };\n            std::cin >> amount;\n            balance = applyExpense(balance, amount);\n        } else if (command == 3) {\n            std::cout << balance << '\\n';\n        }\n        std::cin >> command;\n    }\n    std::cout << \"Баланс: \" << balance << '\\n';\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3\n0\n",
+          "expectedStdout": "0\nБаланс: 0\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1 500\n3\n2 200\n3\n0\n",
+          "expectedStdout": "500\n300\nБаланс: 300\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1 100\n2 250\n0\n",
+          "expectedStdout": "Баланс: -150\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "1 1000\n1 500\n2 200\n3\n0\n",
+          "expectedStdout": "1300\nБаланс: 1300\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:plus",
+      "syntax:minus",
+      "syntax:if",
+      "syntax:else",
+      "syntax:while",
+      "syntax:assignment"
+    ],
+    "forbiddenTokens": []
+  }
+}

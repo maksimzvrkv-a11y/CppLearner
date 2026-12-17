@@ -1,0 +1,184 @@
+{
+  "id": "m4-l12",
+  "moduleId": "m4",
+  "order": 12,
+  "title": "Итоговый проект: MiniVector и MiniOptional",
+  "estMinutes": 60,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Итоговый проект Модуля 4 собирает вместе шаблоны, динамическую память, правило пяти, исключения и CMake. Мы напишем два минимальных аналога стандартных контейнеров: **MiniVector<T>** — растущий динамический массив с `push_back`, `size` и `operator[]`, и **MiniOptional<T>** — контейнер «значение или ничего» с `set`, `has_value` и `value`, бросающим исключение при пустом состоянии."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Шаблоны классов обычно кладут в **заголовок** (мини-версия здесь — `mini_vector.hpp` и `mini_optional.hpp`), потому что компилятор должен видеть тело шаблона в каждой единице трансляции, где он инстанцируется. Правило пяти для MiniVector: деструктор освобождает `data_`, копирование делает глубокую копию, перемещение забирает указатель и обнуляет источник. MiniOptional хранит флаг `has_` и значение; попытка взять `value()` у пустого контейнера — ошибка, о которой сообщает исключение `std::runtime_error`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l12-optional",
+      "title": "Мини-идея MiniOptional без шаблона",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <stdexcept>\n\nint main()\n{\n    bool has { false };\n    int stored { 0 };\n    auto set = [&has, &stored](int value) {\n        stored = value;\n        has = true;\n    };\n    auto get = [&has, &stored]() {\n        if (!has) {\n            throw std::runtime_error(\"пусто\");\n        }\n        return stored;\n    };\n    set(7);\n    std::cout << has << ' ' << get() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 7\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Финальный проект собирается CMake-целью `main` из `main.cpp` и двух заголовков (`mini_vector.hpp`, `mini_optional.hpp`). Затем в `main` мы заполняем MiniVector, печатаем размер и элементы, а с помощью MiniOptional находим максимум. Тесты проверяют обычный набор, пустой ввод и отрицательные числа.",
+      "title": "Что проверяется в проекте"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.2 — Introduction to std::vector and list constructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-stdvector-and-list-constructors/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 12.15 — std::optional",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdoptional/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::optional",
+          "url": "https://en.cppreference.com/w/cpp/utility/optional"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.21: If you define or =delete any default operation, define or =delete them all",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-defop"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Почему шаблоны классов обычно определяют в заголовке?",
+      "options": [
+        "Тело шаблона нужно видеть компилятору в каждой единице трансляции, где он инстанцируется",
+        "Потому что .cpp-файлы нельзя подключать",
+        "Чтобы ускорить линковку"
+      ],
+      "correct": 0,
+      "explanation": "Без тела шаблона компилятор не сможет инстанцировать для конкретного типа в другом .cpp."
+    },
+    {
+      "id": "q2",
+      "question": "Что должна сделать move-реализация MiniVector?",
+      "options": [
+        "Забрать указатель data_, обнулить данные источника и пометить noexcept",
+        "Скопировать элементы в новый буфер",
+        "Удалить оба объекта"
+      ],
+      "correct": 0,
+      "explanation": "Перемещение передаёт владение буфером без копирования, а источник оставляют пустым."
+    },
+    {
+      "id": "q3",
+      "question": "Зачем MiniOptional бросает исключение в value() для пустого состояния?",
+      "options": [
+        "Чтобы сообщить, что значения нет, и не возвращать фиктивное",
+        "Чтобы ускорить код",
+        "Чтобы запретить копирование"
+      ],
+      "correct": 0,
+      "explanation": "Вызов value() у пустого optional — ошибка, исключение делает её явной."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l12-t1",
+      "kind": "code",
+      "title": "Итоговый проект: MiniVector + MiniOptional (CMake)",
+      "statement": "Соберите итоговый проект через CMake. В `mini_vector.hpp` реализуйте шаблон `MiniVector<T>` (поля `data_`, `size_`, `capacity_`, `push_back`, `size`, `operator[]`, правило пяти). В `mini_optional.hpp` — шаблон `MiniOptional<T>` (`set`, `has_value`, `value`, бросающий `std::runtime_error(\"пустой MiniOptional\")`). `main.cpp` читает N и N чисел, печатает размер и элементы через запятую, затем с помощью MiniOptional находит и печатает максимум (или `пусто`, если чисел нет).",
+      "outputFormat": "Строка `размер:элементы` (через запятую без пробелов), затем строка с максимумом или `пусто`.",
+      "hints": [
+        "При переполнении буфера выделяйте новый массив удвоенной ёмкости и копируйте старые элементы.",
+        "В move-конструкторе заберите `other.data_` и установите `other.data_ = nullptr`.",
+        "`value()` у пустого MiniOptional бросает `std::runtime_error`."
+      ],
+      "files": [
+        {
+          "name": "CMakeLists.txt",
+          "starter": "cmake_minimum_required(VERSION 3.28)\nproject(mini_containers LANGUAGES CXX)\n\nadd_executable(main main.cpp)\n",
+          "solution": "cmake_minimum_required(VERSION 3.28)\nproject(mini_containers LANGUAGES CXX)\n\nadd_executable(main main.cpp)\n"
+        },
+        {
+          "name": "mini_vector.hpp",
+          "starter": "#pragma once\n\ntemplate <typename T>\nclass MiniVector\n{\npublic:\n    MiniVector() = default;\n\n    void push_back(const T& value)\n    {\n        (void)value;\n    }\n\n    int size() const { return 0; }\n\n    const T& operator[](int index) const { return data_[index]; }\n\nprivate:\n    T* data_ { nullptr };\n    int size_ { 0 };\n    int capacity_ { 0 };\n};\n",
+          "solution": "#pragma once\n\ntemplate <typename T>\nclass MiniVector\n{\npublic:\n    MiniVector() = default;\n\n    ~MiniVector() { delete[] data_; }\n\n    MiniVector(const MiniVector& other)\n        : data_{ other.capacity_ > 0 ? new T[other.capacity_] : nullptr },\n          size_{ other.size_ },\n          capacity_{ other.capacity_ }\n    {\n        for (int i { 0 }; i < size_; ++i) {\n            data_[i] = other.data_[i];\n        }\n    }\n\n    MiniVector& operator=(const MiniVector& other)\n    {\n        if (this != &other) {\n            delete[] data_;\n            data_ = (other.capacity_ > 0) ? new T[other.capacity_] : nullptr;\n            size_ = other.size_;\n            capacity_ = other.capacity_;\n            for (int i { 0 }; i < size_; ++i) {\n                data_[i] = other.data_[i];\n            }\n        }\n        return *this;\n    }\n\n    MiniVector(MiniVector&& other) noexcept\n        : data_{ other.data_ }, size_{ other.size_ }, capacity_{ other.capacity_ }\n    {\n        other.data_ = nullptr;\n        other.size_ = 0;\n        other.capacity_ = 0;\n    }\n\n    MiniVector& operator=(MiniVector&& other) noexcept\n    {\n        if (this != &other) {\n            delete[] data_;\n            data_ = other.data_;\n            size_ = other.size_;\n            capacity_ = other.capacity_;\n            other.data_ = nullptr;\n            other.size_ = 0;\n            other.capacity_ = 0;\n        }\n        return *this;\n    }\n\n    void push_back(const T& value)\n    {\n        if (size_ == capacity_) {\n            grow();\n        }\n        data_[size_] = value;\n        size_ = size_ + 1;\n    }\n\n    int size() const { return size_; }\n\n    const T& operator[](int index) const { return data_[index]; }\n\nprivate:\n    void grow()\n    {\n        int newCapacity = (capacity_ == 0) ? 1 : capacity_ * 2;\n        T* newData = new T[newCapacity];\n        for (int i { 0 }; i < size_; ++i) {\n            newData[i] = data_[i];\n        }\n        delete[] data_;\n        data_ = newData;\n        capacity_ = newCapacity;\n    }\n\n    T* data_ { nullptr };\n    int size_ { 0 };\n    int capacity_ { 0 };\n};\n"
+        },
+        {
+          "name": "mini_optional.hpp",
+          "starter": "#pragma once\n\ntemplate <typename T>\nclass MiniOptional\n{\npublic:\n    void set(const T& value)\n    {\n        (void)value;\n    }\n\n    bool has_value() const { return false; }\n\n    const T& value() const { return value_; }\n\nprivate:\n    bool has_ { false };\n    T value_{};\n};\n",
+          "solution": "#pragma once\n\n#include <stdexcept>\n\ntemplate <typename T>\nclass MiniOptional\n{\npublic:\n    void set(const T& value)\n    {\n        value_ = value;\n        has_ = true;\n    }\n\n    bool has_value() const { return has_; }\n\n    const T& value() const\n    {\n        if (!has_) {\n            throw std::runtime_error(\"пустой MiniOptional\");\n        }\n        return value_;\n    }\n\nprivate:\n    bool has_ { false };\n    T value_{};\n};\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include <iostream>\n#include \"mini_optional.hpp\"\n#include \"mini_vector.hpp\"\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    MiniVector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    std::cout << values.size() << ':';\n    for (int i { 0 }; i < values.size(); ++i) {\n        std::cout << values[i];\n        if (i + 1 < values.size()) {\n            std::cout << ',';\n        }\n    }\n    std::cout << '\\n';\n\n    MiniOptional<int> best;\n    for (int i { 0 }; i < values.size(); ++i) {\n        if (!best.has_value() || values[i] > best.value()) {\n            best.set(values[i]);\n        }\n    }\n    if (best.has_value()) {\n        std::cout << best.value() << '\\n';\n    } else {\n        std::cout << \"пусто\\n\";\n    }\n    return 0;\n}\n",
+          "solution": "#include <iostream>\n#include \"mini_optional.hpp\"\n#include \"mini_vector.hpp\"\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    MiniVector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    std::cout << values.size() << ':';\n    for (int i { 0 }; i < values.size(); ++i) {\n        std::cout << values[i];\n        if (i + 1 < values.size()) {\n            std::cout << ',';\n        }\n    }\n    std::cout << '\\n';\n\n    MiniOptional<int> best;\n    for (int i { 0 }; i < values.size(); ++i) {\n        if (!best.has_value() || values[i] > best.value()) {\n            best.set(values[i]);\n        }\n    }\n    if (best.has_value()) {\n        std::cout << best.value() << '\\n';\n    } else {\n        std::cout << \"пусто\\n\";\n    }\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4 3 9 2 7\n",
+          "expectedStdout": "4:3,9,2,7\n9\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0:\nпусто\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "3 -5 -1 -9\n",
+          "expectedStdout": "3:-5,-1,-9\n-1\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "5 1 1 1 1 1\n",
+          "expectedStdout": "5:1,1,1,1,1\n1\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l12-t2",
+      "kind": "code-reading",
+      "title": "Копирование MiniVector: что выведет",
+      "statement": "Определите, что выведет программа.",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> original{ 1, 2, 3 };\n    std::vector<int> copy = original;\n    copy.push_back(4);\n    std::cout << original.size() << ' ' << copy.size() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "3 4"
+      ],
+      "explanation": "Копия независима от оригинала: original остался размером 3, copy вырос до 4. Именно глубокую копию реализует конструктор копирования MiniVector."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "syntax:template",
+      "syntax:class",
+      "syntax:std-exception",
+      "syntax:std-move",
+      "syntax:noexcept",
+      "build:cmake"
+    ],
+    "forbiddenTokens": []
+  }
+}

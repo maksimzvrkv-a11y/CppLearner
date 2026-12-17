@@ -1,0 +1,283 @@
+{
+  "id": "m1-l18",
+  "moduleId": "m1",
+  "order": 18,
+  "title": "Ветвления: if, else и switch",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Пока наши программы выполняли все инструкции подряд. Но настоящая логика почти всегда содержит выбор: если температура ниже нуля — одно сообщение, иначе — другое. Оператор **if** выполняет блок кода только тогда, когда условие истинно. Условие — это выражение, результат которого приводится к типу bool (глава 7 LearnCpp)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l18-if",
+      "title": "Оператор if",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int temperature { 0 };\n    std::cin >> temperature;\n    if (temperature < 0) {\n        std::cout << \"Мороз\\n\";\n    }\n    std::cout << \"Готово\\n\";\n    return 0;\n}\n",
+      "stdin": "-5\n",
+      "expectedStdout": "Мороз\nГотово\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Если условие ложно, блок в фигурных скобках пропускается, и выполнение продолжается со следующего оператора. Когда нужны два взаимоисключающих варианта, добавляют **else**: он выполняется только в том случае, если условие в if оказалось ложным."
+    },
+    {
+      "type": "code",
+      "id": "ex-l18-else",
+      "title": "if — else",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int score { 0 };\n    std::cin >> score;\n    if (score >= 60) {\n        std::cout << \"Сдано\\n\";\n    } else {\n        std::cout << \"Не сдано\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "75\n",
+      "expectedStdout": "Сдано\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Для нескольких вариантов используют цепочку **else if**: проверки идут сверху вниз, и выполняется первая ветка, условие которой истинно. Важно следить за порядком условий: если сначала проверить мягкое условие, до более строгого выполнение может не дойти."
+    },
+    {
+      "type": "code",
+      "id": "ex-l18-elseif",
+      "title": "Цепочка else if",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int score { 0 };\n    std::cin >> score;\n    if (score >= 90) {\n        std::cout << 'A' << '\\n';\n    } else if (score >= 60) {\n        std::cout << 'B' << '\\n';\n    } else {\n        std::cout << 'C' << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "95\n",
+      "expectedStdout": "A\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Когда вариантов много и все они сравнивают одно целое значение с константами, удобнее оператор **switch**. Он вычисляет выражение и переходит к метке case с подходящим значением. После обработки варианта обычно ставят **break**, чтобы выйти из switch; ветка **default** выполняется, если ни один case не подошёл."
+    },
+    {
+      "type": "code",
+      "id": "ex-l18-switch",
+      "title": "Оператор switch",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int choice { 0 };\n    std::cin >> choice;\n    switch (choice) {\n    case 1:\n        std::cout << \"Сложение\\n\";\n        break;\n    case 2:\n        std::cout << \"Вычитание\\n\";\n        break;\n    default:\n        std::cout << \"Неизвестная команда\\n\";\n        break;\n    }\n    return 0;\n}\n",
+      "stdin": "2\n",
+      "expectedStdout": "Вычитание\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Не путайте = и ==",
+      "markdown": "В условии if (x = 5) записано присваивание, а не сравнение. Компилятор с предупреждениями обычно это замечает, но лучше сразу писать == для сравнения. Сравнение чисел: == (равно), != (не равно), <, <=, >, >=."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Не забывайте break в switch",
+      "markdown": "Если не поставить break, выполнение «провалится» в следующий case и дальше до конца switch. Это иногда используют намеренно, но новичкам такая ошибка стоит долгих поисков."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 7.1 — If statements and blocks",
+          "url": "https://www.learncpp.com/cpp-tutorial/if-statements-and-blocks/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 7.2 — Introduction to if-else",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-if-else/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 7.8 — Switch statement basics",
+          "url": "https://www.learncpp.com/cpp-tutorial/switch-statement-basics/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — if statement",
+          "url": "https://en.cppreference.com/w/cpp/language/if"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — switch statement",
+          "url": "https://en.cppreference.com/w/cpp/language/switch"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.70: Prefer a switch-statement to an if-statement when there is a choice",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es70-prefer-a-switch-statement-to-an-if-statement-when-there-is-a-choice"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что будет выполнено, если условие в if окажется ложным?",
+      "options": [
+        "Блок if выполнится в любом случае",
+        "Блок if будет пропущен и управление перейдёт к else или следующему оператору",
+        "Программа завершится с ошибкой"
+      ],
+      "correct": 1,
+      "explanation": "При ложном условии блок if пропускается; если есть else, выполняется его блок."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем нужен break в конструкции switch?",
+      "options": [
+        "Чтобы прервать программу",
+        "Чтобы выйти из switch после выполнения выбранного case",
+        "Чтобы вернуться в начало проверок"
+      ],
+      "correct": 1,
+      "explanation": "Без break выполнение продолжается в следующем case — так называемый fallthrough."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l18-t1",
+      "title": "Максимум из двух чисел",
+      "statement": "Прочитайте два целых числа и выведите большее из них. Если числа равны, выведите любое из них (то же число).",
+      "outputFormat": "Для 3 7:\n7",
+      "hints": [
+        "Сравните числа через if и выведите подходящее."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    std::cin >> a >> b;\n    if (a > b) {\n        std::cout << a << '\\n';\n    } else {\n        std::cout << b << '\\n';\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 7\n",
+          "expectedStdout": "7\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "9 2\n",
+          "expectedStdout": "9\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "5 5\n",
+          "expectedStdout": "5\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "-1 -5\n",
+          "expectedStdout": "-1\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l18-t2",
+      "title": "Чётное или нечётное",
+      "statement": "Прочитайте целое число и выведите «Чётное», если оно делится на 2 без остатка, и «Нечётное» в противном случае.",
+      "outputFormat": "Для 4:\nЧётное",
+      "hints": [
+        "Остаток от деления на 2 проверяйте через n % 2 == 0."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    if (n % 2 == 0) {\n        std::cout << \"Чётное\\n\";\n    } else {\n        std::cout << \"Нечётное\\n\";\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4\n",
+          "expectedStdout": "Чётное\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "7\n",
+          "expectedStdout": "Нечётное\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-3\n",
+          "expectedStdout": "Нечётное\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0\n",
+          "expectedStdout": "Чётное\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l18-t3",
+      "title": "Калькулятор со switch",
+      "statement": "Прочитайте два целых числа a и b и символ операции op. С помощью switch выполните операцию: + сложение, - вычитание, * умножение, / целочисленное деление (b не равно нулю). Выведите результат. Если операция неизвестна, выведите ?.",
+      "outputFormat": "Для 6 3 +:\n9",
+      "hints": [
+        "Выражение switch — это символ op.",
+        "В каждом case не забудьте break."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    std::cout << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    char op { '?' };\n    std::cin >> a >> b >> op;\n    switch (op) {\n    case '+':\n        std::cout << a + b << '\\n';\n        break;\n    case '-':\n        std::cout << a - b << '\\n';\n        break;\n    case '*':\n        std::cout << a * b << '\\n';\n        break;\n    case '/':\n        std::cout << a / b << '\\n';\n        break;\n    default:\n        std::cout << \"?\" << '\\n';\n        break;\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "6 3 +\n",
+          "expectedStdout": "9\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "6 3 -\n",
+          "expectedStdout": "3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "6 3 *\n",
+          "expectedStdout": "18\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "6 3 /\n",
+          "expectedStdout": "2\n",
+          "visible": false
+        },
+        {
+          "id": "t5",
+          "stdin": "6 3 ^\n",
+          "expectedStdout": "?\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l18-r1",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Прочитайте код и определите, что он выведет. В ответе укажите только число.",
+      "questionType": "output",
+      "code": "#include <iostream>\n\nint main()\n{\n    int x { 5 };\n    if (x > 3) {\n        x = x - 1;\n    } else {\n        x = x + 1;\n    }\n    std::cout << x << '\\n';\n    return 0;\n}\n",
+      "acceptedAnswers": [
+        "4"
+      ],
+      "explanation": "Условие x > 3 истинно (5 > 3), поэтому выполняется ветка if: x становится равным 4. Ветка else пропускается."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:if",
+      "syntax:else",
+      "syntax:switch"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:assignment",
+      "syntax:minus",
+      "syntax:plus",
+      "syntax:star",
+      "syntax:slash",
+      "syntax:percent",
+      "syntax:char-type"
+    ],
+    "forbiddenTokens": []
+  }
+}

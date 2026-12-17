@@ -1,0 +1,243 @@
+{
+  "id": "m1-l15",
+  "moduleId": "m1",
+  "order": 15,
+  "title": "Числа с плавающей точкой: тип double",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Целые типы не умеют хранить дробную часть: результат 7 / 2 равен 3, а не 3.5. Для вещественных чисел в C++ есть типы с плавающей точкой: **float**, **double** и **long double**. В обычном коде выбирают double: он обеспечивает около 15–17 значащих десятичных цифр и является типом по умолчанию для литералов вида 3.5 (LearnCpp 4.8)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l15-div",
+      "title": "Деление с плавающей точкой",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int total { 7 };\n    double average { total / 2.0 };\n    std::cout << average << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "3.5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Обратите особое внимание на ловушку целочисленного деления: если **оба** операнда целые, результат тоже целый. В примере выше 2.0 — литерал типа double, поэтому деление выполняется по правилам чисел с плавающей точкой. Если оба числа хранятся в int-переменных, одного деления недостаточно: нужно преобразовать хотя бы одно значение явно. Для этого служит оператор **static_cast<double>(выражение)** — явное преобразование типа."
+    },
+    {
+      "type": "code",
+      "id": "ex-l15-cast",
+      "title": "Явное преобразование static_cast",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int total { 7 };\n    int parts { 2 };\n    double average { static_cast<double>(total) / parts };\n    std::cout << average << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "3.5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Литералы с плавающей точкой записываются с десятичной точкой (12.5) или в научной форме (1.5e2 — это 150.0). Числа, которые точно представимы в двоичной системе (0.5, 0.25, 1.5), хранятся идеально, а вот 0.1 или 0.2 — только приближённо. Из-за этого результаты деления могут оканчиваться на неожиданные цифры, а сравнение двух double через == часто оказывается неверным."
+    },
+    {
+      "type": "code",
+      "id": "ex-l15-binary",
+      "title": "Точно представимые дроби",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    double half { 12.5 };\n    double quarter { 0.25 };\n    std::cout << half + quarter << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "12.75\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Целочисленное деление — частая ошибка",
+      "markdown": "Выражение 7 / 2 всегда даёт 3, даже если вы присваиваете результат переменной типа double. Преобразуйте один из операндов в double до деления: static_cast<double>(total) / parts или total / 2.0."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Точность и сравнение",
+      "markdown": "double хранит примерно 15–17 значащих цифр, и многие десятичные дроби представимы лишь приближённо. Не проверяйте равенство double через ==; для учебных задач достаточно выводить значения в понятном формате и помнить, что 0.1 + 0.2 может не быть ровно 0.3."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.8 — Floating-point numbers",
+          "url": "https://www.learncpp.com/cpp-tutorial/floating-point-numbers/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 4.11 — Numeric conversions",
+          "url": "https://www.learncpp.com/cpp-tutorial/numeric-conversions/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Arithmetic types",
+          "url": "https://en.cppreference.com/w/cpp/language/types"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.46: Avoid lossy (narrowing, truncating) arithmetic conversions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es46-avoid-lossy-narrowing-truncating-arithmetic-conversions"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что выведет std::cout << 7 / 2;?",
+      "options": [
+        "3.5",
+        "3",
+        "4"
+      ],
+      "correct": 1,
+      "explanation": "Оба операнда — целые числа, поэтому выполняется целочисленное деление: 7 / 2 = 3."
+    },
+    {
+      "id": "q2",
+      "question": "Как заставить выражение 7 / 2 вычислиться как 3.5?",
+      "options": [
+        "Записать 7 / 2.0 или static_cast<double>(7) / 2",
+        "Записать double x = 7 / 2;",
+        "Никак, деление всегда целочисленное"
+      ],
+      "correct": 0,
+      "explanation": "Нужно, чтобы хотя бы один операнд имел тип double до выполнения деления."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l15-t1",
+      "title": "Среднее арифметическое трёх чисел",
+      "statement": "Прочитайте три целых числа и выведите их среднее арифметическое как число с плавающей точкой (тип double).",
+      "outputFormat": "Для 1 1 5:\n2.33333",
+      "hints": [
+        "Сумма целая, а делить нужно на 3.0 или преобразовать сумму через static_cast<double>."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    int c { 0 };\n    std::cin >> a >> b >> c;\n    int sum { a + b + c };\n    std::cout << sum / 3 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    int c { 0 };\n    std::cin >> a >> b >> c;\n    int sum { a + b + c };\n    double average { static_cast<double>(sum) / 3 };\n    std::cout << average << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1 1 5\n",
+          "expectedStdout": "2.33333\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1 2 3\n",
+          "expectedStdout": "2\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "4 5 6\n",
+          "expectedStdout": "5\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0 0 0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l15-t2",
+      "title": "Доллары и центы",
+      "statement": "Прочитайте два целых числа: количество долларов и количество центов (от 0 до 99). Выведите сумму как одно число с плавающей точкой — например, для 12 долларов и 50 центов программа должна вывести 12.5.",
+      "outputFormat": "Для 3 25:\n3.25",
+      "hints": [
+        "Центы нужно разделить на 100.0, а не на 100."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int dollars { 0 };\n    int cents { 0 };\n    std::cin >> dollars >> cents;\n    std::cout << dollars + cents / 100 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int dollars { 0 };\n    int cents { 0 };\n    std::cin >> dollars >> cents;\n    double amount { dollars + cents / 100.0 };\n    std::cout << amount << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 25\n",
+          "expectedStdout": "3.25\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "12 50\n",
+          "expectedStdout": "12.5\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "7 0\n",
+          "expectedStdout": "7\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "0 75\n",
+          "expectedStdout": "0.75\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l15-t3",
+      "title": "Скорость",
+      "statement": "Прочитайте два целых числа: расстояние в километрах и время в часах (время больше нуля). Выведите скорость как число с плавающей точкой.",
+      "outputFormat": "Для 45 2:\n22.5",
+      "hints": [
+        "Преобразуйте расстояние в double перед делением."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int distance { 0 };\n    int time { 0 };\n    std::cin >> distance >> time;\n    std::cout << distance / time << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int distance { 0 };\n    int time { 0 };\n    std::cin >> distance >> time;\n    double speed { static_cast<double>(distance) / time };\n    std::cout << speed << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "45 2\n",
+          "expectedStdout": "22.5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "100 4\n",
+          "expectedStdout": "25\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 4\n",
+          "expectedStdout": "2.5\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "150 2\n",
+          "expectedStdout": "75\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l15-r1",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Прочитайте код и определите, что он выведет. Запишите ответ двумя числами через пробел.",
+      "questionType": "output",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << 7 / 2 << ' ' << 7 / 2.0 << '\\n';\n    return 0;\n}\n",
+      "acceptedAnswers": [
+        "3 3.5"
+      ],
+      "explanation": "В первом выражении оба операнда целые — выполняется целочисленное деление и получается 3. Во втором 2.0 имеет тип double, поэтому 7 / 2.0 = 3.5."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:double"
+    ],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:plus",
+      "syntax:slash"
+    ],
+    "forbiddenTokens": []
+  }
+}

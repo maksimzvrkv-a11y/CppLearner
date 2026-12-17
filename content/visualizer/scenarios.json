@@ -1,0 +1,1395 @@
+{
+  "scenarios": [
+    {
+      "id": "stack-frames",
+      "title": "Стек вызовов, ссылка и время жизни локальных переменных",
+      "description": "При каждом вызове функции на стеке появляется новый фрейм с параметрами и локальными переменными. Ссылка становится вторым именем переменной (стрелка внутри стека), а при возврате фрейм уничтожается целиком.",
+      "code": "#include <iostream>\n\nint square(int x)\n{\n    int result = x * x;\n    return result;\n}\n\nint main()\n{\n    int value = 6;\n    int& ref = value;\n    int squared = square(ref);\n    std::cout << squared << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "36\n",
+      "steps": [
+        {
+          "line": 11,
+          "title": "Вход в main",
+          "note": "На стеке создан фрейм main. В нём появляется локальная переменная value = 6 по адресу 0x7ffd10.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 12,
+          "title": "Ссылка — второе имя переменной",
+          "note": "Ссылка ref не создаёт новую ячейку со значением: она становится вторым именем value. Стрелка внутри стека показывает, что ref связана с той же переменной value по адресу 0x7ffd10.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10"
+                },
+                {
+                  "name": "ref",
+                  "type": "int&",
+                  "value": "-> value",
+                  "address": "0x7ffd08",
+                  "pointsTo": "stack:main:value",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 13,
+          "title": "Вызов square(ref)",
+          "note": "На стеке появляется фрейм square. Аргумент передаётся по значению: параметр x получает копию значения 6 по собственному адресу 0x7ffcf8.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10"
+                },
+                {
+                  "name": "ref",
+                  "type": "int&",
+                  "value": "-> value",
+                  "address": "0x7ffd08",
+                  "pointsTo": "stack:main:value"
+                }
+              ]
+            },
+            {
+              "id": "square",
+              "func": "square",
+              "vars": [
+                {
+                  "name": "x",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffcf8",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 5,
+          "title": "Локальная переменная result",
+          "note": "Во фрейме square создаётся result = 36. Параметр x и result принадлежат только этому вызову.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10"
+                },
+                {
+                  "name": "ref",
+                  "type": "int&",
+                  "value": "-> value",
+                  "address": "0x7ffd08",
+                  "pointsTo": "stack:main:value"
+                }
+              ]
+            },
+            {
+              "id": "square",
+              "func": "square",
+              "vars": [
+                {
+                  "name": "x",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffcf8"
+                },
+                {
+                  "name": "result",
+                  "type": "int",
+                  "value": "36",
+                  "address": "0x7ffcf4",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 6,
+          "title": "Возврат из square",
+          "note": "Оператор return копирует значение result в вызывающий код. После возврата фрейм square будет уничтожен вместе с x и result.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10"
+                },
+                {
+                  "name": "ref",
+                  "type": "int&",
+                  "value": "-> value",
+                  "address": "0x7ffd08",
+                  "pointsTo": "stack:main:value"
+                }
+              ]
+            },
+            {
+              "id": "square",
+              "func": "square",
+              "vars": [
+                {
+                  "name": "x",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffcf8"
+                },
+                {
+                  "name": "result",
+                  "type": "int",
+                  "value": "36",
+                  "address": "0x7ffcf4",
+                  "state": "changed"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 14,
+          "title": "Фрейм square уничтожен",
+          "note": "После возврата фрейм square исчез: адреса 0x7ffcf8 и 0x7ffcf4 больше не принадлежат переменным. В main появилась squared = 36.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10"
+                },
+                {
+                  "name": "ref",
+                  "type": "int&",
+                  "value": "-> value",
+                  "address": "0x7ffd08",
+                  "pointsTo": "stack:main:value"
+                },
+                {
+                  "name": "squared",
+                  "type": "int",
+                  "value": "36",
+                  "address": "0x7ffd0c",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 15,
+          "title": "Завершение main",
+          "note": "main готов вернуться. Скоро будет уничтожен и его фрейм — локальные переменные value и squared прекратят существование.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "value",
+                  "type": "int",
+                  "value": "6",
+                  "address": "0x7ffd10"
+                },
+                {
+                  "name": "ref",
+                  "type": "int&",
+                  "value": "-> value",
+                  "address": "0x7ffd08",
+                  "pointsTo": "stack:main:value"
+                },
+                {
+                  "name": "squared",
+                  "type": "int",
+                  "value": "36",
+                  "address": "0x7ffd0c"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 16,
+          "title": "Стек снова пуст",
+          "note": "Процесс завершён: фрейм main уничтожен, все локальные переменные исчезли. Автоматические объекты освобождаются без явного delete.",
+          "stack": [],
+          "heap": []
+        }
+      ]
+    },
+    {
+      "id": "dangling-pointer",
+      "title": "Висячий указатель (dangling)",
+      "description": "Указатель хранит адрес объекта, который уже освобождён. После delete память больше не принадлежит программе, но в p остался старый адрес — разыменование такого указателя является неопределённым поведением.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int* p = new int{42};\n    std::cout << *p << '\\n';\n    delete p;\n    p = nullptr;\n    return 0;\n}\n",
+      "steps": [
+        {
+          "line": 5,
+          "title": "Выделение памяти в куче",
+          "note": "Оператор new создаёт в куче объект int со значением 42 по адресу 0x1a20. Указатель p хранит этот адрес.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x1a20",
+                  "address": "0x7ffd04",
+                  "pointsTo": "h-42",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-42",
+              "address": "0x1a20",
+              "label": "int в куче",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 6,
+          "title": "Разыменование корректно",
+          "note": "Объект по адресу 0x1a20 ещё жив. Разыменование *p читает значение 42 — это законная операция.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x1a20",
+                  "address": "0x7ffd04",
+                  "pointsTo": "h-42"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-42",
+              "address": "0x1a20",
+              "label": "int в куче",
+              "type": "int",
+              "values": [
+                "42"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 7,
+          "title": "delete освобождает память",
+          "note": "delete возвращает блок 0x1a20 системе. Указатель p всё ещё хранит старый адрес и теперь является висячим (dangling) — красная стрелка указывает на освобождённую память.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x1a20",
+                  "address": "0x7ffd04",
+                  "pointsTo": "h-42",
+                  "state": "dangling"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-42",
+              "address": "0x1a20",
+              "label": "int (освобождён)",
+              "type": "int",
+              "values": [
+                "?"
+              ],
+              "state": "freed"
+            }
+          ]
+        },
+        {
+          "line": 8,
+          "title": "Обнуление указателя",
+          "note": "Присваивание nullptr убирает старый адрес из p: разыменовать p больше нельзя случайно, а проверка p != nullptr показывает, что объект отсутствует.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "nullptr",
+                  "address": "0x7ffd04",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        },
+        {
+          "line": 9,
+          "title": "Завершение main",
+          "note": "Фрейм main будет уничтожен, а освобождённая память по адресу 0x1a20 уже не принадлежит программе. Повторный delete или обращение к *p — ошибка.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "nullptr",
+                  "address": "0x7ffd04"
+                }
+              ]
+            }
+          ],
+          "heap": []
+        }
+      ]
+    },
+    {
+      "id": "heap-leak",
+      "title": "Утечка памяти (leak)",
+      "description": "Память, выделенная через new, не освобождается автоматически. Если потерять указатель на неё без delete, блок останется занятым до завершения процесса — это утечка.",
+      "code": "#include <iostream>\n\nint main()\n{\n    int* p = new int{7};\n    std::cout << *p << '\\n';\n    p = nullptr;\n    return 0;\n}\n",
+      "steps": [
+        {
+          "line": 5,
+          "title": "Выделение блока в куче",
+          "note": "new выделяет int со значением 7 по адресу 0x2b10. Указатель p — единственный владелец этого адреса.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x2b10",
+                  "address": "0x7ffd04",
+                  "pointsTo": "h-7",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-7",
+              "address": "0x2b10",
+              "label": "int в куче",
+              "type": "int",
+              "values": [
+                "7"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 6,
+          "title": "Использование памяти",
+          "note": "Чтение *p даёт 7. Пока указатель жив, блок 0x2b10 доступен.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x2b10",
+                  "address": "0x7ffd04",
+                  "pointsTo": "h-7"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-7",
+              "address": "0x2b10",
+              "label": "int в куче",
+              "type": "int",
+              "values": [
+                "7"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 7,
+          "title": "Указатель потерян — утечка",
+          "note": "Указатель p затёрт значением nullptr, а delete так и не вызван. Адрес 0x2b10 больше нигде не хранится — освободить блок невозможно, это утечка (leak).",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "nullptr",
+                  "address": "0x7ffd04",
+                  "state": "changed"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-7",
+              "address": "0x2b10",
+              "label": "int (утечка)",
+              "type": "int",
+              "values": [
+                "7"
+              ],
+              "state": "leaked",
+              "note": "Нет ни одного указателя на блок"
+            }
+          ]
+        },
+        {
+          "line": 8,
+          "title": "Утечка переживает выход из main",
+          "note": "Локальные переменные уничтожаются, но куча сама не очищается: блок 0x2b10 останется занятым до завершения процесса. В современном C++ для владения используют контейнеры и умные указатели (RAII).",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "nullptr",
+                  "address": "0x7ffd04"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-7",
+              "address": "0x2b10",
+              "label": "int (утечка)",
+              "type": "int",
+              "values": [
+                "7"
+              ],
+              "state": "leaked"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vector-reallocation",
+      "title": "Реаллокация std::vector: capacity и указатели",
+      "description": "std::vector хранит элементы в непрерывном буфере кучи. Когда size превышает capacity, вектор выделяет новый буфер, переносит элементы и освобождает старый. Указатели и итераторы на старые элементы становятся висячими.",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> v{10};\n    v.push_back(20);\n    int* p = &v[0];\n    std::cout << *p << '\\n';\n    v.push_back(30);\n    v.push_back(40);\n    std::cout << v.size() << ' ' << v.capacity() << '\\n';\n    return 0;\n}\n",
+      "steps": [
+        {
+          "line": 6,
+          "title": "Начальный буфер",
+          "note": "Вектор v создаёт в куче буфер на 1 элемент (capacity = 1) по адресу 0x3a00 и кладёт туда 10.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=1, capacity=1",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf1",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf1",
+              "address": "0x3a00",
+              "label": "буфер v (capacity = 1)",
+              "type": "int[1]",
+              "values": [
+                "10"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 7,
+          "title": "Реаллокация 1 → 2",
+          "note": "push_back(20) не помещается в capacity = 1: вектор выделяет новый буфер 0x3c00 на 2 элемента, переносит туда 10 и освобождает старый буфер 0x3a00.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=2, capacity=2",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf2",
+                  "state": "changed"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf1",
+              "address": "0x3a00",
+              "label": "старый буфер (освобождён)",
+              "type": "int[1]",
+              "values": [
+                "10"
+              ],
+              "state": "freed"
+            },
+            {
+              "id": "h-buf2",
+              "address": "0x3c00",
+              "label": "новый буфер (capacity = 2)",
+              "type": "int[2]",
+              "values": [
+                "10",
+                "20"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 8,
+          "title": "Указатель на элемент",
+          "note": "Выражение &v[0] возвращает адрес первого элемента текущего буфера — 0x3c00. Указатель p сохраняет этот адрес.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=2, capacity=2",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf2"
+                },
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x3c00",
+                  "address": "0x7ffd18",
+                  "pointsTo": "h-buf2",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf2",
+              "address": "0x3c00",
+              "label": "буфер v (capacity = 2)",
+              "type": "int[2]",
+              "values": [
+                "10",
+                "20"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 9,
+          "title": "Указатель действителен",
+          "note": "Разыменование *p даёт 10: буфер 0x3c00 всё ещё принадлежит вектору, реаллокации пока не было.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=2, capacity=2",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf2"
+                },
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x3c00",
+                  "address": "0x7ffd18",
+                  "pointsTo": "h-buf2"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf2",
+              "address": "0x3c00",
+              "label": "буфер v (capacity = 2)",
+              "type": "int[2]",
+              "values": [
+                "10",
+                "20"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 10,
+          "title": "Реаллокация 2 → 4: p становится висячим",
+          "note": "push_back(30) снова превышает capacity: данные переезжают в буфер 0x3e00 на 4 элемента, старый буфер 0x3c00 освобождается. Указатель p всё ещё хранит 0x3c00 — он стал висячим.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=3, capacity=4",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf3",
+                  "state": "changed"
+                },
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x3c00",
+                  "address": "0x7ffd18",
+                  "pointsTo": "h-buf2",
+                  "state": "dangling"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf2",
+              "address": "0x3c00",
+              "label": "старый буфер (освобождён)",
+              "type": "int[2]",
+              "values": [
+                "10",
+                "20"
+              ],
+              "state": "freed"
+            },
+            {
+              "id": "h-buf3",
+              "address": "0x3e00",
+              "label": "новый буфер (capacity = 4)",
+              "type": "int[4]",
+              "values": [
+                "10",
+                "20",
+                "30"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 11,
+          "title": "Без реаллокации: 4 помещается в capacity = 4",
+          "note": "push_back(40) записывает элемент в свободную ячейку буфера 0x3e00. Вектор вырос до size = 4, но p по-прежнему висячий: старый адрес 0x3c00 недействителен.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=4, capacity=4",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf3"
+                },
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x3c00",
+                  "address": "0x7ffd18",
+                  "pointsTo": "h-buf2",
+                  "state": "dangling"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf2",
+              "address": "0x3c00",
+              "label": "старый буфер (освобождён)",
+              "type": "int[2]",
+              "values": [
+                "10",
+                "20"
+              ],
+              "state": "freed"
+            },
+            {
+              "id": "h-buf3",
+              "address": "0x3e00",
+              "label": "буфер v (capacity = 4)",
+              "type": "int[4]",
+              "values": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "state": "changed"
+            }
+          ]
+        },
+        {
+          "line": 12,
+          "title": "Итог: указатели на элементы ненадёжны",
+          "note": "v.size() == 4 и capacity == 4. Обращаться к *p нельзя: буфер 0x3c00 освобождён. После push_back, меняющего capacity, старые указатели и итераторы на элементы vector использовать запрещено.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "v",
+                  "type": "std::vector<int>",
+                  "value": "size=4, capacity=4",
+                  "address": "0x7ffd20",
+                  "pointsTo": "h-buf3"
+                },
+                {
+                  "name": "p",
+                  "type": "int*",
+                  "value": "0x3c00",
+                  "address": "0x7ffd18",
+                  "pointsTo": "h-buf2",
+                  "state": "dangling"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-buf2",
+              "address": "0x3c00",
+              "label": "старый буфер (освобождён)",
+              "type": "int[2]",
+              "values": [
+                "10",
+                "20"
+              ],
+              "state": "freed"
+            },
+            {
+              "id": "h-buf3",
+              "address": "0x3e00",
+              "label": "буфер v (capacity = 4)",
+              "type": "int[4]",
+              "values": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copy-vs-move",
+      "title": "Копирование и std::move",
+      "description": "Копирование создаёт новый буфер и дублирует данные. std::move передаёт владение буфером без копирования: источник остаётся в валидном, но пустом состоянии (moved-from).",
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nint main()\n{\n    std::string source = \"hello\";\n    std::string copy = source;\n    std::string moved = std::move(source);\n    std::cout << copy << ' ' << moved << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "hello hello\n",
+      "steps": [
+        {
+          "line": 7,
+          "title": "Исходная строка",
+          "note": "Строка source хранит в куче буфер 0x4a00 с символами \"hello\". Сам объект std::string расположен на стеке по адресу 0x7ffd30.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "source",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd30",
+                  "pointsTo": "h-src",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-src",
+              "address": "0x4a00",
+              "label": "буфер source",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 8,
+          "title": "Копирование",
+          "note": "Конструктор копирования создаёт для copy отдельный буфер 0x4b00 и копирует туда все символы. Теперь source и copy независимы.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "source",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd30",
+                  "pointsTo": "h-src"
+                },
+                {
+                  "name": "copy",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd40",
+                  "pointsTo": "h-copy",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-src",
+              "address": "0x4a00",
+              "label": "буфер source",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ]
+            },
+            {
+              "id": "h-copy",
+              "address": "0x4b00",
+              "label": "новый буфер копии",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ],
+              "state": "new"
+            }
+          ]
+        },
+        {
+          "line": 9,
+          "title": "Перемещение: владение передано",
+          "note": "std::move не копирует символы: moved забирает буфер source (0x4a00). Объект source остаётся на стеке, но становится пустым (moved-from) — его буфер больше не принадлежит ему.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "source",
+                  "type": "std::string",
+                  "value": "(moved-from)",
+                  "address": "0x7ffd30",
+                  "state": "moved-from"
+                },
+                {
+                  "name": "copy",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd40",
+                  "pointsTo": "h-copy"
+                },
+                {
+                  "name": "moved",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-src",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-src",
+              "address": "0x4a00",
+              "label": "буфер, переданный moved",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ],
+              "state": "changed"
+            },
+            {
+              "id": "h-copy",
+              "address": "0x4b00",
+              "label": "буфер copy",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 10,
+          "title": "Оба буфера валидны",
+          "note": "copy по-прежнему владеет своим буфером 0x4b00, moved — буфером 0x4a00. У source нет буфера: читать его значение нельзя, но можно уничтожить или присвоить новое.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "source",
+                  "type": "std::string",
+                  "value": "(moved-from)",
+                  "address": "0x7ffd30",
+                  "state": "moved-from"
+                },
+                {
+                  "name": "copy",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd40",
+                  "pointsTo": "h-copy"
+                },
+                {
+                  "name": "moved",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-src"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-src",
+              "address": "0x4a00",
+              "label": "буфер moved",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ]
+            },
+            {
+              "id": "h-copy",
+              "address": "0x4b00",
+              "label": "буфер copy",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ]
+            }
+          ]
+        },
+        {
+          "line": 11,
+          "title": "Освобождение без дублей",
+          "note": "При выходе из main деструкторы освободят оба буфера — 0x4a00 и 0x4b00 — ровно по одному разу. Перемещение не создаёт ни утечки, ни двойного освобождения.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "source",
+                  "type": "std::string",
+                  "value": "(moved-from)",
+                  "address": "0x7ffd30",
+                  "state": "moved-from"
+                },
+                {
+                  "name": "copy",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd40",
+                  "pointsTo": "h-copy"
+                },
+                {
+                  "name": "moved",
+                  "type": "std::string",
+                  "value": "\"hello\"",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-src"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-src",
+              "address": "0x4a00",
+              "label": "буфер moved",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ]
+            },
+            {
+              "id": "h-copy",
+              "address": "0x4b00",
+              "label": "буфер copy",
+              "type": "char[6]",
+              "values": [
+                "h",
+                "e",
+                "l",
+                "l",
+                "o",
+                "\\0"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared-ptr-refcount",
+      "title": "std::shared_ptr и счётчик ссылок",
+      "description": "std::shared_ptr хранит указатель на объект и на блок управления со счётчиком сильных ссылок (use_count). Копирование увеличивает счётчик, уничтожение уменьшает; объект освобождается, когда счётчик доходит до нуля.",
+      "code": "#include <iostream>\n#include <memory>\n\nint main()\n{\n    std::shared_ptr<int> first = std::make_shared<int>(42);\n    {\n        std::shared_ptr<int> second = first;\n        std::cout << first.use_count() << '\\n';\n    }\n    std::cout << first.use_count() << ' ' << *first << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "2\n1 42\n",
+      "steps": [
+        {
+          "line": 6,
+          "title": "Создание shared_ptr",
+          "note": "std::make_shared выделяет в куче объект int = 42 и блок управления со счётчиком. Указатель first хранит адрес блока 0x5a00, use_count = 1.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "first",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-ctrl",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-ctrl",
+              "address": "0x5a00",
+              "label": "объект + блок управления",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "state": "new",
+              "refCount": 1
+            }
+          ]
+        },
+        {
+          "line": 8,
+          "title": "Копирование увеличивает счётчик",
+          "note": "Конструктор копирования second разделяет владение тем же блоком 0x5a00. Счётчик сильных ссылок становится равен 2.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "first",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-ctrl"
+                }
+              ]
+            },
+            {
+              "id": "block",
+              "func": "блок { }",
+              "vars": [
+                {
+                  "name": "second",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd60",
+                  "pointsTo": "h-ctrl",
+                  "state": "new"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-ctrl",
+              "address": "0x5a00",
+              "label": "объект + блок управления",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "state": "changed",
+              "refCount": 2
+            }
+          ]
+        },
+        {
+          "line": 9,
+          "title": "use_count() == 2",
+          "note": "Оба указателя владеют объектом: use_count() возвращает 2. Объект не будет освобождён, пока существует хотя бы один владелец.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "first",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-ctrl"
+                }
+              ]
+            },
+            {
+              "id": "block",
+              "func": "блок { }",
+              "vars": [
+                {
+                  "name": "second",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd60",
+                  "pointsTo": "h-ctrl"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-ctrl",
+              "address": "0x5a00",
+              "label": "объект + блок управления",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "refCount": 2
+            }
+          ]
+        },
+        {
+          "line": 10,
+          "title": "Конец блока: счётчик уменьшился",
+          "note": "Фрейм блока уничтожен вместе с second. Деструктор shared_ptr уменьшил счётчик до 1 — объект ещё жив, потому что им владеет first.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "first",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-ctrl",
+                  "state": "changed"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-ctrl",
+              "address": "0x5a00",
+              "label": "объект + блок управления",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "state": "changed",
+              "refCount": 1
+            }
+          ]
+        },
+        {
+          "line": 11,
+          "title": "Объект доступен через first",
+          "note": "use_count() == 1, а *first == 42: последний владелец может спокойно пользоваться объектом. Когда и он исчезнет, счётчик дойдёт до нуля.",
+          "stack": [
+            {
+              "id": "main",
+              "func": "main",
+              "vars": [
+                {
+                  "name": "first",
+                  "type": "std::shared_ptr<int>",
+                  "value": "0x5a00",
+                  "address": "0x7ffd50",
+                  "pointsTo": "h-ctrl"
+                }
+              ]
+            }
+          ],
+          "heap": [
+            {
+              "id": "h-ctrl",
+              "address": "0x5a00",
+              "label": "объект + блок управления",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "refCount": 1
+            }
+          ]
+        },
+        {
+          "line": 12,
+          "title": "Счётчик дошёл до нуля — освобождение",
+          "note": "При выходе из main деструктор first уменьшит счётчик до 0, после чего объект 42 и блок управления 0x5a00 будут освобождены. Утечки нет.",
+          "stack": [],
+          "heap": [
+            {
+              "id": "h-ctrl",
+              "address": "0x5a00",
+              "label": "объект + блок управления (освобождён)",
+              "type": "int",
+              "values": [
+                "42"
+              ],
+              "state": "freed",
+              "refCount": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

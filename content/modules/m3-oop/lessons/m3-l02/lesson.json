@@ -1,0 +1,183 @@
+{
+  "id": "m3-l02",
+  "moduleId": "m3",
+  "order": 2,
+  "title": "Конструкторы, списки инициализации и делегирование",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Конструктор** — специальный метод класса, который вызывается при создании объекта. Его имя совпадает с именем класса, а возвращаемого типа нет. Конструктор задаёт начальные значения полей, используя **список инициализации**: `Point(int x, int y) : x_{x}, y_{y} {}`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-ctor",
+      "title": "Конструктор со списком инициализации",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Point\n{\npublic:\n    Point(int x, int y) : x_{x}, y_{y} {}\n\n    int x() const { return x_; }\n    int y() const { return y_; }\nprivate:\n    int x_ { 0 };\n    int y_ { 0 };\n};\n\nint main()\n{\n    Point point{ 3, 4 };\n    std::cout << point.x() << ',' << point.y() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "3,4\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Конструкторы можно перегружать: класс может иметь несколько конструкторов с разными параметрами. **Делегирующий конструктор** передаёт инициализацию другому конструктору того же класса: `User() : User{\"guest\", 0} {}`. Так общая логика не дублируется. Поля инициализируются в порядке их объявления в классе, а не в порядке строк списка инициализации."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-delegating",
+      "title": "Делегирующий конструктор",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nclass User\n{\npublic:\n    User() : User{\"guest\", 0} {}\n    User(const std::string& name, int level) : name_{name}, level_{level} {}\n\n    const std::string& name() const { return name_; }\n    int level() const { return level_; }\nprivate:\n    std::string name_;\n    int level_ { 0 };\n};\n\nint main()\n{\n    User guest;\n    User ada{ \"Ada\", 3 };\n    std::cout << guest.name() << ' ' << guest.level() << '\\n';\n    std::cout << ada.name() << ' ' << ada.level() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "guest 0\nAda 3\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Записывайте поля в список инициализации конструктора, а не присваивайте их в теле: так поля создаются сразу с нужным значением. Core Guidelines C.49: Prefer initialization to assignment in constructors; C.47: порядок инициализации соответствует порядку объявления полей.",
+      "title": "Инициализация вместо присваивания"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.9 — Introduction to constructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-constructors/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.10 — Constructor member initializer lists",
+          "url": "https://www.learncpp.com/cpp-tutorial/constructor-member-initializer-lists/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.11 — Default constructors and default arguments",
+          "url": "https://www.learncpp.com/cpp-tutorial/default-constructors-and-default-arguments/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.12 — Delegating constructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/delegating-constructors/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Constructors",
+          "url": "https://en.cppreference.com/w/cpp/language/constructor"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.49: Prefer initialization to assignment in constructors",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-initialize"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.47: Define and initialize data members in the order of member declaration",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-order"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что такое список инициализации конструктора?",
+      "options": [
+        "Часть после двоеточия, где полям сразу задаются начальные значения",
+        "Перечень аргументов командной строки",
+        "Список всех методов класса"
+      ],
+      "correct": 0,
+      "explanation": "Например: `Point(int x, int y) : x_{x}, y_{y} {}` — поля инициализируются до выполнения тела конструктора."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем нужен делегирующий конструктор?",
+      "options": [
+        "Чтобы один конструктор вызывал другой конструктор того же класса и не дублировать код",
+        "Чтобы создать объект без вызова конструктора",
+        "Чтобы преобразовать класс в структуру"
+      ],
+      "correct": 0,
+      "explanation": "Конструктор `User() : User{\"guest\", 0} {}` делегирует инициализацию другому конструктору User."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l02-t1",
+      "title": "Класс Time",
+      "statement": "Реализуйте класс `Time` с конструктором `Time(int hours, int minutes)`, const-методами `hours()`, `minutes()` и `totalMinutes()`. Конструктор должен сохранять переданные часы и минуты, а `totalMinutes()` возвращать общее число минут. main читает часы и минуты и выводит общее число минут.",
+      "outputFormat": "Одна строка — общее количество минут.",
+      "hints": [
+        "Инициализируйте поля в списке инициализации: `: hours_{hours}, minutes_{minutes}`.",
+        "`totalMinutes()` возвращает `hours_ * 60 + minutes_`."
+      ],
+      "starter": "#include <iostream>\n\nclass Time\n{\npublic:\n    Time(int hours, int minutes) : hours_{0}, minutes_{0}\n    {\n        (void)hours;\n        (void)minutes;\n    }\n\n    int hours() const { return hours_; }\n    int minutes() const { return minutes_; }\n    int totalMinutes() const { return (hours_ + minutes_) * 0; }\nprivate:\n    int hours_ { 0 };\n    int minutes_ { 0 };\n};\n\nint main()\n{\n    int hours { 0 };\n    int minutes { 0 };\n    std::cin >> hours >> minutes;\n    Time time{ hours, minutes };\n    std::cout << time.totalMinutes() << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nclass Time\n{\npublic:\n    Time(int hours, int minutes) : hours_{hours}, minutes_{minutes} {}\n\n    int hours() const { return hours_; }\n    int minutes() const { return minutes_; }\n    int totalMinutes() const { return hours_ * 60 + minutes_; }\nprivate:\n    int hours_ { 0 };\n    int minutes_ { 0 };\n};\n\nint main()\n{\n    int hours { 0 };\n    int minutes { 0 };\n    std::cin >> hours >> minutes;\n    Time time{ hours, minutes };\n    std::cout << time.totalMinutes() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2 30\n",
+          "expectedStdout": "150\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0 45\n",
+          "expectedStdout": "45\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1 0\n",
+          "expectedStdout": "60\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l02-t2",
+      "title": "Два конструктора User",
+      "statement": "Реализуйте конструктор по умолчанию, который делегирует конструктору с именем и создаёт пользователя `guest`, и конструктор `User(const std::string& name)`, сохраняющий имя. main уже готов: он читает слово и выводит приветствие. Если введён `-`, используется пользователь по умолчанию.",
+      "outputFormat": "Одна строка: `Привет, <имя>!`.",
+      "hints": [
+        "Конструктор по умолчанию: `User() : User{\"guest\"} {}`.",
+        "Конструктор с именем инициализирует поле `name_{name}`."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nclass User\n{\npublic:\n    User() : name_{} {}\n    User(const std::string& name) : name_{}\n    {\n        (void)name;\n    }\n\n    const std::string& name() const\n    {\n        return name_;\n    }\n\nprivate:\n    std::string name_;\n};\n\nint main()\n{\n    std::string input;\n    std::cin >> input;\n    User user;\n    if (input != \"-\") {\n        user = User{ input };\n    }\n    std::cout << \"Привет, \" << user.name() << \"!\\n\";\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nclass User\n{\npublic:\n    User() : User{ \"guest\" } {}\n    User(const std::string& name) : name_{name} {}\n\n    const std::string& name() const\n    {\n        return name_;\n    }\n\nprivate:\n    std::string name_;\n};\n\nint main()\n{\n    std::string input;\n    std::cin >> input;\n    User user;\n    if (input != \"-\") {\n        user = User{ input };\n    }\n    std::cout << \"Привет, \" << user.name() << \"!\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "Аня\n",
+          "expectedStdout": "Привет, Аня!\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-\n",
+          "expectedStdout": "Привет, guest!\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "Иван\n",
+          "expectedStdout": "Привет, Иван!\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "syntax:class",
+      "syntax:std-string",
+      "header:string",
+      "syntax:reference"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "id": "m1-l06",
+  "moduleId": "m1",
+  "order": 6,
+  "title": "Ключевые слова и именование идентификаторов",
+  "estMinutes": 20,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Идентификатор** — это имя, которое программист даёт переменной, функции или типу. В C++ идентификатор может состоять из латинских букв, цифр и символа подчёркивания `_`, причём начинаться с цифры нельзя. Регистр букв важен: `score` и `Score` — два разных имени."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Ключевые слова** — зарезервированные слова языка: `int`, `return`, `if`, `for`, `class`, `new` и другие. Их нельзя использовать как имена переменных. Полный список ключевых слов C++23 приведён на cppreference; по мере изучения языка мы будем знакомиться с ними постепенно."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-identifiers",
+      "title": "Осмысленные имена переменных",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int appleCount { 5 };\n    int pearCount { 3 };\n    std::cout << appleCount << '\\n';\n    std::cout << pearCount << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\n3\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Хорошее имя отвечает на вопрос «что здесь хранится?»: `appleCount`, `totalSeconds`, `width`. Плохие имена — `a`, `x1`, `myVariable` без смысла. Соглашение об именовании в этом курсе — **camelCase** для переменных: первое слово со строчной буквы, каждое следующее — с заглавной. Правило C++ Core Guidelines NL.5 напоминает: не кодируйте тип в имени (`iAppleCount` — плохо, `appleCount` — хорошо)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-case",
+      "title": "Регистр букв имеет значение",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int score { 10 };\n    int Score { 20 };\n    std::cout << score << ' ' << Score << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "10 20\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Не используйте ключевые слова как имена",
+      "markdown": "Даже если компилятор подсказывает непонятную ошибку, проверьте, не назвали ли вы переменную зарезервированным словом: `int class { 5 };` — ошибка."
+    },
+    {
+      "type": "code",
+      "id": "ex-l06-keyword",
+      "title": "Ключевое слово в роли имени",
+      "expect": "compile-fail",
+      "compileFailNote": "class — ключевое слово C++, его нельзя использовать как идентификатор переменной.",
+      "expectError": "class",
+      "code": "#include <iostream>\n\nint main()\n{\n    int class { 5 };\n    std::cout << class << '\\n';\n    return 0;\n}\n",
+      "forwardRefExempt": [
+        "syntax:class"
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Соглашения об именовании",
+      "markdown": "Переменные — `camelCase`; имена должны быть короткими настолько, насколько позволяет область видимости, и понятными. Однобуквенные имена допустимы только в маленьких локальных выражениях (например, счётчики циклов в будущем), но не для смысловых данных."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.7 — Keywords and naming identifiers",
+          "url": "https://www.learncpp.com/cpp-tutorial/keywords-and-naming-identifiers/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Identifiers",
+          "url": "https://en.cppreference.com/w/cpp/language/identifiers"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — C++ keywords",
+          "url": "https://en.cppreference.com/w/cpp/keyword"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — NL.5: Avoid encoding type information in names",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#nl5-avoid-encoding-type-information-in-names"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какое имя переменной корректно с точки зрения правил C++?",
+      "options": [
+        "2ndValue",
+        "second_value",
+        "int",
+        "my-value"
+      ],
+      "correct": 1,
+      "explanation": "Идентификатор может содержать буквы, цифры и _, не может начинаться с цифры, не может быть ключевым словом и не может содержать дефис."
+    },
+    {
+      "id": "q2",
+      "question": "Можно ли в одной программе объявить переменные `score` и `Score`?",
+      "options": [
+        "Да, это два разных имени",
+        "Нет, регистр не важен",
+        "Да, но только внутри main"
+      ],
+      "correct": 0,
+      "explanation": "C++ различает регистр букв, поэтому score и Score — разные идентификаторы. Но называть так две переменные — плохая практика."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l06-t1",
+      "title": "Осмысленные имена",
+      "statement": "Объявите две переменные с осмысленными именами `appleCount` и `pearCount`, инициализированные нулём. Прочитайте в них два целых числа и выведите `appleCount`, затем `pearCount` — каждое на отдельной строке.",
+      "outputFormat": "Две строки: appleCount, затем pearCount.",
+      "hints": [
+        "`int appleCount {}; int pearCount {};`",
+        "`std::cin >> appleCount >> pearCount;`"
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Объявите appleCount и pearCount, прочитайте и выведите их\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int appleCount {};\n    int pearCount {};\n    std::cin >> appleCount >> pearCount;\n    std::cout << appleCount << '\\n';\n    std::cout << pearCount << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5 3\n",
+          "expectedStdout": "5\n3\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0 0\n",
+          "expectedStdout": "0\n0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "120 7\n",
+          "expectedStdout": "120\n7\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l06-t2",
+      "title": "Подпись температуры",
+      "statement": "Прочитайте целое число `temperature`. Выведите строку в точности такого вида: `Temperature: <значение>` (после значения — перевод строки).",
+      "outputFormat": "Одна строка, например: Temperature: 21",
+      "hints": [
+        "Цепочка вывода: `std::cout << \"Temperature: \" << temperature << '\\n';`"
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте temperature и выведите подпись\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int temperature { 0 };\n    std::cin >> temperature;\n    std::cout << \"Temperature: \" << temperature << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "21\n",
+          "expectedStdout": "Temperature: 21\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-5\n",
+          "expectedStdout": "Temperature: -5\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "Temperature: 0\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "id": "m4-l08",
+  "moduleId": "m4",
+  "order": 8,
+  "title": "Перемещение, std::move и правило пяти",
+  "estMinutes": 50,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Когда объект хранит большой ресурс (например, динамический массив), копирование дорого. **Перемещение (move)** позволяет *передать* ресурс от одного объекта другому, не копируя содержимое: старый объект остаётся в «пустом» состоянии, а новый забирает его буфер. Движущие операции узнают по двойному амперсанду (rvalue-ссылка): `Constructor(Constructor&& other)` и `operator=(Constructor&& other)`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-move",
+      "title": "std::move и правило пяти на примере Buffer",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <utility>\n\nclass Buffer\n{\npublic:\n    Buffer(int size) : size_{ size }, data_{ new int[size] } {}\n\n    ~Buffer() { delete[] data_; }\n\n    Buffer(const Buffer& other) : size_{ other.size_ }, data_{ new int[other.size_] } {\n        for (int i { 0 }; i < size_; ++i) data_[i] = other.data_[i];\n    }\n\n    Buffer& operator=(const Buffer& other) {\n        if (this != &other) {\n            delete[] data_;\n            size_ = other.size_;\n            data_ = new int[size_];\n            for (int i { 0 }; i < size_; ++i) data_[i] = other.data_[i];\n        }\n        return *this;\n    }\n\n    Buffer(Buffer&& other) noexcept : size_{ other.size_ }, data_{ other.data_ } {\n        other.size_ = 0;\n        other.data_ = nullptr;\n    }\n\n    Buffer& operator=(Buffer&& other) noexcept {\n        if (this != &other) {\n            delete[] data_;\n            size_ = other.size_;\n            data_ = other.data_;\n            other.size_ = 0;\n            other.data_ = nullptr;\n        }\n        return *this;\n    }\n\nprivate:\n    int size_ { 0 };\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    Buffer first{ 100 };\n    Buffer second{ std::move(first) };\n    std::cout << \"перемещено\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "перемещено\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Правило пяти**: если класс сам управляет ресурсом и определяет любой из пяти особых методов — деструктор, конструктор копирования, оператор присваивания копированием, конструктор перемещения, оператор присваивания перемещением — обычно нужны все пять. Перемещающие методы помечают `noexcept`, чтобы контейнеры (`std::vector`, `std::string`) могли безопасно перемещать элементы при перераспределении. `std::move` (заголовок `<utility>`) лишь *приводит* объект к rvalue-ссылке, разрешая выбрать движущую операцию — сам он ничего не перемещает."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "После `std::move(obj)` источник остаётся в корректном, но неопределённом состоянии: им можно снова присвоить значение, но читать его прежнее содержимое нельзя. Потому после перемещения обычно создают новый объект или присваивают новое значение.",
+      "title": "std::move делает объект «опустошённым»"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.3 — Move constructors and move assignment",
+          "url": "https://www.learncpp.com/cpp-tutorial/move-constructors-and-move-assignment/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.4 — std::move",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdmove/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::move",
+          "url": "https://en.cppreference.com/w/cpp/utility/move"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Reference declaration (rvalue refs)",
+          "url": "https://en.cppreference.com/w/cpp/language/reference"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.21: If you define or =delete any default operation, define or =delete them all",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c-defop"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает std::move(x)?",
+      "options": [
+        "Приводит x к rvalue-ссылке, позволяя выбрать перемещающую операцию",
+        "Немедленно перемещает содержимое x в другую переменную",
+        "Удаляет x"
+      ],
+      "correct": 0,
+      "explanation": "std::move — это static_cast к rvalue-ссылке; он только открывает путь к перемещению, а сама операция выполняется конструктором/присваиванием."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем правило пяти?",
+      "options": [
+        "Если класс сам владеет ресурсом и определяет один из особых методов, лучше определить все пять корректно",
+        "Чтобы класс был абстрактным",
+        "Чтобы запретить копирование"
+      ],
+      "correct": 0,
+      "explanation": "Ручное управление ресурсом обычно требует деструктора, копи- и move-конструкторов и присваиваний."
+    },
+    {
+      "id": "q3",
+      "question": "Что означает noexcept у перемещающего конструктора?",
+      "options": [
+        "Операция не бросает исключений",
+        "Операция всегда выполняется в одном потоке",
+        "Операция возвращает void"
+      ],
+      "correct": 0,
+      "explanation": "noexcept говорит компилятору, что функция не выбросит исключение; позволяет контейнерам безопасно перемещать элементы."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l08-t1",
+      "title": "Класс ArrayHolder: правило пяти",
+      "statement": "Реализуйте класс `ArrayHolder`, владеющий массивом `int*`. Определите деструктор, конструктор копирования, оператор присваивания копированием, перемещающий конструктор `noexcept` и оператор присваивания перемещением `noexcept`. main создаёт объект, перемещает его в другой и выводит \"ok\".",
+      "outputFormat": "Строка `ok`.",
+      "hints": [
+        "Конструктор копирования выделяет новый массив и копирует элементы.",
+        "Move-конструктор забирает указатель и обнуляет источник (`data_ = nullptr`).",
+        "Не забывайте `delete[]` в деструкторе и в операторе присваивания."
+      ],
+      "starter": "#include <iostream>\n\nclass ArrayHolder\n{\npublic:\n    ArrayHolder(int size) : size_{ size }, data_{ new int[size] } {}\n    ~ArrayHolder() { delete[] data_; }\n\nprivate:\n    int size_ { 0 };\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    ArrayHolder first{ 10 };\n    ArrayHolder second{ std::move(first) };\n    std::cout << \"ok\\n\";\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <utility>\n\nclass ArrayHolder\n{\npublic:\n    ArrayHolder(int size) : size_{ size }, data_{ new int[size] } {}\n    ~ArrayHolder() { delete[] data_; }\n\n    ArrayHolder(const ArrayHolder& other) : size_{ other.size_ }, data_{ new int[other.size_] } {\n        for (int i { 0 }; i < size_; ++i) data_[i] = other.data_[i];\n    }\n\n    ArrayHolder& operator=(const ArrayHolder& other) {\n        if (this != &other) {\n            delete[] data_;\n            size_ = other.size_;\n            data_ = new int[size_];\n            for (int i { 0 }; i < size_; ++i) data_[i] = other.data_[i];\n        }\n        return *this;\n    }\n\n    ArrayHolder(ArrayHolder&& other) noexcept : size_{ other.size_ }, data_{ other.data_ } {\n        other.size_ = 0;\n        other.data_ = nullptr;\n    }\n\n    ArrayHolder& operator=(ArrayHolder&& other) noexcept {\n        if (this != &other) {\n            delete[] data_;\n            size_ = other.size_;\n            data_ = other.data_;\n            other.size_ = 0;\n            other.data_ = nullptr;\n        }\n        return *this;\n    }\n\nprivate:\n    int size_ { 0 };\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    ArrayHolder first{ 10 };\n    ArrayHolder second{ std::move(first) };\n    std::cout << \"ok\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "ok\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "ok\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "",
+          "expectedStdout": "ok\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l08-t2",
+      "kind": "code-reading",
+      "title": "Что осталось в перемещённой строке",
+      "statement": "Определите, что выведет программа, не запуская компилятор.",
+      "code": "#include <iostream>\n#include <string>\n#include <utility>\n\nint main()\n{\n    std::string a{ \"hello world\" };\n    std::string b;\n    b = std::move(a);\n    std::cout << a.size() << ' ' << b.size() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "0 11"
+      ],
+      "explanation": "После std::move(a) содержимое переехало в b, поэтому a пуста (size 0), а в b строка \"hello world\" из 11 символов."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:std-move",
+      "syntax:noexcept",
+      "header:utility"
+    ],
+    "requiredConcepts": [
+      "syntax:reference",
+      "header:iostream",
+      "header:string"
+    ],
+    "forbiddenTokens": []
+  }
+}

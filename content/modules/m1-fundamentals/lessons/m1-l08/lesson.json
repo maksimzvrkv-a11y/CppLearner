@@ -1,0 +1,198 @@
+{
+  "id": "m1-l08",
+  "moduleId": "m1",
+  "order": 8,
+  "title": "Выражения, приоритет операций и скобки",
+  "estMinutes": 30,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Выражение** — это последовательность операторов и операндов, которая вычисляется в одно значение. Когда в выражении несколько операторов, порядок вычисления определяет **приоритет** (precedence) и **ассоциативность**. Умножение, деление и остаток имеют более высокий приоритет, чем сложение и вычитание, а операторы с одинаковым приоритетом выполняются слева направо."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-precedence",
+      "title": "Приоритет и скобки",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    std::cout << 2 + 3 * 4 << '\\n';\n    std::cout << (2 + 3) * 4 << '\\n';\n    std::cout << 20 - 5 - 3 << '\\n';\n    std::cout << 20 - (5 - 3) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "14\n20\n12\n18\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Круглые скобки `( )` позволяют явно задать порядок вычисления: всё, что внутри, вычисляется первым. `2 + 3 * 4` равно 14, потому что сначала выполняется `3 * 4`; `(2 + 3) * 4` равно 20. Даже если приоритет кажется очевидным, скобки делают намерение автора явным и защищают от ошибок."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-calc",
+      "title": "Вычисление с переменными и скобками",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    int c { 0 };\n    std::cin >> a >> b >> c;\n    std::cout << a * (b + c) << '\\n';\n    return 0;\n}\n",
+      "stdin": "2 3 4\n",
+      "expectedStdout": "14\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Скобки — это бесплатно",
+      "markdown": "Скобки не замедляют программу и не усложняют её. Если сомневаетесь в приоритете операторов — ставьте скобки. Полную таблицу приоритетов можно найти на cppreference."
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Целочисленное деление и потеря точности",
+      "markdown": "Помните: `a / b` для целых отбрасывает остаток. Правило C++ Core Guidelines ES.46 предупреждает о потере точности при арифметических преобразованиях — в нашем курсе целых чисел это особенно заметно при делении."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Ассоциативность важна и для вычитания: `20 - 5 - 3` вычисляется как `(20 - 5) - 3 = 12`, а не `20 - (5 - 3) = 18`. Порядок слева направо — правило по умолчанию для `+`, `-`, `*`, `/`, `%`."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.10 — Introduction to expressions",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-expressions/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Operator precedence",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_precedence"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Expressions",
+          "url": "https://en.cppreference.com/w/cpp/language/expressions"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.46: Avoid lossy (narrowing, truncating) arithmetic conversions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es46-avoid-lossy-narrowing-truncating-arithmetic-conversions"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Чему равно `2 + 3 * 4`?",
+      "options": [
+        "20",
+        "14",
+        "24"
+      ],
+      "correct": 1,
+      "explanation": "Сначала умножение: 3 * 4 = 12, затем сложение: 2 + 12 = 14."
+    },
+    {
+      "id": "q2",
+      "question": "Как изменить порядок вычисления в выражении?",
+      "options": [
+        "Поставить круглые скобки",
+        "Использовать больше пробелов",
+        "Перенести часть выражения на новую строку"
+      ],
+      "correct": 0,
+      "explanation": "Пробелы и переносы не влияют на порядок вычислений. Его меняют круглые скобки."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l08-t1",
+      "title": "Два выражения",
+      "statement": "Прочитайте четыре целых числа `a`, `b`, `c`, `d`. Выведите два числа, каждое на новой строке: сначала значение выражения `a + b * c`, затем значение выражения `(a + b) * (c - d)`.",
+      "outputFormat": "Две строки: первое выражение, второе выражение.",
+      "hints": [
+        "Первое выражение не требует скобок: умножение выполнится раньше сложения.",
+        "Во втором выражении скобки обязательны: `(a + b) * (c - d)`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте a, b, c, d и вычислите два выражения\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    int c { 0 };\n    int d { 0 };\n    std::cin >> a >> b >> c >> d;\n    std::cout << a + b * c << '\\n';\n    std::cout << (a + b) * (c - d) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2 3 4 5\n",
+          "expectedStdout": "14\n-5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1 2 3 4\n",
+          "expectedStdout": "7\n-3\n",
+          "visible": true
+        },
+        {
+          "id": "t3",
+          "stdin": "10 0 5 2\n",
+          "expectedStdout": "10\n30\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "-3 4 -2 6\n",
+          "expectedStdout": "-11\n-8\n",
+          "visible": false
+        },
+        {
+          "id": "t5",
+          "stdin": "0 0 0 0\n",
+          "expectedStdout": "0\n0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m1-l08-t2",
+      "title": "Скобки решают",
+      "statement": "Прочитайте три целых числа `a`, `b`, `c`. Выведите три строки:\n1) значение `a * (b + c)`;\n2) значение `a * b + a * c`;\n3) целую часть от деления суммы `(a + b + c) / 3`.\nУбедитесь, что первые два числа совпадают — это распределительный закон умножения.",
+      "outputFormat": "Три строки с числами.",
+      "hints": [
+        "Для третьей строки нужны скобки: `(a + b + c) / 3`.",
+        "Порядок вывода: `a * (b + c)`, `a * b + a * c`, среднее."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    // Прочитайте a, b, c и выведите три значения\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int a { 0 };\n    int b { 0 };\n    int c { 0 };\n    std::cin >> a >> b >> c;\n    std::cout << a * (b + c) << '\\n';\n    std::cout << a * b + a * c << '\\n';\n    std::cout << (a + b + c) / 3 << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2 3 4\n",
+          "expectedStdout": "14\n14\n3\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "5 1 3\n",
+          "expectedStdout": "20\n20\n3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "4 4 4\n",
+          "expectedStdout": "32\n32\n4\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "1 2 2\n",
+          "expectedStdout": "4\n4\n1\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:plus",
+      "syntax:minus",
+      "syntax:star",
+      "syntax:slash"
+    ],
+    "forbiddenTokens": []
+  }
+}

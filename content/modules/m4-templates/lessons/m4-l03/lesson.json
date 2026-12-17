@@ -1,0 +1,155 @@
+{
+  "id": "m4-l03",
+  "moduleId": "m4",
+  "order": 3,
+  "title": "C++20 concepts и requires",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Когда шаблон используется с типом, не поддерживающим нужную операцию (например, `maxValue` с типом без `>`), ошибка возникает глубоко внутри инстанциации и читается тяжело. **Концепт (concept)** — именованное ограничение на параметры шаблона, которое проверяется на этапе компиляции и даёт понятное сообщение, если тип не подходит. Концепт объявляют через `concept` и `requires`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-concept",
+      "title": "Концепт Addable и ограниченный шаблон",
+      "expect": "ok",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nconcept Addable = requires(T a, T b) {\n    a + b;\n};\n\ntemplate <Addable T>\nT sum(T a, T b)\n{\n    return a + b;\n}\n\nint main()\n{\n    std::cout << sum(2, 3) << '\\n';\n    std::cout << sum(std::string(\"x\"), std::string(\"y\")) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\nxy\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`requires` описывает требования к типу: какие выражения должны быть корректны (`a + b;`), какие типы должны существовать, какие вызовы допустимы. Если выражение внутри `requires` не компилируется для подставленного типа, требования не выполнены. Концепт можно использовать не только в `template <Addable T>`, но и в `requires`-ограничении после параметров: `template <typename T> requires Addable<T> T sum(T, T)`. Стандартная библиотека уже содержит готовые концепты — `std::integral`, `std::floating_point`, `std::sortable` и другие в заголовке `<concepts>`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l03-compile-fail",
+      "title": "Ошибка ограничения: string не является целым",
+      "expect": "compile-fail",
+      "code": "#include <concepts>\n#include <iostream>\n\ntemplate <std::integral T>\nT doubled(T value)\n{\n    return value + value;\n}\n\nint main()\n{\n    std::cout << doubled(11) << '\\n';\n    std::cout << doubled(std::string(\"нет\")) << '\\n';\n    return 0;\n}\n",
+      "compileFailNote": "std::string не удовлетворяет концепту std::integral, поэтому вызов doubled(string) отклоняется ещё на этапе компиляции с понятным сообщением о невыполненном ограничении.",
+      "expectError": "integral"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "До C++20 ограничения типов писали через SFINAE и `enable_if`, что было трудно читать. Концепты — это современный способ: `requires std::integral<T>` явно говорит, что нужно целое. Если ограничение в шаблоне не выполнено, компилятор печатает имя концепта и требования.",
+      "title": "Концепты вместо SFINAE"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 26.3 — Function template specialization",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-template-specialization/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 11.8 — Function templates with multiple template types",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-templates-with-multiple-template-types/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Constraints and concepts",
+          "url": "https://en.cppreference.com/w/cpp/language/constraints"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — <concepts> header",
+          "url": "https://en.cppreference.com/w/cpp/header/concepts"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — T.10: Specify concepts for all template arguments",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#t-concepts"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что такое concept в C++20?",
+      "options": [
+        "Именованное ограничение на типы-параметры шаблона, проверяемое при компиляции",
+        "Срез массива",
+        "Ключевое слово для создания объекта в куче"
+      ],
+      "correct": 0,
+      "explanation": "concept объявляет требования к типу через requires; шаблон с таким ограничением компилируется только для подходящих типов."
+    },
+    {
+      "id": "q2",
+      "question": "Что проверяет выражение `requires(T a, T b) { a + b; }`?",
+      "options": [
+        "Что для типа T выражение a + b должно быть корректным",
+        "Что T — это класс",
+        "Что a и b равны"
+      ],
+      "correct": 0,
+      "explanation": "Внутри requires перечисляют выражения, которые должны компилироваться для подставленного типа."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l03-t1",
+      "title": "Концепт Numeric и среднее",
+      "statement": "Объявите концепт `Numeric` через `requires(T a, T b) { a + b; }` и шаблон `average(T a, T b)` с ограничением `Numeric`, возвращающий `(a + b) / 2`. main выводит результат для `int` и `double`.",
+      "outputFormat": "Две строки: среднее для int, затем для double.",
+      "hints": [
+        "Сигнатура: `template <Numeric T> T average(T a, T b)`.",
+        "Для `int` 2 и 8 дают `(2+8)/2 = 5`; для `double` 1.0 и 3.0 — `2`."
+      ],
+      "starter": "#include <iostream>\n\ntemplate <typename T>\nconcept Numeric = requires(T a, T b) {\n    a + b;\n};\n\ntemplate <Numeric T>\nT average(T a, T b)\n{\n    return (a + b) * 0;\n}\n\nint main()\n{\n    std::cout << average(2, 8) << '\\n';\n    std::cout << average(1.0, 3.0) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\ntemplate <typename T>\nconcept Numeric = requires(T a, T b) {\n    a + b;\n};\n\ntemplate <Numeric T>\nT average(T a, T b)\n{\n    return (a + b) / 2;\n}\n\nint main()\n{\n    std::cout << average(2, 8) << '\\n';\n    std::cout << average(1.0, 3.0) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "5\n2\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "5\n2\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "",
+          "expectedStdout": "5\n2\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l03-t2",
+      "kind": "code-reading",
+      "title": "Соблюдено ли ограничение?",
+      "statement": "Что выведет программа? Если она не скомпилируется, выберите вариант с ошибкой ограничения.",
+      "code": "#include <concepts>\n#include <iostream>\n\ntemplate <std::integral T>\nT doubled(T value)\n{\n    return value + value;\n}\n\nint main()\n{\n    std::cout << doubled(11) << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "22"
+      ],
+      "explanation": "11 — целое, удовлетворяет std::integral, поэтому doubled(11) возвращает 22."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:concept",
+      "syntax:requires",
+      "header:concepts"
+    ],
+    "requiredConcepts": [
+      "syntax:template",
+      "syntax:typename",
+      "header:string"
+    ],
+    "forbiddenTokens": []
+  }
+}

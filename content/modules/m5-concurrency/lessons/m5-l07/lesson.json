@@ -1,0 +1,159 @@
+{
+  "id": "m5-l07",
+  "moduleId": "m5",
+  "order": 7,
+  "title": "Измерение времени и оптимизация",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "«Сначала измерь — потом оптимизируй». Прежде чем ускорять код, нужно понять, где он тормозит. В C++ для измерения времени используют `std::chrono` (заголовок `<chrono>`): `std::chrono::steady_clock::now()` даёт монотонную метку, разность двух меток — длительность. `steady_clock` не прыгает при смене системного времени и подходит для профилирования."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-chrono",
+      "title": "Замер длительности цикла",
+      "expect": "ok",
+      "code": "#include <chrono>\n#include <iostream>\n\nint main()\n{\n    auto start = std::chrono::steady_clock::now();\n    long long sum { 0 };\n    for (int i { 1 }; i <= 1000; ++i) {\n        sum = sum + i;\n    }\n    auto end = std::chrono::steady_clock::now();\n    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();\n    std::cout << sum << '\\n';\n    std::cout << (elapsed >= 0) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "500500\n1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Оптимизация** начинается с алгоритма и памяти: снизь количество аллокаций, не копируй большие объекты (перемещай, передавай по `const`-ссылке), кэшируй результаты. Компилятор и флаги `-O2`/`-O3` делают многое сам, но лишние `new`/`delete` в цикле или квадратичный алгоритм они не исправят. Визуализатор памяти (Модуль 2) и профилировщик помогают найти «горячие точки»."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-reserve",
+      "title": "reserve() избегает лишних перевыделений",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values;\n    values.reserve(5);\n    for (int i { 1 }; i <= 5; ++i) {\n        values.push_back(i);\n    }\n    std::cout << values.size() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Ранняя микрооптимизация усложняет код и не даёт выигрыша. Сначала измеряйте, затем оптимизируйте самую горячую точку и снова измеряйте. Читаемость и корректность важнее пары процентов.",
+      "title": "Микрооптимизация вредит"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 18.4 — Timing your code",
+          "url": "https://www.learncpp.com/cpp-tutorial/timing-your-code/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::chrono::steady_clock",
+          "url": "https://en.cppreference.com/w/cpp/chrono"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::chrono::duration",
+          "url": "https://en.cppreference.com/w/cpp/chrono/duration"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — Per.1: Don’t optimize without reason",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#per-benchmark"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Какие часы использовать для замеров производительности?",
+      "options": [
+        "std::chrono::steady_clock",
+        "std::chrono::system_clock",
+        "std::time"
+      ],
+      "correct": 0,
+      "explanation": "steady_clock монотонны и не зависят от изменения системного времени."
+    },
+    {
+      "id": "q2",
+      "question": "Что даёт reserve(5) у std::vector?",
+      "options": [
+        "Резервирует ёмкость, чтобы push_back не перевыделял память",
+        "Меняет размер до 5",
+        "Удаляет элементы"
+      ],
+      "correct": 0,
+      "explanation": "reserve заранее выделяет буфер на 5 элементов, уменьшая число аллокаций."
+    },
+    {
+      "id": "q3",
+      "question": "Правильный порядок действий при оптимизации?",
+      "options": [
+        "Измерить → найти горячую точку → оптимизировать → снова измерить",
+        "Оптимизировать всё сразу",
+        "Добавить asm-вставки"
+      ],
+      "correct": 0,
+      "explanation": "Профилирование показывает, где реально тратится время."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l07-t1",
+      "title": "Замер суммы: сумма и признак корректного замера",
+      "statement": "Прочитайте N. Замерьте `steady_clock::now()` до и после цикла, суммирующего числа от 1 до N. Выведите сумму и признак `elapsed >= 0` (1 или 0) через пробел, где `elapsed` — разность меток, приведённая к миллисекундам через `duration_cast`.",
+      "outputFormat": "`сумма признак` (признак — 1, если замер неотрицательный).",
+      "hints": [
+        "Разность `end - start` преобразуйте через `duration_cast<std::chrono::milliseconds>(...).count()`.",
+        "Сумму считайте в `long long`."
+      ],
+      "starter": "#include <chrono>\n#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << 0 << ' ' << 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <chrono>\n#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    auto start = std::chrono::steady_clock::now();\n    long long sum { 0 };\n    for (int i { 1 }; i <= n; ++i) {\n        sum = sum + i;\n    }\n    auto end = std::chrono::steady_clock::now();\n    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();\n    std::cout << sum << ' ' << (elapsed >= 0) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "10\n",
+          "expectedStdout": "55 1\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1\n",
+          "expectedStdout": "1 1\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "100\n",
+          "expectedStdout": "5050 1\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l07-t2",
+      "kind": "code-reading",
+      "title": "duration_cast",
+      "statement": "Что выведет программа?",
+      "code": "#include <chrono>\n#include <iostream>\n\nint main()\n{\n    auto start = std::chrono::steady_clock::now();\n    auto end = start + std::chrono::milliseconds(150);\n    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();\n    std::cout << ms << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "150"
+      ],
+      "explanation": "Разность end - start составляет ровно 150 миллисекунд, duration_cast сохраняет их."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:chrono",
+      "syntax:std-chrono"
+    ],
+    "requiredConcepts": [
+      "header:vector",
+      "syntax:range-for"
+    ],
+    "forbiddenTokens": []
+  }
+}

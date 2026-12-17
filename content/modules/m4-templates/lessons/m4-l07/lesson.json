@@ -1,0 +1,197 @@
+{
+  "id": "m4-l07",
+  "moduleId": "m4",
+  "order": 7,
+  "title": "Лямбды, захват и std::function",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Лямбда-выражение** — это безымянная функция, которую можно объявить прямо внутри другой функции: `[](int x) { return x * 2; }`. В квадратных скобках указывают **захват**: что из окружающего контекста доступно внутри тела. `[=]` захватывает всё по значению (копия), `[&]` — по ссылке, а `[n]` или `[&n]` — конкретные переменные."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-capture",
+      "title": "Захват по значению и по ссылке",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint main()\n{\n    int counter { 0 };\n    auto increment = [&counter]() {\n        counter = counter + 1;\n    };\n    auto doubled = [](int value) {\n        return value * 2;\n    };\n\n    increment();\n    increment();\n    std::cout << counter << '\\n';\n    std::cout << doubled(5) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2\n10\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Захват по ссылке `[&counter]` позволяет лямбде изменять внешнюю переменную. Захват по значению делает копию на момент создания лямбды — изменения внутри неё не влияют на оригинал (для изменения копии нужен `mutable`). Лямбды удобно передавать в алгоритмы, а чтобы хранить их в переменной или возвращать из функции, используют обёртку `std::function<Сигнатура>` из заголовка `<functional>`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l07-function",
+      "title": "std::function и generic-лямбда",
+      "expect": "ok",
+      "code": "#include <functional>\n#include <iostream>\n#include <vector>\n\nint applyTwice(const std::function<int(int)>& fn, int value)\n{\n    return fn(fn(value));\n}\n\nint main()\n{\n    std::function<int(int)> addOne = [](int value) { return value + 1; };\n    std::cout << applyTwice(addOne, 5) << '\\n';\n\n    auto multiply = [](int a, int b) { return a * b; };\n    std::cout << multiply(3, 4) << '\\n';\n\n    std::vector<int> values{ 1, 2, 3 };\n    std::function<int(int)> square = [](int value) { return value * value; };\n    for (int value : values) {\n        std::cout << square(value);\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "7\n12\n149\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Захват по ссылке остаётся валидным, только пока жива захваченная переменная. Если лямбда пережила свою область видимости, ссылка станет висячей (использование — UB). Для долгоживущих лямбд захватывайте по значению или проверяйте время жизни.",
+      "title": "Не висячие ссылки"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 20.7 — Lambda captures",
+          "url": "https://www.learncpp.com/cpp-tutorial/lambda-captures/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 20.1 — Function Pointers",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-pointers/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Lambda expressions",
+          "url": "https://en.cppreference.com/w/cpp/language/lambda"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::function",
+          "url": "https://en.cppreference.com/w/cpp/utility/functional/function"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — F.52: Prefer capturing by reference in lambdas that will be used locally",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#f-capture"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что означает `[&x]` в лямбде?",
+      "options": [
+        "Лямбда захватывает x по ссылке и видит/меняет оригинал",
+        "Лямбда копирует x по значению",
+        "Лямбда возвращает адрес x"
+      ],
+      "correct": 0,
+      "explanation": "& в списке захвата означает захват по ссылке."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем использовать std::function?",
+      "options": [
+        "Чтобы хранить лямбду или функцию в переменной/параметре с заданной сигнатурой",
+        "Чтобы ускорить лямбду",
+        "Чтобы запретить захват переменных"
+      ],
+      "correct": 0,
+      "explanation": "std::function<int(int)> — тип-обёртка, способная хранить любую вызываемую сущность с сигнатурой int(int)."
+    },
+    {
+      "id": "q3",
+      "question": "Что произойдёт при захвате `[=]` и попытке изменить переменную внутри лямбды без mutable?",
+      "options": [
+        "Ошибка компиляции",
+        "Изменение пройдёт",
+        "Ничего не изменится молча"
+      ],
+      "correct": 0,
+      "explanation": "Без mutable лямбда не может менять копии захваченных по значению переменных — компилятор отклонит это."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l07-t1",
+      "title": "Счётчик вызовов через захват по ссылке",
+      "statement": "Создайте лямбду `counter`, захватывающую переменную `calls` по ссылке и увеличивающую её на 1. Вызовите её N раз (N вводится), затем выведите `calls`.",
+      "outputFormat": "Одно число — сколько раз вызвали лямбду (то есть N).",
+      "hints": [
+        "`auto counter = [&calls]() { calls = calls + 1; };`",
+        "В цикле вызовите `counter();`."
+      ],
+      "starter": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int calls { 0 };\n    std::cout << calls * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    int calls { 0 };\n    auto counter = [&calls]() {\n        calls = calls + 1;\n    };\n    for (int i { 0 }; i < n; ++i) {\n        counter();\n    }\n    std::cout << calls << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "12\n",
+          "expectedStdout": "12\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l07-t2",
+      "title": "std::function: применить операцию к числу",
+      "statement": "Создайте переменную `std::function<int(int)> op`, задайте ей лямбду, возвращающую квадрат числа. Прочитайте число и выведите `op(x)`.",
+      "outputFormat": "Одно число — квадрат введённого.",
+      "hints": [
+        "`std::function<int(int)> op = [](int v) { return v * v; };`",
+        "Учтите отрицательные числа: квадрат всё равно положителен."
+      ],
+      "starter": "#include <functional>\n#include <iostream>\n\nint main()\n{\n    int x { 0 };\n    std::cin >> x;\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <functional>\n#include <iostream>\n\nint main()\n{\n    int x { 0 };\n    std::cin >> x;\n    std::function<int(int)> op = [](int v) { return v * v; };\n    std::cout << op(x) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4\n",
+          "expectedStdout": "16\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-3\n",
+          "expectedStdout": "9\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l07-t3",
+      "kind": "code-reading",
+      "title": "Захват по значению",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n\nint main()\n{\n    int x { 10 };\n    auto byValue = [x]() { return x + 1; };\n    x = 99;\n    std::cout << byValue() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "11"
+      ],
+      "explanation": "Лямбда захватила копию x = 10 в момент создания, поэтому byValue() возвращает 11, хотя внешний x стал 99."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:functional",
+      "syntax:std-function"
+    ],
+    "requiredConcepts": [
+      "syntax:lambda",
+      "header:iostream"
+    ],
+    "forbiddenTokens": []
+  }
+}

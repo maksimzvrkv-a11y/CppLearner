@@ -1,0 +1,180 @@
+{
+  "id": "m1-l13",
+  "moduleId": "m1",
+  "order": 13,
+  "title": "Базовая отладка: точки останова и пошаговое выполнение",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Даже в маленькой программе легко ошибиться: программа компилируется и даже что-то выводит, но результат неверный. **Отладчик** позволяет выполнять программу по шагам, останавливать её в нужном месте и смотреть значения переменных — это быстрее и надёжнее, чем угадывать причину ошибки по выводу (глава 3 LearnCpp)."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "title": "Отладчик в этом приложении",
+      "markdown": "В задачах-программах отладчик встроен прямо в редактор. Шаг 1: щёлкните по левому полю слева от номера строки — появится красная точка останова (повторный щелчок или клавиша F9 снимает её). Шаг 2: нажмите кнопку «Отладка» на панели практики. Шаг 3: перейдите на вкладку «Отладчик» — там доступны кнопки «Продолжить», «Шаг через», «Шаг внутрь», «Шаг наружу», «Перезапустить», «Стоп», а также стек вызовов, переменные и watch-выражения."
+    },
+    {
+      "type": "code",
+      "id": "ex-l13-debug",
+      "title": "Программа, удобная для отладки",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint add(int a, int b)\n{\n    int sum { a + b };\n    return sum;\n}\n\nint main()\n{\n    int x { 2 };\n    int y { 3 };\n    int result { add(x, y) };\n    std::cout << result << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Поставьте точку останова на строке с int sum { a + b }; и запустите отладку. Программа остановится **до** выполнения этой строки. На панели переменных будут видны параметры a = 2 и b = 3, а в стеке вызовов — два кадра: add (текущая функция) и main (кто её вызвал). Нажмите «Шаг через» — переменная sum получит значение 5, и подсветка перейдёт на строку с return. Нажмите «Шаг наружу» — выполнение вернётся в main после вызова add."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Стек вызовов отвечает на вопрос «как мы сюда попали»: в нём перечислены активные функции от текущей (кадр 0) до main. Щелчок по кадру main позволяет посмотреть его локальные переменные: x, y и result. **Watch-выражения** — это собственные выражения, которые пересчитываются на каждой остановке, например a + b или sum * 2. **Точки останова** можно добавлять и снимать прямо во время отладки — программа остановится на новой точке при следующем запуске или продолжении."
+    },
+    {
+      "type": "code",
+      "id": "ex-l13-bug",
+      "title": "Пример логической ошибки",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nint average3(int a, int b, int c)\n{\n    int sum { a + b + c };\n    return sum / 3;\n}\n\nint main()\n{\n    std::cout << average3(4, 5, 6) << '\\n';\n    return 0;\n}\n",
+      "expectedStdout": "5\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "title": "Три вида ошибок",
+      "markdown": "Синтаксические ошибки ловит компилятор. Ошибки времени выполнения (например, деление на ноль) приводят к аварийному завершению. Логические ошибки — самые коварные: программа работает, но считает не то. Именно для них нужен отладчик и проверка гипотез: поставьте точку останова перед подозрительным местом и сравните ожидаемые значения с фактическими."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 3.6 — Using an integrated debugger: Stepping",
+          "url": "https://www.learncpp.com/cpp-tutorial/using-an-integrated-debugger-stepping/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 3.7 — Using an integrated debugger: Breakpoints",
+          "url": "https://www.learncpp.com/cpp-tutorial/using-an-integrated-debugger-breakpoints/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Undefined behavior",
+          "url": "https://en.cppreference.com/w/cpp/language/ub"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es20-always-initialize-an-object"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что произойдёт, если поставить точку останова на строке и запустить отладку?",
+      "options": [
+        "Программа не запустится",
+        "Выполнение приостановится перед выполнением этой строки",
+        "Строка будет пропущена"
+      ],
+      "correct": 1,
+      "explanation": "Точка останова останавливает программу прямо перед выполнением отмеченной строки — удобно для просмотра переменных."
+    },
+    {
+      "id": "q2",
+      "question": "Что показывает стек вызовов в отладчике?",
+      "options": [
+        "Все переменные программы",
+        "Цепочку активных функций от текущей до main",
+        "Список ошибок компилятора"
+      ],
+      "correct": 1,
+      "explanation": "Стек вызовов перечисляет активные кадры: текущую функцию и тех, кто её вызвал."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "m1-l13-t1",
+      "title": "Найдите и исправьте ошибку в среднем",
+      "statement": "Функция average3 должна возвращать целую часть среднего арифметического трёх чисел, но сейчас она считает неправильно. Нажмите «Отладка», поставьте точку останова и найдите ошибку. Исправьте функцию так, чтобы все тесты проходили.",
+      "outputFormat": "Для 4 5 6:\n5",
+      "hints": [
+        "Остановитесь на строке с sum и посмотрите значение суммы и делитель.",
+        "Среднее трёх чисел — это сумма, делённая на 3."
+      ],
+      "starter": "#include <iostream>\n\nint average3(int a, int b, int c)\n{\n    int sum { a + b + c };\n    return sum / 2;\n}\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    int z { 0 };\n    std::cin >> x >> y >> z;\n    std::cout << average3(x, y, z) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint average3(int a, int b, int c)\n{\n    int sum { a + b + c };\n    return sum / 3;\n}\n\nint main()\n{\n    int x { 0 };\n    int y { 0 };\n    int z { 0 };\n    std::cin >> x >> y >> z;\n    std::cout << average3(x, y, z) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "4 5 6\n",
+          "expectedStdout": "5\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "3 3 3\n",
+          "expectedStdout": "3\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "10 10 10\n",
+          "expectedStdout": "10\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m1-l13-t2",
+      "title": "Найдите и исправьте ошибку в переводе времени",
+      "statement": "Функция totalMinutes(hours, minutes) должна переводить время в минуты, но переводит часы в минуты неверно. Исправьте ошибку с помощью отладчика и пройдите тесты.",
+      "outputFormat": "Для 2 15:\n135",
+      "hints": [
+        "В одном часе 60 минут, а не 100."
+      ],
+      "starter": "#include <iostream>\n\nint totalMinutes(int hours, int minutes)\n{\n    return hours * 100 + minutes;\n}\n\nint main()\n{\n    int hours { 0 };\n    int minutes { 0 };\n    std::cin >> hours >> minutes;\n    std::cout << totalMinutes(hours, minutes) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nint totalMinutes(int hours, int minutes)\n{\n    return hours * 60 + minutes;\n}\n\nint main()\n{\n    int hours { 0 };\n    int minutes { 0 };\n    std::cin >> hours >> minutes;\n    std::cout << totalMinutes(hours, minutes) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "2 15\n",
+          "expectedStdout": "135\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "1 0\n",
+          "expectedStdout": "60\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 45\n",
+          "expectedStdout": "45\n",
+          "visible": false
+        },
+        {
+          "id": "t4",
+          "stdin": "10 30\n",
+          "expectedStdout": "630\n",
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:iostream",
+      "syntax:cin",
+      "syntax:plus",
+      "syntax:star",
+      "syntax:slash"
+    ],
+    "forbiddenTokens": []
+  }
+}

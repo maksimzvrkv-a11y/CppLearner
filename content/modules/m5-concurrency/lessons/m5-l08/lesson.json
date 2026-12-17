@@ -1,0 +1,158 @@
+{
+  "id": "m5-l08",
+  "moduleId": "m5",
+  "order": 8,
+  "title": "Неопределённое поведение и многопоточные ошибки",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Неопределённое поведение (UB)** — ситуация, для которой стандарт C++ не задаёт никаких требований: выход за границы массива, разыменование висячего указателя, чтение неинициализированной переменной, знаковое переполнение, **гонка данных (data race)**. Компилятор вправе «предположить, что UB не бывает», поэтому программа с UB может вести себя как угодно — «работать» на одной машине и падать на другой."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-at",
+      "title": "Проверка границ через at() вместо []",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 10, 20, 30 };\n    try {\n        std::cout << values.at(1) << '\\n';\n        std::cout << values.at(5) << '\\n';\n    } catch (const std::out_of_range&) {\n        std::cout << \"выход за границы\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "20\nвыход за границы\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Оператор `[]` не проверяет индекс: `values[5]` у вектора из трёх элементов — UB. Метод `at()` проверяет границы и бросает `std::out_of_range`, поэтому ошибку можно перехватить. В многопоточном коде самая коварная UB — **гонка данных**: два потока обращаются к одной переменной, хотя бы один пишет, без синхронизации. Лечится это мьютексом (`std::lock_guard`), атомарным типом (`std::atomic`) или `std::condition_variable` для ожидания."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-race",
+      "title": "Безопасная передача данных между потоками",
+      "expect": "ok",
+      "code": "#include <atomic>\n#include <iostream>\n#include <thread>\n\nint main()\n{\n    std::atomic<int> ready{ 0 };\n    std::thread writer([&ready]() {\n        ready.store(1);\n    });\n    writer.join();\n    std::cout << ready.load() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Компилятор с флагами `-fsanitize=address,undefined` (ASan/UBSan) и `-fsanitize=thread` (TSan) вставляет проверки: при выходе за границы, висячем указателе или гонке программа печатает подробный отчёт вместо «тихого» сбоя. Используйте санитайзеры в отладочных сборках при тестировании.",
+      "title": "Санитайзеры помогают найти ошибку"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 1.6 — Uninitialized variables and undefined behavior",
+          "url": "https://www.learncpp.com/cpp-tutorial/uninitialized-variables-and-undefined-behavior/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::vector::at",
+          "url": "https://en.cppreference.com/w/cpp/container/vector/at"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Data races",
+          "url": "https://en.cppreference.com/w/cpp/language/multithread"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.2: Avoid data races",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-race"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Чем опасно обращение `values[5]` к вектору из 3 элементов?",
+      "options": [
+        "Это неопределённое поведение (UB)",
+        "Всегда бросается исключение",
+        "Возвращается 0"
+      ],
+      "correct": 0,
+      "explanation": "operator[] не проверяет границы; выход за пределы — UB."
+    },
+    {
+      "id": "q2",
+      "question": "Какая ошибка обычно приводит к гонке данных?",
+      "options": [
+        "Запись в общую переменную из нескольких потоков без синхронизации",
+        "Использование std::vector",
+        "Вызов функции main"
+      ],
+      "correct": 0,
+      "explanation": "Data race — одновременный доступ без синхронизации, хотя бы один поток пишет."
+    },
+    {
+      "id": "q3",
+      "question": "Что делает метод vector::at(5) при выходе за границы?",
+      "options": [
+        "Бросает std::out_of_range",
+        "Возвращает мусор",
+        "Ничего"
+      ],
+      "correct": 0,
+      "explanation": "at проверяет границы и бросает исключение std::out_of_range."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l08-t1",
+      "title": "Безопасный доступ по индексу",
+      "statement": "Прочитайте N, затем N чисел в `std::vector<int>`. Затем прочитайте индекс K (может быть любым, в том числе вне диапазона). Используя `values.at(K)`, выведите элемент или строку `выход за границы` при `std::out_of_range`.",
+      "outputFormat": "Элемент или строка `выход за границы`.",
+      "hints": [
+        "Оберните `values.at(k)` в `try` и поймайте `const std::out_of_range&`."
+      ],
+      "starter": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    int k { 0 };\n    std::cin >> k;\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    int k { 0 };\n    std::cin >> k;\n    try {\n        std::cout << values.at(k) << '\\n';\n    } catch (const std::out_of_range&) {\n        std::cout << \"выход за границы\\n\";\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 10 20 30 1\n",
+          "expectedStdout": "20\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "3 10 20 30 5\n",
+          "expectedStdout": "выход за границы\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "2 7 8 -1\n",
+          "expectedStdout": "выход за границы\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l08-t2",
+      "kind": "code-reading",
+      "title": "at или []?",
+      "statement": "Что выведет программа?",
+      "code": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nint main()\n{\n    std::vector<int> v{ 1, 2, 3 };\n    std::cout << v.at(0) << ' ';\n    try {\n        std::cout << v.at(3) << ' ';\n    } catch (const std::out_of_range&) {\n        std::cout << \"нет\";\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "1 нет"
+      ],
+      "explanation": "v.at(0) = 1 печатается; v.at(3) бросает out_of_range, catch печатает «нет»."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "header:vector",
+      "header:stdexcept",
+      "syntax:try-catch",
+      "syntax:std-exception",
+      "header:atomic"
+    ],
+    "forbiddenTokens": []
+  }
+}

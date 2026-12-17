@@ -1,0 +1,168 @@
+{
+  "id": "m3-l01",
+  "moduleId": "m3",
+  "order": 1,
+  "title": "Классы и инкапсуляция",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Класс (class)** — пользовательский тип, который объединяет данные (поля) и функции для работы с ними (методы). Объект класса создаётся как обычная переменная. Главное отличие `class` от `struct`: у класса по умолчанию всё **private** (закрыто), а у структуры — **public** (открыто)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-counter",
+      "title": "Первый класс: поля и методы",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Counter\n{\npublic:\n    void increment()\n    {\n        value_ = value_ + 1;\n    }\n\n    int value() const\n    {\n        return value_;\n    }\n\nprivate:\n    int value_ { 0 };\n};\n\nint main()\n{\n    Counter counter;\n    counter.increment();\n    counter.increment();\n    counter.increment();\n    std::cout << counter.value() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "3\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Инкапсуляция** — это сокрытие внутреннего устройства класса за публичным интерфейсом. Поля размещают в `private`, а доступ к ним дают методы в `public`. Так класс может поддерживать свои инварианты: например, не позволять уйти балансу в минус. Методы, которые не изменяют объект, помечают `const` — их можно вызывать у константных объектов и ссылок."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-account",
+      "title": "Инкапсуляция банковского счёта",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass BankAccount\n{\npublic:\n    void deposit(int amount)\n    {\n        if (amount > 0) {\n            balance_ = balance_ + amount;\n        }\n    }\n\n    bool withdraw(int amount)\n    {\n        if (amount <= 0 || amount > balance_) {\n            return false;\n        }\n        balance_ = balance_ - amount;\n        return true;\n    }\n\n    int balance() const\n    {\n        return balance_;\n    }\n\nprivate:\n    int balance_ { 0 };\n};\n\nint main()\n{\n    BankAccount account;\n    account.deposit(100);\n    if (account.withdraw(30)) {\n        std::cout << account.balance() << '\\n';\n    }\n    if (!account.withdraw(500)) {\n        std::cout << \"недостаточно средств\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "70\nнедостаточно средств\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Поле в `private` можно изменить только через методы класса, которые проверяют корректность операции. Если сделать поле `public`, любой код сможет нарушить инварианты. Инициализируйте поля по умолчанию (Core Guidelines C.41, ES.20).",
+      "title": "Не открывайте поля без необходимости"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.1 — Introduction to object-oriented programming",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-object-oriented-programming/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.2 — Introduction to classes",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-classes/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.3 — Member functions",
+          "url": "https://www.learncpp.com/cpp-tutorial/member-functions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.4 — Const class objects and const member functions",
+          "url": "https://www.learncpp.com/cpp-tutorial/const-class-objects-and-const-member-functions/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.5 — Public and private members and access specifiers",
+          "url": "https://www.learncpp.com/cpp-tutorial/public-and-private-members-and-access-specifiers/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Classes",
+          "url": "https://en.cppreference.com/w/cpp/language/class"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.41: A constructor should create a fully initialized object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-complete"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-struct"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Каков уровень доступа у членов `class` по умолчанию?",
+      "options": [
+        "public",
+        "private",
+        "protected"
+      ],
+      "correct": 1,
+      "explanation": "В class члены по умолчанию private, поэтому интерфейс явно помечают public:."
+    },
+    {
+      "id": "q2",
+      "question": "Что означает `const` после списка параметров метода?",
+      "options": [
+        "Метод не может изменять поля объекта и вызывается у const-объектов",
+        "Метод возвращает константу",
+        "Метод нельзя вызвать из main"
+      ],
+      "correct": 0,
+      "explanation": "const-метод обещает не менять состояние объекта; компилятор проверяет это на этапе сборки."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l01-t1",
+      "title": "Класс Rectangle",
+      "statement": "Реализуйте класс `Rectangle` с private-полями `width_` и `height_`, public-методами `setWidth`, `setHeight`, `area` и `perimeter`. Методы `area` и `perimeter` должны быть `const`. main читает ширину и высоту, задаёт их и выводит площадь и периметр.",
+      "outputFormat": "Две строки: площадь, затем периметр.",
+      "hints": [
+        "В `setWidth` и `setHeight` присваивайте значения полям `width_` и `height_`.",
+        "`area()` возвращает `width_ * height_`, `perimeter()` — `2 * (width_ + height_)`."
+      ],
+      "starter": "#include <iostream>\n\nclass Rectangle\n{\npublic:\n    void setWidth(int width)\n    {\n        (void)width;\n    }\n\n    void setHeight(int height)\n    {\n        (void)height;\n    }\n\n    int area() const\n    {\n        return width_ * height_ * 0;\n    }\n\n    int perimeter() const\n    {\n        return (width_ + height_) * 0;\n    }\n\nprivate:\n    int width_ { 0 };\n    int height_ { 0 };\n};\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    std::cin >> width >> height;\n    Rectangle rectangle;\n    rectangle.setWidth(width);\n    rectangle.setHeight(height);\n    std::cout << rectangle.area() << '\\n';\n    std::cout << rectangle.perimeter() << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nclass Rectangle\n{\npublic:\n    void setWidth(int width)\n    {\n        width_ = width;\n    }\n\n    void setHeight(int height)\n    {\n        height_ = height;\n    }\n\n    int area() const\n    {\n        return width_ * height_;\n    }\n\n    int perimeter() const\n    {\n        return 2 * (width_ + height_);\n    }\n\nprivate:\n    int width_ { 0 };\n    int height_ { 0 };\n};\n\nint main()\n{\n    int width { 0 };\n    int height { 0 };\n    std::cin >> width >> height;\n    Rectangle rectangle;\n    rectangle.setWidth(width);\n    rectangle.setHeight(height);\n    std::cout << rectangle.area() << '\\n';\n    std::cout << rectangle.perimeter() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "3 4\n",
+          "expectedStdout": "12\n14\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "5 5\n",
+          "expectedStdout": "25\n20\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "1 7\n",
+          "expectedStdout": "7\n16\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l01-t2",
+      "kind": "code-reading",
+      "title": "Что выведет программа с классом?",
+      "statement": "Определите, что выведет программа, не запуская компилятор.",
+      "code": "#include <iostream>\n\nclass Counter\n{\npublic:\n    void add(int value)\n    {\n        current_ = current_ + value;\n    }\n\n    int get() const\n    {\n        return current_;\n    }\n\nprivate:\n    int current_ { 0 };\n};\n\nint main()\n{\n    Counter counter;\n    counter.add(4);\n    counter.add(6);\n    counter.add(-3);\n    std::cout << counter.get() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "7"
+      ],
+      "explanation": "Поле current_ начинает с нуля. Метод add прибавляет 4, затем 6, затем -3: 4 + 6 - 3 = 7."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:class"
+    ],
+    "requiredConcepts": [
+      "syntax:struct",
+      "syntax:const",
+      "syntax:if"
+    ],
+    "forbiddenTokens": []
+  }
+}

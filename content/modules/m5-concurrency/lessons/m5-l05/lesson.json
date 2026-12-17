@@ -1,0 +1,164 @@
+{
+  "id": "m5-l05",
+  "moduleId": "m5",
+  "order": 5,
+  "title": "std::async, future и promise",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Иногда не хочется вручную заводить поток, мьютекс и переменную для результата. `std::async` (заголовок `<future>`) запускает задачу и возвращает `std::future<T>` — «обещание результата». Вызов `future.get()` дождётся завершения задачи и вернёт значение (или пробросит исключение, если задача его бросила). Это удобный высокоуровневый способ выполнить функцию в фоне."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-async",
+      "title": "Асинхронный вызов и получение результата",
+      "expect": "ok",
+      "code": "#include <future>\n#include <iostream>\n\nint square(int value)\n{\n    return value * value;\n}\n\nint main()\n{\n    std::future<int> result = std::async(std::launch::async, square, 7);\n    std::cout << result.get() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "49\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`std::async` с политикой `std::launch::async` гарантированно запускает задачу в новом потоке; без неё реализация может отложить выполнение до `get()`. Помимо `async`, в `<future>` есть `std::promise<T>`: с его помощью поток-производитель «выполняет обещание» через `set_value()`, а потребитель получает значение через `promise.get_future().get()`. `std::future` не копируется — им можно только владеть (перемещать), а `get()` вызывают один раз."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-promise",
+      "title": "promise и future: ручная передача значения",
+      "expect": "ok",
+      "code": "#include <future>\n#include <iostream>\n#include <thread>\n\nint main()\n{\n    std::promise<int> promise;\n    std::future<int> future = promise.get_future();\n\n    std::thread worker([&promise]() {\n        promise.set_value(123);\n    });\n    std::cout << future.get() << '\\n';\n    worker.join();\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "123\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "`std::future`, полученный от `std::async`, при уничтожении дожидается завершения задачи или откладывает её — в отличие от `std::thread`, который требует явного join. Поэтому `async` проще для «запустить и получить результат», а `std::thread` — для долгоживущих рабочих потоков.",
+      "title": "async автоматически join-ит задачу"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::async",
+          "url": "https://en.cppreference.com/w/cpp/thread/async"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::future",
+          "url": "https://en.cppreference.com/w/cpp/thread/future"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::promise",
+          "url": "https://en.cppreference.com/w/cpp/thread/promise"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.60: Concurrency: Use a future to return a value from a concurrent task",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-async"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что возвращает std::async?",
+      "options": [
+        "std::future<T> — объект-обещание результата",
+        "std::thread",
+        "Готовое значение T"
+      ],
+      "correct": 0,
+      "explanation": "async возвращает future, из которого get() получает результат."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает future.get()?",
+      "options": [
+        "Ждёт завершения задачи и возвращает результат (или пробрасывает исключение)",
+        "Только проверяет, готов ли результат",
+        "Запускает задачу заново"
+      ],
+      "correct": 0,
+      "explanation": "get блокирует до готовности и возвращает значение задачи."
+    },
+    {
+      "id": "q3",
+      "question": "Как производитель передаёт значение через std::promise?",
+      "options": [
+        "set_value() у promise, а потребитель вызывает promise.get_future().get()",
+        "Через cout",
+        "Через shared_ptr"
+      ],
+      "correct": 0,
+      "explanation": "promise.set_value задаёт результат, а связанный future его получает."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l05-t1",
+      "title": "Асинхронный квадрат",
+      "statement": "Прочитайте число N. Запустите вычисление квадрата через `std::async(std::launch::async, ...)` и выведите результат `future.get()`.",
+      "outputFormat": "Одно число — квадрат N.",
+      "hints": [
+        "Оберните вычисление в лямбду или функцию `int square(int)` и передайте в `std::async`.",
+        "Не забудьте `std::launch::async`."
+      ],
+      "starter": "#include <future>\n#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::cout << n * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <future>\n#include <iostream>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::future<int> result = std::async(std::launch::async, [n]() {\n        return n * n;\n    });\n    std::cout << result.get() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "6\n",
+          "expectedStdout": "36\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-4\n",
+          "expectedStdout": "16\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l05-t2",
+      "kind": "code-reading",
+      "title": "Порядок с future",
+      "statement": "Что выведет программа?",
+      "code": "#include <future>\n#include <iostream>\n\nint main()\n{\n    std::future<int> f = std::async(std::launch::async, []() {\n        return 10 + 5;\n    });\n    std::cout << \"до \" << f.get() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "до 15"
+      ],
+      "explanation": "future.get() дождётся задачи и вернёт 15; строка начинается с \"до \" и печатает 15."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:future",
+      "syntax:std-async"
+    ],
+    "requiredConcepts": [
+      "header:thread",
+      "syntax:lambda"
+    ],
+    "forbiddenTokens": []
+  }
+}

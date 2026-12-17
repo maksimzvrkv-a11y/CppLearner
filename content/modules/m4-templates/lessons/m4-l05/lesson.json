@@ -1,0 +1,174 @@
+{
+  "id": "m4-l05",
+  "moduleId": "m4",
+  "order": 5,
+  "title": "Итераторы и алгоритмы <algorithm>/<numeric>",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Рядом с контейнерами работают **алгоритмы** стандартной библиотеки — готовые функции в `<algorithm>` и `<numeric>`. Вместо «как пройти по элементам» вы говорите, что сделать. Алгоритмы чаще всего принимают диапазон через **итераторы** — пару «начало, конец» (например, `vec.begin()`, `vec.end()`). Итератор — это обобщённый указатель, который умеет `*` (доступ), `++` (сдвиг) и сравнение."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-algorithms",
+      "title": "find, sort, accumulate",
+      "expect": "ok",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 5, 2, 8, 1, 9 };\n\n    auto found = std::find(values.begin(), values.end(), 8);\n    if (found != values.end()) {\n        std::cout << \"найдено \" << *found << '\\n';\n    }\n\n    std::sort(values.begin(), values.end());\n    for (int value : values) std::cout << value << ' ';\n    std::cout << '\\n';\n\n    int sum = std::accumulate(values.begin(), values.end(), 0);\n    std::cout << sum << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "найдено 8\n1 2 5 8 9\n25\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`std::sort` сортирует диапазон по возрастанию, `std::find` ищет первое вхождение и возвращает итератор (если не найдено — `end()`), `std::accumulate` складывает элементы, начиная с начального значения. Итераторы ведут себя как указатели: разыменовываются через `*` и сравниваются на равенство. По ним можно и алгоритмы, и ручной обход, и range-based for (который под капотом использует итераторы `begin()` и `end()`)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-transform",
+      "title": "transform и ручной обход итератором",
+      "expect": "ok",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <iterator>\n#include <vector>\n\nint main()\n{\n    std::vector<int> source{ 1, 2, 3, 4 };\n    std::vector<int> doubled;\n    doubled.resize(source.size());\n\n    std::transform(source.begin(), source.end(), doubled.begin(), [](int value) {\n        return value * 2;\n    });\n\n    for (auto it = doubled.begin(); it != doubled.end(); ++it) {\n        std::cout << *it;\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2468\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Алгоритмы — это открытый набор функций с понятными названиями: `std::count`, `std::max_element`, `std::reverse`, `std::copy`. Их сигнатуры единообразны (диапазон, действие), поэтому чтение кода упрощается. В C++20 появился ещё более краткий синтаксис Ranges — его рассмотрим на следующем уроке. Здесь для `std::transform` и `std::count_if` впервые использована безымянная функция-выражение **лямбда** — про неё подробнее на уроке про лямбды и std::function, а пока достаточно понимать её как короткую функцию, объявленную прямо в месте вызова.",
+      "title": "Алгоритмы вместо перебора"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.4 — STL algorithms overview",
+          "url": "https://www.learncpp.com/cpp-tutorial/stl-algorithms-overview/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.3 — STL iterators overview",
+          "url": "https://www.learncpp.com/cpp-tutorial/stl-iterators-overview/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Algorithms library",
+          "url": "https://en.cppreference.com/w/cpp/algorithm"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Iterator concepts",
+          "url": "https://en.cppreference.com/w/cpp/iterator/begin"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::accumulate",
+          "url": "https://en.cppreference.com/w/cpp/algorithm/accumulate"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SL.1: Use libraries wherever possible",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#sl-algorithms"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что возвращает `std::find(begin, end, value)`, если значение не найдено?",
+      "options": [
+        "Итератор end()",
+        "nullptr",
+        "0"
+      ],
+      "correct": 0,
+      "explanation": "find возвращает итератор на первый совпавший элемент либо end(), если значения нет."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает `std::sort(a.begin(), a.end())`?",
+      "options": [
+        "Сортирует диапазон по возрастанию на месте",
+        "Возвращает новый отсортированный массив",
+        "Удаляет дубликаты"
+      ],
+      "correct": 0,
+      "explanation": "sort упорядочивает элементы в самом контейнере по возрастанию."
+    },
+    {
+      "id": "q3",
+      "question": "Для чего в алгоритмах нужна пара begin()/end()?",
+      "options": [
+        "Она задаёт полуоткрытый диапазон [begin, end)",
+        "Она хранит ёмкость контейнера",
+        "Она нужна только для std::string"
+      ],
+      "correct": 0,
+      "explanation": "Итераторы begin и end описывают диапазон: end — элемент «за последним», что соответствует полуоткрытому интервалу."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l05-t1",
+      "title": "Сумма и максимум через алгоритмы",
+      "statement": "Прочитайте N и N целых чисел. Выведите через пробел: сумму (std::accumulate), максимум (std::max_element) и количество чётных (std::count_if с лямбдой).",
+      "outputFormat": "Одна строка: `сумма максимум чётных`.",
+      "hints": [
+        "`std::max_element(begin, end)` возвращает итератор — разыменуйте его через *.",
+        "`std::count_if(begin, end, [](int v){ return v % 2 == 0; })` считает по условию."
+      ],
+      "starter": "#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n    std::cout << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    std::cin >> n;\n    std::vector<int> values;\n    for (int i { 0 }; i < n; ++i) {\n        int value { 0 };\n        std::cin >> value;\n        values.push_back(value);\n    }\n\n    int sum = std::accumulate(values.begin(), values.end(), 0);\n    auto maxIt = std::max_element(values.begin(), values.end());\n    int evenCount = static_cast<int>(\n        std::count_if(values.begin(), values.end(), [](int value) { return value % 2 == 0; })\n    );\n\n    std::cout << sum << ' ' << *maxIt << ' ' << evenCount << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5 1 2 3 4 5\n",
+          "expectedStdout": "15 5 2\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "3 10 -5 2\n",
+          "expectedStdout": "7 10 2\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "4 2 4 6 8\n",
+          "expectedStdout": "20 8 4\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l05-t2",
+      "kind": "code-reading",
+      "title": "Итератор и алгоритм",
+      "statement": "Что выведет программа?",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main()\n{\n    std::vector<int> values{ 4, 1, 7, 3 };\n    std::sort(values.begin(), values.end());\n    auto it = std::find(values.begin(), values.end(), 7);\n    std::cout << (it - values.begin()) << ' ' << *it << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "3 7"
+      ],
+      "explanation": "После sort вектор равен {1,3,4,7}; find(7) указывает на элемент с индексом 3, значение 7."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:std-accumulate",
+      "syntax:std-transform",
+      "header:numeric",
+      "header:iterator",
+      "syntax:lambda"
+    ],
+    "requiredConcepts": [
+      "header:algorithm",
+      "header:vector",
+      "syntax:std-sort",
+      "syntax:std-find"
+    ],
+    "forbiddenTokens": []
+  }
+}

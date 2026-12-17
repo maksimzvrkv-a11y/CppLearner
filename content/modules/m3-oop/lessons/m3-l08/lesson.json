@@ -1,0 +1,170 @@
+{
+  "id": "m3-l08",
+  "moduleId": "m3",
+  "order": 8,
+  "title": "std::unique_ptr: эксклюзивное владение",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Умные указатели** из заголовка `<memory>` автоматически освобождают память в деструкторе (RAII). **std::unique_ptr<T>** — единоличный владелец объекта: его нельзя копировать, но можно передать владение другому unique_ptr. Создают его через `std::make_unique<T>(аргументы)`: одна операция выделяет память и сразу отдаёт её под управление умного указателя."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-unique",
+      "title": "std::make_unique и автоматическое удаление",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <memory>\n#include <string>\n\nclass Task\n{\npublic:\n    Task(const std::string& title) : title_{title} {}\n    ~Task() { std::cout << \"Удалена задача: \" << title_ << '\\n'; }\n    const std::string& title() const { return title_; }\nprivate:\n    std::string title_;\n};\n\nint main()\n{\n    auto task = std::make_unique<Task>(\"Урок 8\");\n    std::cout << task->title() << '\\n';\n    task.reset();\n    std::cout << (task == nullptr) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "Урок 8\nУдалена задача: Урок 8\n1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "unique_ptr поддерживает полиморфизм: `std::unique_ptr<Shape> shape = std::make_unique<Rectangle>(...)` корректно вызовет виртуальные методы и удалит производный объект благодаря виртуальному деструктору базового класса. Метод `get()` возвращает сырой указатель без передачи владения, а `reset()` освобождает объект досрочно. Предпочитайте `std::make_unique` прямому `new` (Core Guidelines R.23)."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-poly",
+      "title": "unique_ptr<Base> владеет Derived",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <memory>\n\nclass Base\n{\npublic:\n    virtual ~Base() = default;\n    virtual int value() const { return 1; }\n};\n\nclass Derived : public Base\n{\npublic:\n    int value() const override { return 2; }\n};\n\nint main()\n{\n    std::unique_ptr<Base> ptr = std::make_unique<Derived>();\n    std::cout << ptr->value() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2\n"
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Core Guidelines R.20: для владения используйте unique_ptr или shared_ptr. R.21: предпочитайте unique_ptr, если совместное владение не нужно. R.23: создавайте unique_ptr через std::make_unique. Сырой указатель оставляйте только для ненаблюдающего доступа (`get()`).",
+      "title": "Владейте через unique_ptr, а не через сырой указатель"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.1 — Introduction to smart pointers and move semantics",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-smart-pointers-move-semantics/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 22.5 — std::unique_ptr",
+          "url": "https://www.learncpp.com/cpp-tutorial/stdunique_ptr/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::unique_ptr",
+          "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::make_unique",
+          "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr/make_unique"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.20: Use unique_ptr or shared_ptr to represent ownership",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-owner"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.21: Prefer unique_ptr over shared_ptr unless you need to share ownership",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-unique"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.23: Use make_unique() to make unique_ptrs",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-make_unique"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.11: Avoid calling new and delete explicitly",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-newdelete"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Можно ли скопировать `std::unique_ptr`?",
+      "options": [
+        "Да, обычным присваиванием",
+        "Нет: unique_ptr обеспечивает единоличное владение и не копируется",
+        "Да, если объект небольшой"
+      ],
+      "correct": 1,
+      "explanation": "Копирование unique_ptr запрещено, чтобы не возникло двух владельцев одного объекта; владение можно только передать (переместить)."
+    },
+    {
+      "id": "q2",
+      "question": "Что делает `std::make_unique<Task>(\"Урок 8\")`?",
+      "options": [
+        "Выделяет объект Task в куче и возвращает unique_ptr, владеющий им",
+        "Создаёт объект Task на стеке",
+        "Печатает строку на экран"
+      ],
+      "correct": 0,
+      "explanation": "make_unique выделяет память и возвращает unique_ptr<Task>, который удалит объект в своём деструкторе."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l08-t1",
+      "title": "unique_ptr в main",
+      "statement": "Дополните класс `Item`: конструктор сохраняет число, метод `value()` возвращает его. main уже создаёт объект через `std::make_unique<Item>` и выводит удвоенное значение через `operator->`.",
+      "outputFormat": "Одна строка — удвоенное значение.",
+      "hints": [
+        "В конструкторе: `: value_{value}`.",
+        "В методе `value()` верните `value_`."
+      ],
+      "starter": "#include <iostream>\n#include <memory>\n\nclass Item\n{\npublic:\n    Item(int value) : value_{0}\n    {\n        (void)value;\n    }\n\n    int value() const\n    {\n        return value_ * 0;\n    }\nprivate:\n    int value_ { 0 };\n};\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    auto item = std::make_unique<Item>(value);\n    std::cout << item->value() * 2 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <memory>\n\nclass Item\n{\npublic:\n    Item(int value) : value_{value} {}\n\n    int value() const\n    {\n        return value_;\n    }\nprivate:\n    int value_ { 0 };\n};\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    auto item = std::make_unique<Item>(value);\n    std::cout << item->value() * 2 << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "7\n",
+          "expectedStdout": "14\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "-5\n",
+          "expectedStdout": "-10\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l08-t2",
+      "kind": "code-reading",
+      "title": "Полиморфный unique_ptr",
+      "statement": "Определите, что выведет программа с `std::unique_ptr<Base>`, владеющим объектом Derived.",
+      "code": "#include <iostream>\n#include <memory>\n\nclass Base\n{\npublic:\n    virtual ~Base() = default;\n    virtual int value() const { return 1; }\n};\n\nclass Derived : public Base\n{\npublic:\n    int value() const override { return 2; }\n};\n\nint main()\n{\n    std::unique_ptr<Base> ptr = std::make_unique<Derived>();\n    std::cout << ptr->value() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "2"
+      ],
+      "explanation": "ptr->value() вызывает виртуальный метод через указатель на Base, но реальный объект — Derived, поэтому возвращается 2. При выходе из main виртуальный деструктор корректно удалит Derived."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:memory",
+      "syntax:smart-ptr-unique"
+    ],
+    "requiredConcepts": [
+      "syntax:new",
+      "syntax:delete",
+      "syntax:class",
+      "syntax:virtual"
+    ],
+    "forbiddenTokens": []
+  }
+}

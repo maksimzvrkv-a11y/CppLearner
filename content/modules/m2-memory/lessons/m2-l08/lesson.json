@@ -1,0 +1,178 @@
+{
+  "id": "m2-l08",
+  "moduleId": "m2",
+  "order": 8,
+  "title": "Структуры и перечисления",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Структура (struct)** объединяет несколько связанных значений в один пользовательский тип. Поля структуры задаются с типами и могут иметь инициализаторы по умолчанию. Объект структуры создаётся агрегатной инициализацией: `Task task { 1, \"Учить C++\", false };`, а доступ к полям идёт через точку: `task.title`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-struct",
+      "title": "Структура Task",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nint main()\n{\n    Task task{ 1, \"Прочитать урок\", false };\n    task.done = true;\n    std::cout << task.id << ' ' << task.title << ' ' << task.done << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1 Прочитать урок 1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Перечисление с областью видимости (enum class)** задаёт набор именованных констант собственного типа. Обращение идёт через имя перечисления: `Priority::high`. В отличие от обычного enum, enum class не преобразуется неявно в целое число, поэтому случайно передать его как int или сравнить с другим перечислением не получится."
+    },
+    {
+      "type": "code",
+      "id": "ex-l08-enum",
+      "title": "enum class и switch",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nenum class Priority { low, normal, high };\n\nvoid printPriority(Priority priority)\n{\n    switch (priority) {\n    case Priority::low:\n        std::cout << \"низкий\\n\";\n        break;\n    case Priority::normal:\n        std::cout << \"обычный\\n\";\n        break;\n    case Priority::high:\n        std::cout << \"высокий\\n\";\n        break;\n    }\n}\n\nint main()\n{\n    Priority priority{ Priority::high };\n    printPriority(priority);\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "высокий\n",
+      "forwardRefExempt": [
+        "syntax:class"
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Давайте полям инициализаторы по умолчанию (`int id { 0 };`) или заполняйте все поля при создании объекта. Иначе легко прочитать неинициализированное значение — это неопределённое поведение (Core Guidelines ES.20).",
+      "title": "Инициализируйте поля структуры"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.7 — Introduction to structs, members, and member selection",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-structs-members-and-member-selection/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.8 — Struct aggregate initialization",
+          "url": "https://www.learncpp.com/cpp-tutorial/struct-aggregate-initialization/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.9 — Default member initialization",
+          "url": "https://www.learncpp.com/cpp-tutorial/default-member-initialization/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.10 — Passing and returning structs",
+          "url": "https://www.learncpp.com/cpp-tutorial/passing-and-returning-structs/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.6 — Scoped enumerations (enum classes)",
+          "url": "https://www.learncpp.com/cpp-tutorial/scoped-enumerations-enum-classes/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Classes (class и struct)",
+          "url": "https://en.cppreference.com/w/cpp/language/class"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — enum declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/enum"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — ES.20: Always initialize an object",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-always"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-struct"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Как обратиться к полю title объекта task структуры Task?",
+      "options": [
+        "`task->title`",
+        "`task.title`",
+        "`task::title`"
+      ],
+      "correct": 1,
+      "explanation": "Для доступа к полю объекта используется точка: task.title. Стрелка нужна только для указателя на структуру."
+    },
+    {
+      "id": "q2",
+      "question": "Почему enum class предпочтительнее обычного enum?",
+      "options": [
+        "Он не преобразуется неявно в целое число и не загрязняет внешнюю область видимости",
+        "Он занимает меньше памяти",
+        "Он позволяет изменять значения во время выполнения"
+      ],
+      "correct": 0,
+      "explanation": "enum class даёт собственный тип и область видимости, поэтому случайные преобразования в int запрещены компилятором."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l08-t1",
+      "title": "Структура Student",
+      "statement": "Дополните программу: структура `Student` уже содержит поля `name` и `grade`. Функция `passed` должна возвращать true, если grade не меньше 60. Прочитайте имя и оценку, выведите `имя: сдано` или `имя: не сдано`.",
+      "outputFormat": "Одна строка вида `Аня: сдано` или `Иван: не сдано`.",
+      "hints": [
+        "В функции `passed` верните `student.grade >= 60`.",
+        "В main используйте `if (passed(student))` для выбора текста."
+      ],
+      "starter": "#include <iostream>\n#include <string>\n\nstruct Student\n{\n    std::string name;\n    int grade { 0 };\n};\n\nbool passed(const Student& student)\n{\n    (void)student;\n    return false;\n}\n\nint main()\n{\n    Student student;\n    std::cin >> student.name >> student.grade;\n    std::cout << student.name << \": \";\n    if (passed(student)) {\n        std::cout << \"сдано\\n\";\n    } else {\n        std::cout << \"не сдано\\n\";\n    }\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <string>\n\nstruct Student\n{\n    std::string name;\n    int grade { 0 };\n};\n\nbool passed(const Student& student)\n{\n    return student.grade >= 60;\n}\n\nint main()\n{\n    Student student;\n    std::cin >> student.name >> student.grade;\n    std::cout << student.name << \": \";\n    if (passed(student)) {\n        std::cout << \"сдано\\n\";\n    } else {\n        std::cout << \"не сдано\\n\";\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "Аня 75\n",
+          "expectedStdout": "Аня: сдано\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "Иван 59\n",
+          "expectedStdout": "Иван: не сдано\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "Олег 60\n",
+          "expectedStdout": "Олег: сдано\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l08-t2",
+      "kind": "code-reading",
+      "title": "Что выведет программа?",
+      "statement": "Определите вывод программы со структурой Item и строковым полем.",
+      "code": "#include <iostream>\n#include <string>\n\nstruct Item\n{\n    int id { 0 };\n    std::string title;\n};\n\nint main()\n{\n    Item item{ 1, \"Книга\" };\n    item.id = item.id + 2;\n    std::cout << item.id << ' ' << item.title << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "3 Книга"
+      ],
+      "explanation": "Агрегатная инициализация задаёт id = 1 и title = \"Книга\". После item.id = item.id + 2 поле id равно 3, title не меняется."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:struct",
+      "syntax:enum-class"
+    ],
+    "requiredConcepts": [
+      "syntax:std-string",
+      "header:string",
+      "syntax:reference",
+      "syntax:switch"
+    ],
+    "forbiddenTokens": []
+  }
+}

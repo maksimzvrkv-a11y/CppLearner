@@ -1,0 +1,186 @@
+{
+  "id": "m2-l12",
+  "moduleId": "m2",
+  "order": 12,
+  "title": "Итоговый проект Модуля 2: CLI-менеджер задач",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Соберём всё изученное в полноценный **CLI-менеджер задач** из нескольких файлов. Он поддерживает команды: `add <id> <title>` — добавить задачу; `done <id>` — отметить выполненной; `list` — вывести все задачи строками `id|title|1` или `id|title|0`; `find <id>` — найти задачу или вывести `not found`; `filter active` / `filter done` — отфильтровать по статусу; `save` / `load` — сохранить и загрузить список из файла `tasks.txt`; `quit` — завершить работу."
+    },
+    {
+      "type": "code",
+      "id": "ex-l12-serialization",
+      "title": "Сериализация задачи в строку и обратно",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nstd::string encodeTask(const Task& task)\n{\n    std::string doneFlag = \"0\";\n    if (task.done) {\n        doneFlag = \"1\";\n    }\n    return std::to_string(task.id) + \"|\" + task.title + \"|\" + doneFlag;\n}\n\nbool decodeTask(const std::string& line, Task& task)\n{\n    auto first = line.find('|');\n    if (first == std::string::npos) {\n        return false;\n    }\n    auto second = line.find('|', first + 1);\n    if (second == std::string::npos) {\n        return false;\n    }\n    task.id = std::stoi(line.substr(0, first));\n    task.title = line.substr(first + 1, second - first - 1);\n    task.done = line.substr(second + 1) == \"1\";\n    return true;\n}\n\nint main()\n{\n    Task original{ 7, \"Повторить vector\", true };\n    std::string line = encodeTask(original);\n    Task restored;\n    if (decodeTask(line, restored)) {\n        std::cout << line << '\\n';\n        std::cout << restored.id << ' ' << restored.title << ' ' << restored.done << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "7|Повторить vector|1\n7 Повторить vector 1\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Фильтрация возвращает новый вектор: функция `filterTasks(const std::vector<Task>& tasks, bool completed)` проходит по исходному списку и копирует подходящие задачи. Сохранение выполняет `saveTasks` через `std::ofstream`, а загрузка — `loadTasks` через `std::ifstream` и построчный разбор с `std::getline`. Если файл не открылся, `loadTasks` возвращает пустой список, а `saveTasks` — false."
+    },
+    {
+      "type": "code",
+      "id": "ex-l12-filter",
+      "title": "Фильтрация списка задач",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nstd::vector<Task> filterTasks(const std::vector<Task>& tasks, bool completed)\n{\n    std::vector<Task> result;\n    for (const Task& task : tasks) {\n        if (task.done == completed) {\n            result.push_back(task);\n        }\n    }\n    return result;\n}\n\nint main()\n{\n    std::vector<Task> tasks{ {1, \"Купить хлеб\", true}, {2, \"Сделать зарядку\", false}, {3, \"Выучить C++\", true} };\n    std::vector<Task> done = filterTasks(tasks, true);\n    for (const Task& task : done) {\n        std::cout << task.id << ':' << task.title << '\\n';\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "1:Купить хлеб\n3:Выучить C++\n"
+    },
+    {
+      "type": "callout",
+      "variant": "success",
+      "markdown": "Структура Task с инициализаторами по умолчанию · `std::vector<Task>` для списка · `std::string` для названий · const-ссылки в функциях · раздельные `task.hpp`, `task.cpp` и `main.cpp` · файлы `tasks.txt` через `std::ofstream` и `std::ifstream` · проверка открытия файла.",
+      "title": "Чек-лист проекта"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 13.7 — Introduction to structs, members, and member selection",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-structs-members-and-member-selection/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 16.2 — Introduction to std::vector and list constructors",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-stdvector-and-list-constructors/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 28.6 — Basic file I/O",
+          "url": "https://www.learncpp.com/cpp-tutorial/basic-file-io/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::basic_string",
+          "url": "https://en.cppreference.com/w/cpp/string/basic_string"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::basic_ifstream",
+          "url": "https://en.cppreference.com/w/cpp/io/basic_ifstream"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — SF.2: A header file must not contain object definitions or non-inline function definitions",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rs-inline"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.1: Manage resources automatically using RAII",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает команда `load` в проекте?",
+      "options": [
+        "Сохраняет список задач в файл",
+        "Заменяет текущий список задач содержимым `tasks.txt`",
+        "Удаляет файл `tasks.txt`"
+      ],
+      "correct": 1,
+      "explanation": "load читает `tasks.txt` через ifstream и возвращает загруженный вектор задач, который становится текущим списком."
+    },
+    {
+      "id": "q2",
+      "question": "Почему `filterTasks` возвращает новый `std::vector<Task>`, а не меняет исходный?",
+      "options": [
+        "Так функция не изменяет исходные данные и её проще тестировать",
+        "Потому что вектор нельзя изменить после создания",
+        "Потому что const-ссылка запрещает копировать элементы"
+      ],
+      "correct": 0,
+      "explanation": "Чистая функция фильтрации не имеет побочных эффектов: исходный список остаётся прежним, а результат можно напечатать или сохранить."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m2-l12-t1",
+      "kind": "code",
+      "title": "Итоговый проект: CLI-менеджер задач",
+      "statement": "Реализуйте в `task.cpp` функции `addTask`, `completeTask`, `findTaskIndex`, `filterTasks`, `saveTasks` и `loadTasks`. Заголовок `task.hpp` и CLI в `main.cpp` уже готовы. Программа обрабатывает команды до `quit`: `add <id> <title>`, `done <id>`, `list`, `find <id>`, `filter active|done`, `save`, `load`. Формат строки задачи: `id|title|1` для выполненной и `id|title|0` для активной; `find` при отсутствии выводит `not found`.",
+      "outputFormat": "Вывод команд list/find/filter по строкам `id|title|doneBit`; при ненайденной задаче — `not found`.",
+      "hints": [
+        "`findTaskIndex` возвращает индекс в векторе или `-1`.",
+        "`filterTasks(tasks, true)` отбирает выполненные, `filterTasks(tasks, false)` — активные.",
+        "`saveTasks` записывает каждую задачу строкой `id|title|doneBit`; `loadTasks` разбирает строки через `find('|')` и `substr`.",
+        "В `loadTasks` проверяйте, что файл открылся: если нет — верните пустой вектор."
+      ],
+      "files": [
+        {
+          "name": "task.hpp",
+          "starter": "#pragma once\n\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title);\nvoid completeTask(std::vector<Task>& tasks, int id);\nint findTaskIndex(const std::vector<Task>& tasks, int id);\nstd::vector<Task> filterTasks(const std::vector<Task>& tasks, bool completed);\nbool saveTasks(const std::vector<Task>& tasks, const std::string& filename);\nstd::vector<Task> loadTasks(const std::string& filename);\n",
+          "solution": "#pragma once\n\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title);\nvoid completeTask(std::vector<Task>& tasks, int id);\nint findTaskIndex(const std::vector<Task>& tasks, int id);\nstd::vector<Task> filterTasks(const std::vector<Task>& tasks, bool completed);\nbool saveTasks(const std::vector<Task>& tasks, const std::string& filename);\nstd::vector<Task> loadTasks(const std::string& filename);\n"
+        },
+        {
+          "name": "task.cpp",
+          "starter": "#include \"task.hpp\"\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title)\n{\n    (void)tasks;\n    (void)id;\n    (void)title;\n}\n\nvoid completeTask(std::vector<Task>& tasks, int id)\n{\n    (void)tasks;\n    (void)id;\n}\n\nint findTaskIndex(const std::vector<Task>& tasks, int id)\n{\n    (void)tasks;\n    (void)id;\n    return -1;\n}\n\nstd::vector<Task> filterTasks(const std::vector<Task>& tasks, bool completed)\n{\n    (void)tasks;\n    (void)completed;\n    return {};\n}\n\nbool saveTasks(const std::vector<Task>& tasks, const std::string& filename)\n{\n    (void)tasks;\n    (void)filename;\n    return false;\n}\n\nstd::vector<Task> loadTasks(const std::string& filename)\n{\n    (void)filename;\n    return {};\n}\n",
+          "solution": "#include \"task.hpp\"\n\n#include <fstream>\n\nvoid addTask(std::vector<Task>& tasks, int id, const std::string& title)\n{\n    Task task;\n    task.id = id;\n    task.title = title;\n    task.done = false;\n    tasks.push_back(task);\n}\n\nvoid completeTask(std::vector<Task>& tasks, int id)\n{\n    for (Task& task : tasks) {\n        if (task.id == id) {\n            task.done = true;\n            return;\n        }\n    }\n}\n\nint findTaskIndex(const std::vector<Task>& tasks, int id)\n{\n    for (int i { 0 }; i < static_cast<int>(tasks.size()); ++i) {\n        if (tasks[i].id == id) {\n            return i;\n        }\n    }\n    return -1;\n}\n\nstd::vector<Task> filterTasks(const std::vector<Task>& tasks, bool completed)\n{\n    std::vector<Task> result;\n    for (const Task& task : tasks) {\n        if (task.done == completed) {\n            result.push_back(task);\n        }\n    }\n    return result;\n}\n\nbool saveTasks(const std::vector<Task>& tasks, const std::string& filename)\n{\n    std::ofstream out(filename);\n    if (!out) {\n        return false;\n    }\n    for (const Task& task : tasks) {\n        std::string doneFlag = \"0\";\n        if (task.done) {\n            doneFlag = \"1\";\n        }\n        out << task.id << '|' << task.title << '|' << doneFlag << '\\n';\n    }\n    return true;\n}\n\nstd::vector<Task> loadTasks(const std::string& filename)\n{\n    std::vector<Task> tasks;\n    std::ifstream in(filename);\n    if (!in) {\n        return tasks;\n    }\n    std::string line;\n    while (std::getline(in, line)) {\n        auto first = line.find('|');\n        if (first == std::string::npos) {\n            continue;\n        }\n        auto second = line.find('|', first + 1);\n        if (second == std::string::npos) {\n            continue;\n        }\n        Task task;\n        task.id = std::stoi(line.substr(0, first));\n        task.title = line.substr(first + 1, second - first - 1);\n        task.done = line.substr(second + 1) == \"1\";\n        tasks.push_back(task);\n    }\n    return tasks;\n}\n"
+        },
+        {
+          "name": "main.cpp",
+          "starter": "#include \"task.hpp\"\n\n#include <iostream>\n\nint main()\n{\n    std::vector<Task> tasks;\n    std::string command;\n    while (std::cin >> command) {\n        if (command == \"add\") {\n            int id { 0 };\n            std::string title;\n            std::cin >> id >> title;\n            addTask(tasks, id, title);\n        } else if (command == \"done\") {\n            int id { 0 };\n            std::cin >> id;\n            completeTask(tasks, id);\n        } else if (command == \"list\") {\n            for (const Task& task : tasks) {\n                int doneBit = 0;\n                if (task.done) {\n                    doneBit = 1;\n                }\n                std::cout << task.id << '|' << task.title << '|' << doneBit << '\\n';\n            }\n        } else if (command == \"find\") {\n            int id { 0 };\n            std::cin >> id;\n            int index = findTaskIndex(tasks, id);\n            if (index < 0) {\n                std::cout << \"not found\\n\";\n            } else {\n                const Task& task = tasks[index];\n                int doneBit = 0;\n                if (task.done) {\n                    doneBit = 1;\n                }\n                std::cout << task.id << '|' << task.title << '|' << doneBit << '\\n';\n            }\n        } else if (command == \"filter\") {\n            std::string mode;\n            std::cin >> mode;\n            bool completed = mode == \"done\";\n            std::vector<Task> filtered = filterTasks(tasks, completed);\n            for (const Task& task : filtered) {\n                int doneBit = 0;\n                if (task.done) {\n                    doneBit = 1;\n                }\n                std::cout << task.id << '|' << task.title << '|' << doneBit << '\\n';\n            }\n        } else if (command == \"save\") {\n            saveTasks(tasks, \"tasks.txt\");\n        } else if (command == \"load\") {\n            tasks = loadTasks(\"tasks.txt\");\n        } else if (command == \"quit\") {\n            break;\n        }\n    }\n    return 0;\n}\n",
+          "solution": "#include \"task.hpp\"\n\n#include <iostream>\n\nint main()\n{\n    std::vector<Task> tasks;\n    std::string command;\n    while (std::cin >> command) {\n        if (command == \"add\") {\n            int id { 0 };\n            std::string title;\n            std::cin >> id >> title;\n            addTask(tasks, id, title);\n        } else if (command == \"done\") {\n            int id { 0 };\n            std::cin >> id;\n            completeTask(tasks, id);\n        } else if (command == \"list\") {\n            for (const Task& task : tasks) {\n                int doneBit = 0;\n                if (task.done) {\n                    doneBit = 1;\n                }\n                std::cout << task.id << '|' << task.title << '|' << doneBit << '\\n';\n            }\n        } else if (command == \"find\") {\n            int id { 0 };\n            std::cin >> id;\n            int index = findTaskIndex(tasks, id);\n            if (index < 0) {\n                std::cout << \"not found\\n\";\n            } else {\n                const Task& task = tasks[index];\n                int doneBit = 0;\n                if (task.done) {\n                    doneBit = 1;\n                }\n                std::cout << task.id << '|' << task.title << '|' << doneBit << '\\n';\n            }\n        } else if (command == \"filter\") {\n            std::string mode;\n            std::cin >> mode;\n            bool completed = mode == \"done\";\n            std::vector<Task> filtered = filterTasks(tasks, completed);\n            for (const Task& task : filtered) {\n                int doneBit = 0;\n                if (task.done) {\n                    doneBit = 1;\n                }\n                std::cout << task.id << '|' << task.title << '|' << doneBit << '\\n';\n            }\n        } else if (command == \"save\") {\n            saveTasks(tasks, \"tasks.txt\");\n        } else if (command == \"load\") {\n            tasks = loadTasks(\"tasks.txt\");\n        } else if (command == \"quit\") {\n            break;\n        }\n    }\n    return 0;\n}\n"
+        }
+      ],
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "add 1 alpha\nadd 2 beta\ndone 1\nlist\nfind 2\nfind 9\nfilter active\nfilter done\nquit\n",
+          "expectedStdout": "1|alpha|1\n2|beta|0\n2|beta|0\nnot found\n2|beta|0\n1|alpha|1\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "add 10 a\nadd 20 b\nsave\ndone 10\nadd 30 c\nload\nlist\nfilter done\nquit\n",
+          "expectedStdout": "10|a|0\n20|b|0\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "filter active\nadd 5 solo\ndone 5\ndone 99\nfilter done\nquit\n",
+          "expectedStdout": "5|solo|1\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m2-l12-t2",
+      "kind": "code-reading",
+      "title": "Подсчёт выполненных задач",
+      "statement": "Определите, что выведет программа со списком задач.",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n\nstruct Task\n{\n    int id { 0 };\n    std::string title;\n    bool done { false };\n};\n\nint main()\n{\n    std::vector<Task> tasks{ {1, \"a\", true}, {2, \"b\", false}, {3, \"c\", true} };\n    int completed { 0 };\n    for (const Task& task : tasks) {\n        if (task.done) {\n            completed = completed + 1;\n        }\n    }\n    std::cout << completed << ' ' << tasks[1].title << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "2 b"
+      ],
+      "explanation": "Выполнены задачи 1 и 3 — счётчик равен 2. Задача с индексом 1 имеет title \"b\". Вывод: 2 b."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "syntax:struct",
+      "syntax:std-vector",
+      "header:fstream",
+      "syntax:preprocessor-directive",
+      "syntax:std-string"
+    ],
+    "forbiddenTokens": []
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "m5-l02",
+  "moduleId": "m5",
+  "order": 2,
+  "title": "std::mutex и RAII-блокировки",
+  "estMinutes": 45,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "Когда несколько потоков читают и пишут одну и ту же переменную, возникает **состояние гонки (data race)** — неопределённое поведение. Простой пример: два потока делают `count = count + 1` тысячу раз, а итог оказывается меньше 2000. Решение — **мьютекс (mutex)**: замок, который в один момент времени держит только один поток. Заголовок `<mutex>`: `std::mutex`, `std::lock_guard`, `std::unique_lock`."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-mutex",
+      "title": "Защита счётчика std::lock_guard",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <mutex>\n#include <thread>\n\nint main()\n{\n    int count { 0 };\n    std::mutex counterMutex;\n\n    auto increment = [&count, &counterMutex]() {\n        for (int i { 0 }; i < 1000; ++i) {\n            std::lock_guard<std::mutex> lock(counterMutex);\n            count = count + 1;\n        }\n    };\n\n    std::thread first(increment);\n    std::thread second(increment);\n    first.join();\n    second.join();\n\n    std::cout << count << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "2000\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "`std::lock_guard<std::mutex>` — RAII-обёртка: в конструкторе захватывает мьютекс (`lock()`), а в деструкторе освобождает (`unlock()`) при выходе из области видимости. Поэтому код безопасен даже при исключении. `std::unique_lock` — более гибкий вариант (можно отложить захват, разблокировать вручную, передать в другой объект), а `std::scoped_lock` в C++17 умеет захватывать сразу несколько мьютексов без взаимоблокировки. **Никогда не берите мьютекс вручную без RAII** — легко забыть unlock."
+    },
+    {
+      "type": "code",
+      "id": "ex-l02-scoped",
+      "title": "scoped_lock и защищённое накопление",
+      "expect": "ok",
+      "code": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int total { 0 };\n    std::mutex totalMutex;\n    std::vector<std::thread> workers;\n\n    for (int i { 1 }; i <= 4; ++i) {\n        workers.emplace_back([&total, &totalMutex, i]() {\n            int local { i * 10 };\n            std::scoped_lock lock(totalMutex);\n            total = total + local;\n        });\n    }\n    for (auto& worker : workers) {\n        worker.join();\n    }\n    std::cout << total << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "100\n"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Если данные только читаются после запуска потоков, защищать их мьютексом не нужно. Мьютекс нужен только там, где есть запись. Плохая практика — держать мьютекс дольше необходимого (например, во время ввода-вывода) или захватывать его внутри другого мьютекса (риск взаимоблокировки deadlock).",
+      "title": "Неизменяемые данные не нужны в мьютексе"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.1 — The Standard Library",
+          "url": "https://www.learncpp.com/cpp-tutorial/the-standard-library/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::mutex",
+          "url": "https://en.cppreference.com/w/cpp/thread/mutex"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::lock_guard",
+          "url": "https://en.cppreference.com/w/cpp/thread/lock_guard"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — std::scoped_lock",
+          "url": "https://en.cppreference.com/w/cpp/thread/scoped_lock"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — CP.20: Use RAII, never plain lock()/unlock()",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#cp-mutex"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Зачем нужен std::lock_guard?",
+      "options": [
+        "Он захватывает мьютекс в конструкторе и освобождает в деструкторе (RAII)",
+        "Он ускоряет потоки",
+        "Он копирует мьютекс"
+      ],
+      "correct": 0,
+      "explanation": "lock_guard гарантирует освобождение мьютекса при выходе из области видимости, в том числе по исключению."
+    },
+    {
+      "id": "q2",
+      "question": "Что такое состояние гонки (data race)?",
+      "options": [
+        "Неупорядоченный доступ нескольких потоков к общей переменной с записью",
+        "Ошибка компиляции",
+        "Один поток"
+      ],
+      "correct": 0,
+      "explanation": "Когда два потока одновременно читают/пишут одну переменную, поведение не определено."
+    },
+    {
+      "id": "q3",
+      "question": "Чем std::unique_lock отличается от std::lock_guard?",
+      "options": [
+        "Его можно отложить, разблокировать вручную и перемещать",
+        "Он не блокирует мьютекс",
+        "Он только для чтения"
+      ],
+      "correct": 0,
+      "explanation": "unique_lock — гибкая RAII-обёртка с возможностью управлять блокировкой."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m5-l02-t1",
+      "title": "Защищённый счётчик двумя потоками",
+      "statement": "Два потока каждый увеличивают общий счётчик N раз (K потоков и N итераций — из ввода: сначала N, затем количество потоков K). Используйте `std::mutex` и `std::lock_guard`. Выведите итоговое значение.",
+      "outputFormat": "Одно число — итог счётчика (`N * K`).",
+      "hints": [
+        "Захватывайте мьютекс внутри цикла на каждую операцию `count = count + 1`.",
+        "Храните потоки в `std::vector<std::thread>` и делайте join в конце."
+      ],
+      "starter": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    int k { 0 };\n    std::cin >> n >> k;\n    int count { 0 };\n    std::cout << count * 0 << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n#include <mutex>\n#include <thread>\n#include <vector>\n\nint main()\n{\n    int n { 0 };\n    int k { 0 };\n    std::cin >> n >> k;\n    int count { 0 };\n    std::mutex counterMutex;\n    std::vector<std::thread> workers;\n\n    for (int j { 0 }; j < k; ++j) {\n        workers.emplace_back([&count, &counterMutex, n]() {\n            for (int i { 0 }; i < n; ++i) {\n                std::lock_guard<std::mutex> lock(counterMutex);\n                count = count + 1;\n            }\n        });\n    }\n    for (auto& worker : workers) {\n        worker.join();\n    }\n    std::cout << count << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "1000 2\n",
+          "expectedStdout": "2000\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "500 4\n",
+          "expectedStdout": "2000\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "0 3\n",
+          "expectedStdout": "0\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m5-l02-t2",
+      "kind": "code-reading",
+      "title": "Охраняет ли мьютекс?",
+      "statement": "Что выведет программа? Учтите, что поток один.",
+      "code": "#include <iostream>\n#include <mutex>\n\nint main()\n{\n    std::mutex m;\n    int value { 0 };\n    {\n        std::lock_guard<std::mutex> lock(m);\n        value = 42;\n    }\n    std::cout << value << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "42"
+      ],
+      "explanation": "lock_guard захватил мьютекс и, выйдя из блока, освободил его; значение value уже записано и равно 42."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "header:mutex",
+      "syntax:std-mutex"
+    ],
+    "requiredConcepts": [
+      "header:thread",
+      "syntax:std-thread",
+      "syntax:lambda"
+    ],
+    "forbiddenTokens": []
+  }
+}

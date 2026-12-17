@@ -1,0 +1,172 @@
+{
+  "id": "m3-l05",
+  "moduleId": "m3",
+  "order": 5,
+  "title": "Копирование, присваивание и правило трёх",
+  "estMinutes": 40,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "По умолчанию копирование объекта класса выполняется **почленно**: конструктор копирования копирует каждое поле. Для обычных значений это то, что нужно. Но если класс владеет указателем на память в куче, копия получит тот же самый адрес, и два деструктора попытаются удалить один блок — двойное освобождение и неопределённое поведение."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-shallow",
+      "title": "Опасность поверхностного копирования",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Buffer\n{\npublic:\n    Buffer(int value) : data_{new int{value}} {}\n    ~Buffer() { delete data_; }\n    int value() const { return *data_; }\nprivate:\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    Buffer first{ 5 };\n    Buffer second = first;\n    std::cout << first.value() << ' ' << second.value() << '\\n';\n    return 0;\n}\n",
+      "outputNote": "Пример показывает опасный код: он компилируется, но при запуске второй объект копирует указатель data_. Оба деструктора вызовут delete для одного адреса — двойное освобождение (UB)."
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Чтобы копия владела собственной памятью, реализуют **конструктор копирования** `ClassName(const ClassName& other)` с глубоким копированием и **оператор присваивания копированием** `ClassName& operator=(const ClassName& other)`. В операторе присваивания проверяют самоприсваивание (`if (this != &other)`), корректно освобождают старый ресурс и возвращают `*this`, чтобы работали цепочки присваивания."
+    },
+    {
+      "type": "code",
+      "id": "ex-l05-rule-of-three",
+      "title": "Правило трёх: деструктор, копирование, присваивание",
+      "expect": "ok",
+      "code": "#include <iostream>\n\nclass Buffer\n{\npublic:\n    Buffer(int value) : data_{new int{value}} {}\n    Buffer(const Buffer& other) : data_{new int{*other.data_}} {}\n\n    Buffer& operator=(const Buffer& other)\n    {\n        if (this != &other) {\n            int* fresh = new int{*other.data_};\n            delete data_;\n            data_ = fresh;\n        }\n        return *this;\n    }\n\n    ~Buffer()\n    {\n        delete data_;\n        data_ = nullptr;\n    }\n\n    int value() const { return *data_; }\n    void setValue(int value) { *data_ = value; }\nprivate:\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    Buffer first{ 10 };\n    Buffer second = first;\n    Buffer third{ 20 };\n    third = first;\n    second.setValue(15);\n    std::cout << first.value() << ' ' << second.value() << ' ' << third.value() << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "10 15 10\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "**Правило трёх**: если класс вручную определяет хотя бы одно из трёх — деструктор, конструктор копирования, оператор присваивания копированием — скорее всего, нужны все три (Core Guidelines C.21). **Правило пяти** добавляет перемещающие конструктор и присваивание (подробно о `std::move` — в Модуле 4). **Правило нуля** говорит: вообще не управляйте ресурсами вручную, используйте RAII-типы стандартной библиотеки, и тогда особые методы не понадобятся."
+    },
+    {
+      "type": "visualizer",
+      "scenarioId": "copy-vs-move",
+      "title": "Визуализатор: копирование и std::move (анонс Модуля 4)"
+    },
+    {
+      "type": "callout",
+      "variant": "warning",
+      "markdown": "Ручные new/delete в классе с особыми методами — источник ошибок. Сначала подумайте, нельзя ли заменить указатель на `std::vector`, `std::string` или умный указатель. Если свой класс с владением всё же нужен, соблюдайте правило трёх/пяти и проверяйте его тестами.",
+      "title": "Правило трёх и правило нуля"
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 14.14 — Introduction to the copy constructor",
+          "url": "https://www.learncpp.com/cpp-tutorial/introduction-to-the-copy-constructor/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.12 — Overloading the assignment operator",
+          "url": "https://www.learncpp.com/cpp-tutorial/overloading-the-assignment-operator/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 21.13 — Shallow vs. deep copying",
+          "url": "https://www.learncpp.com/cpp-tutorial/shallow-vs-deep-copying/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Copy constructors",
+          "url": "https://en.cppreference.com/w/cpp/language/copy_constructor"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Copy assignment operator",
+          "url": "https://en.cppreference.com/w/cpp/language/copy_assignment"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rc-five"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — R.1: Manage resources automatically using RAII",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rr-raii"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Почему класс с указателем на кучу и деструктором без конструктора копирования опасен?",
+      "options": [
+        "Копия получает тот же адрес, и память освобождается дважды",
+        "Компилятор не создаст ни одного объекта",
+        "Деструктор перестанет вызываться"
+      ],
+      "correct": 0,
+      "explanation": "Почленное копирование копирует указатель, а не сам объект в куче; два деструктора сделают delete по одному адресу."
+    },
+    {
+      "id": "q2",
+      "question": "Что проверяет условие `if (this != &other)` в операторе присваивания?",
+      "options": [
+        "Самоприсваивание объекта самому себе",
+        "Равенство значений полей",
+        "Что объект лежит в куче"
+      ],
+      "correct": 0,
+      "explanation": "При `a = a` освобождать старый ресурс нельзя, иначе он окажется удалён до копирования; проверка защищает от этого."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m3-l05-t1",
+      "title": "Класс Buffer: правило трёх",
+      "statement": "Реализуйте для класса `Buffer` конструктор копирования, оператор присваивания копированием с глубоким копированием и деструктор. main читает число, создаёт `a`, копирует его в `b`, создаёт `c` и присваивает ему `b`, затем меняет `b`, `c` и печатает значения всех трёх объектов. Каждый объект должен владеть своей памятью.",
+      "outputFormat": "Строка: `<a> <b> <c>`.",
+      "hints": [
+        "Конструктор копирования выделяет новый блок: `data_{new int{*other.data_}}`.",
+        "В операторе присваивания сначала выделите и скопируйте значение, затем удалите старый блок.",
+        "Деструктор: `delete data_; data_ = nullptr;`."
+      ],
+      "starter": "#include <iostream>\n\nclass Buffer\n{\npublic:\n    Buffer(int value) : data_{new int{value}} {}\n\n    ~Buffer()\n    {\n    }\n\n    int value() const\n    {\n        return *data_;\n    }\n\n    void setValue(int value)\n    {\n        *data_ = value;\n    }\nprivate:\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    Buffer a{ value };\n    Buffer b = a;\n    Buffer c{ 0 };\n    c = b;\n    b.setValue(value + 1);\n    c.setValue(value + 2);\n    std::cout << a.value() << ' ' << b.value() << ' ' << c.value() << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\nclass Buffer\n{\npublic:\n    Buffer(int value) : data_{new int{value}} {}\n    Buffer(const Buffer& other) : data_{new int{*other.data_}} {}\n\n    Buffer& operator=(const Buffer& other)\n    {\n        if (this != &other) {\n            int* fresh = new int{*other.data_};\n            delete data_;\n            data_ = fresh;\n        }\n        return *this;\n    }\n\n    ~Buffer()\n    {\n        delete data_;\n        data_ = nullptr;\n    }\n\n    int value() const\n    {\n        return *data_;\n    }\n\n    void setValue(int value)\n    {\n        *data_ = value;\n    }\nprivate:\n    int* data_ { nullptr };\n};\n\nint main()\n{\n    int value { 0 };\n    std::cin >> value;\n    Buffer a{ value };\n    Buffer b = a;\n    Buffer c{ 0 };\n    c = b;\n    b.setValue(value + 1);\n    c.setValue(value + 2);\n    std::cout << a.value() << ' ' << b.value() << ' ' << c.value() << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "5\n",
+          "expectedStdout": "5 6 7\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "0\n",
+          "expectedStdout": "0 1 2\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "-10\n",
+          "expectedStdout": "-10 -9 -8\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m3-l05-t2",
+      "kind": "code-reading",
+      "title": "Конструктор копирования",
+      "statement": "Определите, что выведет программа с пользовательским конструктором копирования.",
+      "code": "#include <iostream>\n\nclass Box\n{\npublic:\n    Box(int value) : value_{value} {}\n    Box(const Box& other) : value_{other.value_}\n    {\n        std::cout << \"copy\\n\";\n    }\n    int value() const { return value_; }\nprivate:\n    int value_ { 0 };\n};\n\nint main()\n{\n    Box a{ 3 };\n    Box b = a;\n    std::cout << b.value() << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "copy\n3"
+      ],
+      "explanation": "При инициализации `Box b = a;` вызывается конструктор копирования, который печатает copy и копирует значение 3. Затем выводится значение b: 3."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [],
+    "requiredConcepts": [
+      "syntax:operator-overload",
+      "syntax:destructor",
+      "syntax:new",
+      "syntax:delete",
+      "syntax:class"
+    ],
+    "forbiddenTokens": []
+  }
+}

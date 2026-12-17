@@ -1,0 +1,148 @@
+{
+  "id": "m4-l01",
+  "moduleId": "m4",
+  "order": 1,
+  "title": "Шаблоны функций",
+  "estMinutes": 35,
+  "theory": [
+    {
+      "type": "paragraph",
+      "markdown": "**Шаблон функции (function template)** — это описание функции, в которой тип параметра заранее не фиксирован: вместо конкретного типа используется параметр шаблона (например, `T`). Когда компилятор видит вызов `max(3, 7)`, он по типу аргументов **инстанцирует** новую версию функции для `int`. Так один и тот же код работает с `int`, `double`, `std::string` и любым другим типом, поддерживающим нужные операции."
+    },
+    {
+      "type": "code",
+      "id": "ex-l01-basic",
+      "title": "Первый шаблон функции",
+      "expect": "ok",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nT maxValue(T a, T b)\n{\n    return (a > b) ? a : b;\n}\n\nint main()\n{\n    std::cout << maxValue(3, 7) << '\\n';\n    std::cout << maxValue(2.5, 2.25) << '\\n';\n    std::cout << maxValue(std::string(\"яблоко\"), std::string(\"банан\")) << '\\n';\n    return 0;\n}\n",
+      "stdin": "",
+      "expectedStdout": "7\n2.5\nяблоко\n"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Синтаксис: перед функцией пишут `template <typename T>`. `T` — параметр шаблона; вместо него подставляется фактический тип в момент вызова. Ключевое слово `typename` (допустимо `class`) объявляет параметр шаблона каким-то типом. Все аргументы с одним `T` должны иметь одинаковый тип. В примере выше `maxValue(3, 7)` создаёт функцию для `int`, а `maxValue(2.5, 2.25)` — отдельную функцию для `double` — это называется **инстанциация**."
+    },
+    {
+      "type": "callout",
+      "variant": "info",
+      "markdown": "Компилятор порождает инстанциацию шаблона для каждого уникального набора типов. Это происходит на этапе компиляции, поэтому тело шаблона должно быть полностью видно в той единице трансляции, где его вызывают (обычно в том же файле или через заголовок). Шаблон с `return (a > b) ? a : b;` требует, чтобы у типа `T` был определён оператор `>`.",
+      "title": "Одна функция — много типов"
+    },
+    {
+      "type": "paragraph",
+      "markdown": "Параметров шаблона может быть несколько, а тип возвращаемого значения не обязан совпадать с типом аргументов. Если тип результата зависит от типов аргументов, удобно использовать `auto` как тип возврата (введено в Модуле 2). Эту важную тему развивает следующий урок — шаблоны классов."
+    },
+    {
+      "type": "sources",
+      "references": [
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 11.6 — Function templates",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-templates/"
+        },
+        {
+          "kind": "learncpp",
+          "title": "LearnCpp 11.7 — Function template instantiation",
+          "url": "https://www.learncpp.com/cpp-tutorial/function-template-instantiation/"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Templates",
+          "url": "https://en.cppreference.com/w/cpp/language/templates"
+        },
+        {
+          "kind": "cppreference",
+          "title": "cppreference — Template parameters",
+          "url": "https://en.cppreference.com/w/cpp/language/template_parameters"
+        },
+        {
+          "kind": "coreguidelines",
+          "title": "C++ Core Guidelines — T.1: Use templates to raise the level of abstraction of code",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rt-type-parameter"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Что делает компилятор при вызове `maxValue(3, 7)` для шаблона `template <typename T> T maxValue(T, T)`?",
+      "options": [
+        "Инстанцирует функцию для int, подставив T = int",
+        "Вызывает готовую функцию из библиотеки",
+        "Игнорирует шаблон и использует void"
+      ],
+      "correct": 0,
+      "explanation": "По типам аргументов компилятор выводит T = int и создаёт инстанциацию функции для int."
+    },
+    {
+      "id": "q2",
+      "question": "Зачем пишут `template <typename T>` перед функцией?",
+      "options": [
+        "Чтобы объявить параметр шаблона, вместо которого подставится фактический тип",
+        "Чтобы отметить функцию как быструю",
+        "Чтобы включить функцию только в release-сборке"
+      ],
+      "correct": 0,
+      "explanation": "Список параметров шаблона объявляет T; при вызове компилятор выводит его из аргументов."
+    }
+  ],
+  "tasks": [
+    {
+      "timeLimitMs": 5000,
+      "id": "m4-l01-t1",
+      "title": "Шаблон absValue",
+      "statement": "Напишите шаблон функции `absValue(T value)`, который возвращает модуль числа. Для отрицательного `value` верните `-value`, иначе — `value`. main выводит результаты для целого и дробного чисел.",
+      "outputFormat": "Две строки: модуль целого, затем модуль дробного.",
+      "hints": [
+        "Сравните `value < 0` и верните `-value` либо `value`.",
+        "Дробное — это `double`, например 2.25."
+      ],
+      "starter": "#include <iostream>\n\ntemplate <typename T>\nT absValue(T value)\n{\n    return value;\n}\n\nint main()\n{\n    std::cout << absValue(-5) << '\\n';\n    std::cout << absValue(-2.25) << '\\n';\n    return 0;\n}\n",
+      "solution": "#include <iostream>\n\ntemplate <typename T>\nT absValue(T value)\n{\n    return (value < 0) ? -value : value;\n}\n\nint main()\n{\n    std::cout << absValue(-5) << '\\n';\n    std::cout << absValue(-2.25) << '\\n';\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "t1",
+          "stdin": "",
+          "expectedStdout": "5\n2.25\n",
+          "visible": true
+        },
+        {
+          "id": "t2",
+          "stdin": "",
+          "expectedStdout": "5\n2.25\n",
+          "visible": false
+        },
+        {
+          "id": "t3",
+          "stdin": "",
+          "expectedStdout": "5\n2.25\n",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "m4-l01-t2",
+      "kind": "code-reading",
+      "title": "Что выведет шаблон?",
+      "statement": "Определите, что выведет программа, не запуская компилятор.",
+      "code": "#include <iostream>\n\ntemplate <typename T>\nT twice(T value)\n{\n    return value + value;\n}\n\nint main()\n{\n    std::cout << twice(3) << ' ';\n    std::cout << twice(2.5) << ' ';\n    std::cout << twice(std::string(\"ab\")) << '\\n';\n    return 0;\n}\n",
+      "questionType": "output",
+      "acceptedAnswers": [
+        "6 5 abab"
+      ],
+      "explanation": "twice(3) даёт 3+3=6, twice(2.5) даёт 2.5+2.5=5, а склейка строк \"ab\"+\"ab\" даёт \"abab\". Результат: «6 5 abab»."
+    }
+  ],
+  "internal": {
+    "introducedConcepts": [
+      "syntax:template",
+      "syntax:typename",
+      "syntax:ternary"
+    ],
+    "requiredConcepts": [
+      "syntax:reference"
+    ],
+    "forbiddenTokens": []
+  }
+}
