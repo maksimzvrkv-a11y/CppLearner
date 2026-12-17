@@ -2,8 +2,8 @@
 
 Локальное десктоп-приложение для изучения современного C++ (C++20/23): структурированный курс из 5 модулей, встроенная IDE с настоящим компилятором, отладчиком GDB, визуализатором памяти и ИИ-наставником. Всё работает на вашей машине: код компилируется локальным g++/clang++, прогресс и черновики хранятся в JSON-файле, а API-ключи шифруются средствами ОС.
 
-[![Version](https://img.shields.io/badge/version-v0.2.0-blue)](https://github.com/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6)](https://github.com/)
+[![Version](https://img.shields.io/badge/version-v0.2.0-blue)](https://github.com/maksimzvrkv-a11y/CppLearner/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6)](https://github.com/maksimzvrkv-a11y/CppLearner)
 [![Electron](https://img.shields.io/badge/Electron-33-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -111,7 +111,7 @@ CppLearner сам находит компилятор и инструменты 
 
 ### Для пользователей
 
-1. Скачайте `CppLearner-0.2.0-Setup.exe` из раздела **Releases** на GitHub.
+1. Скачайте `CppLearner-0.2.0-Setup.exe` из раздела **[Releases](https://github.com/maksimzvrkv-a11y/CppLearner/releases)** на GitHub.
 2. Установите приложение (ярлык появится на рабочем столе и в меню «Пуск»).
 3. При первом запуске приложение найдёт компилятор; при необходимости укажите путь в «Настройках».
 
